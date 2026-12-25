@@ -940,12 +940,10 @@ Régua e formato validados com o usuário via mock em HTML antes da primeira tas
 
 ## Detalhamento de investimentos — M29 a M33
 
-> **Estas cinco seções registram o escopo acordado.** O **M29 está concluído** — Requisitos (spec-01
-> §3.13), Design (spec-02 §20) e as nove tasks, todas commitadas. Os **M30 a M33 seguem sem tasks**, e sem seção
-> correspondente em Requisitos e Design. Nada aqui está pronto para codar: cada marco precisa
-> passar pelo ciclo normal — Requisitos, Design, tasks — antes da primeira linha de
-> código. O objetivo deste bloco é não perder as decisões tomadas na entrevista de
-> 2026-08-25.
+> **Estas cinco seções registram o escopo acordado na entrevista de 2026-08-25.** Os cinco
+> marcos estão **concluídos**: cada um passou pelo ciclo normal — Requisitos, Design, tasks —
+> antes do código, e as referências estão na seção de cada marco. O bloco abaixo permanece
+> como registro das decisões que deram origem a eles.
 
 **O modelo, em uma frase:** a conta de investimento deixa de ser um saco só e passa a
 ter **saldo em conta** (dinheiro parado na corretora) e **saldo investido** (dentro de
@@ -977,9 +975,9 @@ fixa" por ora), Estratégia, Produto (CDB, LCA, LCI, Tesouro Direto), Emissor, I
 
 ---
 
-### M29 — Modelo de investimentos: ativos e os dois saldos 🔄
+### M29 — Modelo de investimentos: ativos e os dois saldos ✅
 
-**Status:** 🔄 **reaberto em 26/08/2026 para tasks de revisão** (Task 115 em diante).
+**Status:** ✅ **concluído.** Foi reaberto em 26/08/2026 para tasks de revisão (Task 115 em diante), também concluídas.
 
 **Decisão que virou pivô (Task 125).** A primeira leitura do bug de data futura levou a filtrar o futuro na exibição, com ícone e popover de "agendados" no card. O usuário reverteu: *"aporte no futuro é simulação, não acho que caiba pra esse contexto"* — e travar na escrita ficou menor, sem UI nova e sem duas fontes de verdade sobre o mesmo número.
 
@@ -1898,15 +1896,15 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 | M26 | Requisitos não funcionais — instalação na tela inicial do iPhone (spec-01 §4), sem offline e sem push |
 | M27 | Escopo item 2 revisado — estorno no crédito (spec-01 §3.11), com os ajustes decorrentes na Visão mensal (§3.1), na tabela de transações (§3.3) e na regra do teto de despesa padrão no crédito (§3.5) |
 | M28 | Escopo item 13 revisado — percentual do disponível em relação às Entradas, na Projeção (spec-01 §3.12) |
-| M29 | *(planejado)* Detalhamento de investimentos — ativos, saldo em conta e saldo investido. Seção de Requisitos ainda a escrever |
-| M30 | Escopo item 14 revisado — rendimento pós-fixado das posições, via séries do Banco Central (spec-01 §3.16). Primeira integração externa do projeto |
-| M31 | Escopo item 14 revisado — rendimento pré-fixado, com a série do CDI reusada como calendário de dias úteis (spec-01 §3.17) |
-| M32 | Escopo item 14 revisado — rendimento líquido de IR e IOF ao lado do bruto, ramificando por produto (spec-01 §3.18) |
-| M33 | Escopo item 14 revisado — liquidação vira evento repetível, e o rendimento passa a ser calculado por trechos a partir do último evento (spec-01 §3.22) |
+| M29 | Escopo item 6.1 — detalhamento de investimentos: ativos, saldo em conta e saldo investido (spec-01 §3.13) |
+| M30 | Escopo item 6.1 revisado — rendimento pós-fixado das posições, via séries do Banco Central (spec-01 §3.16). Primeira integração externa do projeto |
+| M31 | Escopo item 6.1 revisado — rendimento pré-fixado, com a série do CDI reusada como calendário de dias úteis (spec-01 §3.17) |
+| M32 | Escopo item 6.1 revisado — rendimento líquido de IR e IOF ao lado do bruto, ramificando por produto (spec-01 §3.18) |
+| M33 | Escopo item 6.1 revisado — liquidação vira evento repetível, e o rendimento passa a ser calculado por trechos a partir do último evento (spec-01 §3.22) |
 | M34 | Escopo item 2 revisado — Lançamento passa a cobrir só dinheiro que entra de fora e sai para fora; aporte e resgate migram para `/investimentos` (spec-01 §3.14). Reverte a Task 86 (Tipo Investimento) e a Task 114 (resgate no lançamento) |
 | M35 | Escopo item 8 revisado — parcelamento deixa de ser um stepper embutido e vira dropdown fundido ao campo Valor, com "À vista" como padrão (spec-01 §3.15). Substitui o controle criado na Task 85 |
-| M36 | Escopo item 14 revisado — rendimento IPCA+, com índice mensal e a série do CDI como calendário do spread (spec-01 §3.19) |
+| M36 | Escopo item 6.1 revisado — rendimento IPCA+, com índice mensal e a série do CDI como calendário do spread (spec-01 §3.19) |
 | M37 | Correção — a tabela de posições transbordava no mobile depois da coluna Líquido; vira cartões empilhados abaixo de `sm` (spec-01 §3.20) |
-| M38 | Escopo item 14 revisado — ação da posição revelada por hover, com pista permanente, e rótulo dependente do vencimento (spec-01 §3.21) |
+| M38 | Escopo item 6.1 revisado — ação da posição revelada por hover, com pista permanente, e rótulo dependente do vencimento (spec-01 §3.21) |
 | M39 | Correção — o IPCA+ passa a acumular em janelas do dia 15, com o índice defasado por título e pro rata por dias úteis (spec-01 §3.23) |
-| M40 | Escopo item 14 revisado — defasagem M0 corrigida e projeção ANBIMA do IPCA como quarta fonte externa, com degradação silenciosa e ícone de atenção na ausência do índice (spec-01 §3.24). Revoga a exceção da janela da compra criada na Task 146 |
+| M40 | Escopo item 6.1 revisado — defasagem M0 corrigida e projeção ANBIMA do IPCA como quarta fonte externa, com degradação silenciosa e ícone de atenção na ausência do índice (spec-01 §3.24). Revoga a exceção da janela da compra criada na Task 146 |
