@@ -21,7 +21,11 @@ export const config = {
   // para /login com corpo HTML no lugar do arquivo, e a instalação na tela
   // inicial falha **em silêncio**, sem erro visível. Liberar é seguro — são
   // arquivos estáticos, sem dado algum do usuário.
+  //
+  // TEMPORÁRIO (teste de conexão MCP): api/mcp-teste tem autenticação própria,
+  // por token. O $ libera só o caminho exato. .well-known sai da proteção para
+  // o cliente MCP receber 404 na descoberta de OAuth, e não o HTML do login.
   matcher: [
-    "/((?!api/auth|login|_next/static|_next/image|favicon.ico|manifest.webmanifest|apple-touch-icon|icon-).*)",
+    "/((?!api/mcp-teste$|\\.well-known/|api/auth|login|_next/static|_next/image|favicon.ico|manifest.webmanifest|apple-touch-icon|icon-).*)",
   ],
 };
