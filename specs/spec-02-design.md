@@ -3413,7 +3413,8 @@ O total é igual antes e depois de lançar; só passa de `estimado` para `real`,
 - `itensReceitaPadrao`: receitas vigentes no mês, mais as que têm registro nele. Lançada traz descrição, valor e data da transação. Se a transação está em outro mês, a linha não aparece.
 - `buscarEntradas` exclui só transações com registro **no mesmo mês**; uma movida de mês continua listada onde está.
 - Linha: data em 13 px `--muted-foreground` ao lado do nome quando lançada; "não recebida", na mesma posição, sem valor somado. Medidas do §32.11 inalteradas.
-- Formulário do §32.11, com nota por situação: "Altera o lançamento deste mês.", "Cria o lançamento deste mês. O valor padrão não muda.".
+- Formulário do §32.11, com nota por situação: "Altera o lançamento deste mês.", "Cria o lançamento deste mês. O valor padrão não muda.". A ação à esquerda executa no primeiro toque, em `--texto-secundario`: digitar o valor de novo a desfaz.
+- Receita incompleta: linha sem lápis e que não abre, com um espaço da mesma largura no lugar dele, para os valores ficarem alinhados.
 - `ajustarReceitaPadrao({ valorPadraoId, mes, ano, valor })` substitui `consolidarReceitaPadrao`: atualiza a transação do registro ou cria os dois. `desfazerReceitaPadrao` substitui a de remover: até o mês atual, zera `transacaoId` **antes** de apagar a transação, para o `Cascade` não levar o registro (mesma ordem do §13.6); em mês futuro, apaga a transação e o registro sai junto.
 - `apagarTransacao` aplica `desfazerReceitaPadrao` quando a transação veio de uma receita. A regra fica no servidor; o detalhe em Transações só muda o rótulo e o texto da confirmação.
 
@@ -3422,8 +3423,9 @@ O total é igual antes e depois de lançar; só passa de `estimado` para `real`,
 - Formulário de receita: Descrição, Valor, Conta, Dia do mês, Categoria, "A partir de" e a caixa **"Definir até quando vale"**, desmarcada, que revela mês e ano. Mês e ano são dois `Select`: `type="month"` não funciona no Safari do computador. A aparência da tela não muda, porque ela ainda não foi redesenhada.
 - Linha: "R$ 6.200,00 · dia 5 · Itaú", mais "a partir de mar/27" se ainda não começou e "até fev/27" se tem fim. Incompleta: "Falta informar conta e dia" em `--atencao`.
 - `validarValorPadrao` exige em `ENTRADA`: conta `CONTA_CORRENTE`, dia inteiro de 1 a 31, categoria, início, e fim não anterior ao início.
-- `editarValorPadrao` recebe `atualizarMesAtual` e grava item, lançamento do mês e exclusão dos futuros após o fim numa transação só. O início é ignorado se já houver registro.
-- `apagarValorPadrao`, em receita com registro, grava o fim no mês atual e apaga os lançamentos futuros; sem registro, apaga a linha. Em despesa, nada muda.
+- `editarValorPadrao` recebe `atualizarMesAtual` e grava item, lançamento do mês e exclusão dos futuros após o fim numa transação só. O início é ignorado se já houver registro. A data do lançamento só acompanha se o dia do cadastro mudou, para não desfazer uma correção feita à mão.
+- `apagarValorPadrao`, em receita com registro, grava o fim no mês atual e apaga os lançamentos futuros; sem registro, apaga a linha. Se só há registros de meses futuros, ela ainda não começou: apaga a linha e eles. Em despesa, nada muda. A lixeira some quando a receita já está encerrada.
+- Reabrir uma encerrada, tirando o "Vale até", lança também os meses entre o fim antigo e o atual, que voltam a estar na vigência.
 - Criar, editar e apagar também revalidam `/transacoes`.
-- A página ganha `dynamic = "force-dynamic"`: o lançamento do mês nasce em outra tela, sem `revalidatePath`, e a página gerada no build não saberia dele.
+- A página ganha `dynamic = "force-dynamic"`: o lançamento do mês nasce em outra tela, sem `revalidatePath`, e a página gerada no build não saberia dele. Pelo mesmo motivo chama `router.refresh()` ao montar: o Next reaproveita por 30 s a tela guardada no navegador.
 - `apagarConta`: a mensagem passa a citar "transações ou receitas padrão vinculadas a ela".
