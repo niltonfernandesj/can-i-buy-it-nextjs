@@ -43,6 +43,7 @@ export default async function VisaoMensalPage({ searchParams }) {
     valoresPadrao,
     consolidacoesReceita,
     consolidacoesDespesa,
+    ultimosPagamentos,
     cartoes,
     contasCorrentes,
     categorias,
@@ -58,6 +59,14 @@ export default async function VisaoMensalPage({ searchParams }) {
     db.valorPadrao.findMany({ orderBy: { criadoEm: "asc" } }),
     db.consolidacaoReceitaPadrao.findMany({ where: { mesReferencia: mes, anoReferencia: ano } }),
     db.consolidacaoDespesaPadrao.findMany({ where: { mesReferencia: mes, anoReferencia: ano } }),
+    // Última conta usada em cada despesa padrão (Design §32.6): o mês de
+    // referência mais recente em que ela foi paga. R$ 0,00 não teve conta.
+    db.consolidacaoDespesaPadrao.findMany({
+      where: { transacaoId: { not: null } },
+      orderBy: [{ anoReferencia: "desc" }, { mesReferencia: "desc" }],
+      distinct: ["valorPadraoId"],
+      select: { valorPadraoId: true, transacao: { select: { contaId: true } } },
+    }),
     db.conta.findMany({ where: { tipo: "CARTAO_CREDITO" } }),
     db.conta.findMany({ where: { tipo: "CONTA_CORRENTE" } }),
     // Ativas: alimentam o formulário de consolidação de despesa (Design §18.3).
@@ -117,6 +126,8 @@ export default async function VisaoMensalPage({ searchParams }) {
         valor: transacao ? Number(transacao.valor) : null,
         data: transacao ? transacao.dataCompra : null,
         contaId: transacao ? transacao.contaId : null,
+        ultimaContaId:
+          ultimosPagamentos.find((p) => p.valorPadraoId === item.id)?.transacao?.contaId ?? null,
       };
     });
 

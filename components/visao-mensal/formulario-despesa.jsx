@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { contaInicialDespesa } from "@/lib/contas";
 import { formatarReais } from "@/lib/moeda";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -91,7 +92,7 @@ export function FormularioDespesa({
       ? dataParaISO(new Date(item.data))
       : dataInicialConsolidacao(mes, ano),
   );
-  const [contaId, setContaId] = useState(item.contaId ?? "");
+  const [contaId, setContaId] = useState(contaInicialDespesa(item, contasCorrentes));
   const [categoriaId, setCategoriaId] = useState(
     item.categoriaId ?? categorias.find((c) => c.nome === "Outros")?.id ?? categorias[0]?.id ?? ""
   );
