@@ -2123,15 +2123,17 @@ Lista legível no celular, um mês por vez, com a busca em todos os meses. Mock 
 
 ---
 
-### M44 — Redesenho da Projeção
+### M44 — Redesenho da Projeção ✅
 
-**Status:** planejado. Requisitos §3.27, Design §34.
+**Status:** ✅ **concluído.** Requisitos §3.27, Design §34.
 
 Leva à Projeção a linguagem visual das telas já redesenhadas. Mock na versão `1798565251-6768`. Vale a mesma regra do M41: layout se prova por medida, contra o Design §34.6, em 1280, 800 e 390 px.
 
 ---
 
 **Task 169. Contêiner, cards de mês e valor abreviado**
+
+✅ **Concluída** — commit `e2c5ffe`
 
 Requisitos §3.27.1, Design §34.1 a §34.3.
 
@@ -2144,6 +2146,8 @@ Requisitos §3.27.1, Design §34.1 a §34.3.
 ---
 
 **Task 170. Gráfico só no computador e formulário de simulação**
+
+✅ **Concluída** — commit `335df5b`
 
 Requisitos §3.27.2 e §3.27.3, Design §34.4 e §34.5.
 
