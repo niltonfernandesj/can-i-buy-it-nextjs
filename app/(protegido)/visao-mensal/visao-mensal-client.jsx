@@ -18,7 +18,7 @@ import { formatarReais } from "@/lib/moeda";
 import { valorComSinal } from "@/lib/estorno";
 import { formatarDataCurta } from "@/lib/datas";
 import { cn } from "@/lib/utils";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +33,7 @@ import {
   SeletorPeriodo,
   useNavegacaoPeriodo,
 } from "@/components/visao-mensal/seletor-periodo";
+import { BlocoPrincipal } from "@/components/visao-mensal/bloco-principal";
 import { DetalheDiario } from "@/components/visao-mensal/detalhe-diario";
 import { CampoValor } from "@/components/campo-valor";
 import {
@@ -114,83 +115,6 @@ function dataInicialConsolidacao(mes, ano) {
   return ehMesAtual
     ? dataParaISO(hoje)
     : dataParaISO(new Date(ano, mes - 1, 1));
-}
-
-// Composição em subtexto (Design §16.2). Despesa: "R$ 800 + R$ 400 estimado"
-// (é uma estimativa de verdade). Receita padrão: "R$ 400 receita padrão +
-// R$ 800" (garantida, lidera o subtexto, mesma cor dos lançamentos comuns —
-// não é uma incerteza a comunicar, nem precisa de mais destaque que eles).
-function SubtextoComposicao({ real, estimado, ehReceitaPadrao }) {
-  if (estimado <= 0) return null;
-  if (ehReceitaPadrao) {
-    return (
-      <p className="mt-1 text-xs text-muted-foreground">
-        {formatarReais(estimado)} receita padrão + {formatarReais(real)}
-      </p>
-    );
-  }
-  return (
-    <p className="mt-1 text-xs text-muted-foreground">
-      {formatarReais(real)} +{" "}
-      <span className="text-estimado">{formatarReais(estimado)} estimado</span>
-    </p>
-  );
-}
-
-function CardResumo({ titulo, real, estimado, total, ehReceitaPadrao }) {
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-sm font-normal text-muted-foreground">
-          {titulo}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className={cn("text-xl font-semibold", classeValor(total))}>
-          {formatarReais(total)}
-        </p>
-        <SubtextoComposicao
-          real={real}
-          estimado={estimado}
-          ehReceitaPadrao={ehReceitaPadrao}
-        />
-      </CardContent>
-    </Card>
-  );
-}
-
-function Resumo({ entradas, saidas, disponivel }) {
-  return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <CardResumo
-        titulo="Entradas"
-        real={entradas.real}
-        estimado={entradas.estimado}
-        total={entradas.total}
-        ehReceitaPadrao
-      />
-      <CardResumo
-        titulo="Saídas"
-        real={saidas.real}
-        estimado={saidas.estimado}
-        total={saidas.total}
-      />
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-normal text-muted-foreground">
-            Disponível
-          </CardTitle>
-        </CardHeader>
-        {/* Disponível é a única exceção à regra de cor (Design §8.3.17): aqui
-            negativo é déficit, contra o usuário — o oposto do que o verde
-            comunica nos agregados de saída. Segue na cor padrão, como antes
-            do M27, onde ele já podia ser negativo por outros motivos. */}
-        <CardContent className="text-xl font-semibold">
-          {formatarReais(disponivel)}
-        </CardContent>
-      </Card>
-    </div>
-  );
 }
 
 function CabecalhoBloco({ Icone, cor, titulo, total, expandido, onToggle }) {
@@ -968,12 +892,6 @@ export function VisaoMensalClient({
   totalInvestimentos,
   disponivel,
 }) {
-  const saidasCompostas = {
-    real: composicaoDebito.real + composicaoCredito.real,
-    estimado: composicaoDebito.estimado + composicaoCredito.estimado,
-    total: composicaoDebito.total + composicaoCredito.total,
-  };
-
   const { mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano);
 
   // VisaoMensalClient não desmonta entre navegações de mês (confirmado: a rota tem
@@ -984,6 +902,15 @@ export function VisaoMensalClient({
   useEffect(() => {
     direcaoSwipeRef.current = null;
   }, [mes, ano]);
+
+  // A chave do bloco principal muda só quando o mês chega por arrasto; pelas
+  // setas fica igual, e a barra anima em vez de ser recriada (Design §32.5).
+  const [transicao, setTransicao] = useState({ mes, ano, chave: 0, direcao: null });
+  if (transicao.mes !== mes || transicao.ano !== ano) {
+    const direcao = direcaoSwipeRef.current;
+    setTransicao({ mes, ano, chave: transicao.chave + (direcao ? 1 : 0), direcao });
+  }
+  const classeDeslize = classeAnimacaoSwipe(transicao.direcao);
 
   function mesAnteriorViaSwipe() {
     direcaoSwipeRef.current = "anterior";
@@ -1002,79 +929,78 @@ export function VisaoMensalClient({
 
   return (
     <div
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-5"
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <div className="flex justify-center">
-        <SeletorPeriodo mes={mes} ano={ano} />
-      </div>
+      <BlocoPrincipal
+        seletor={
+          <div className="flex justify-center">
+            <SeletorPeriodo mes={mes} ano={ano} />
+          </div>
+        }
+        entradas={composicaoEntradas.total}
+        composicaoDebito={composicaoDebito}
+        composicaoCredito={composicaoCredito}
+        totalInvestimentos={totalInvestimentos}
+        disponivel={disponivel}
+        chaveDeslize={transicao.chave}
+        classeDeslize={classeDeslize}
+      />
 
-      <div
-        key={`${mes}-${ano}`}
-        className={cn(
-          "flex flex-col gap-6",
-          classeAnimacaoSwipe(direcaoSwipeRef.current),
-        )}
-      >
-        <Resumo
-          entradas={composicaoEntradas}
-          saidas={saidasCompostas}
-          disponivel={disponivel}
+      {/* Daqui para baixo a chave por mês permanece: é ela que fecha um
+          formulário aberto ao trocar de mês. */}
+      <div key={`${mes}-${ano}`} className={cn("flex flex-col gap-5", classeDeslize)}>
+        <BlocoPorDia
+          titulo="Entradas"
+          Icone={ArrowDownCircle}
+          cor="text-entrada"
+          total={composicaoEntradas.total}
+          grupos={entradas}
+          renderTag={(t) => (t.ehInvestimento ? <TagResgate /> : null)}
+          mensagemVazia="Nenhuma entrada adicional neste mês."
+          ehEntradas
+          itensReceitaPadrao={itensReceitaPadrao}
+          mes={mes}
+          ano={ano}
         />
-
-        <div className="flex flex-col gap-6 mt-8">
-          <BlocoPorDia
-            titulo="Entradas"
-            Icone={ArrowDownCircle}
-            cor="text-entrada"
-            total={composicaoEntradas.total}
-            grupos={entradas}
-            renderTag={(t) => (t.ehInvestimento ? <TagResgate /> : null)}
-            mensagemVazia="Nenhuma entrada adicional neste mês."
-            ehEntradas
-            itensReceitaPadrao={itensReceitaPadrao}
-            mes={mes}
-            ano={ano}
-          />
-          <BlocoInvestimentos
-            Icone={PiggyBank}
-            cor="text-investimento"
-            total={totalInvestimentos}
-            investimentos={investimentos}
-          />
-          <BlocoPorDia
-            titulo="Saídas no débito"
-            Icone={ArrowUpCircle}
-            cor="text-saida-debito"
-            total={composicaoDebito.total}
-            estimado={composicaoDebito.estimado}
-            grupos={saidasDebito}
-            mensagemVazia="Nenhuma saída adicional no débito neste mês."
-            ehSaidasDebito
-            itensDespesaPadraoDebito={itensDespesaPadraoDebito}
-            mesEncerrado={mesEncerrado}
-            contasCorrentes={contasCorrentes}
-            categorias={categorias}
-            mes={mes}
-            ano={ano}
-          />
-          <BlocoPorDia
-            titulo="Saídas no crédito"
-            Icone={CreditCard}
-            cor="text-saida-credito"
-            total={composicaoCredito.total}
-            estimado={composicaoCredito.estimado}
-            grupos={saidasCredito}
-            renderTag={(t) =>
-              t.numeroParcela ? (
-                <TagParcela numeroParcela={t.numeroParcela} totalParcelas={t.totalParcelas} />
-              ) : null
-            }
-            mensagemVazia="Nenhuma saída no crédito neste mês."
-            ehSaidasCredito
-          />
-        </div>
+        <BlocoInvestimentos
+          Icone={PiggyBank}
+          cor="text-investimento"
+          total={totalInvestimentos}
+          investimentos={investimentos}
+        />
+        <BlocoPorDia
+          titulo="Saídas no débito"
+          Icone={ArrowUpCircle}
+          cor="text-saida-debito"
+          total={composicaoDebito.total}
+          estimado={composicaoDebito.estimado}
+          grupos={saidasDebito}
+          mensagemVazia="Nenhuma saída adicional no débito neste mês."
+          ehSaidasDebito
+          itensDespesaPadraoDebito={itensDespesaPadraoDebito}
+          mesEncerrado={mesEncerrado}
+          contasCorrentes={contasCorrentes}
+          categorias={categorias}
+          mes={mes}
+          ano={ano}
+        />
+        <BlocoPorDia
+          titulo="Saídas no crédito"
+          Icone={CreditCard}
+          cor="text-saida-credito"
+          total={composicaoCredito.total}
+          estimado={composicaoCredito.estimado}
+          grupos={saidasCredito}
+          renderTag={(t) =>
+            t.numeroParcela ? (
+              <TagParcela numeroParcela={t.numeroParcela} totalParcelas={t.totalParcelas} />
+            ) : null
+          }
+          mensagemVazia="Nenhuma saída no crédito neste mês."
+          ehSaidasCredito
+        />
       </div>
     </div>
   );

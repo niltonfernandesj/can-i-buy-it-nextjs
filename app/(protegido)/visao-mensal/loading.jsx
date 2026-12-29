@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { CLASSE_BLOCO_PRINCIPAL } from "@/components/visao-mensal/bloco-principal";
+import { Conteiner } from "@/components/visao-mensal/conteiner";
 
 function CabecalhoBlocoSkeleton() {
   return (
@@ -29,28 +30,33 @@ function BlocoSkeleton() {
   );
 }
 
+// Mesmas alturas do bloco principal pronto, para a tela não saltar.
+function BlocoPrincipalSkeleton() {
+  return (
+    <section className={CLASSE_BLOCO_PRINCIPAL}>
+      <div className="flex justify-center">
+        <Skeleton className="h-10 w-64 rounded-full" />
+      </div>
+      <div>
+        <Skeleton className="h-[21px] w-24 md:h-[22px]" />
+        <Skeleton className="mt-1 h-[47px] w-60 md:h-[calc(clamp(44px,6vw,72px)*1.1-4px)] md:w-96" />
+        <Skeleton className="mt-1.5 h-5 w-56 md:h-[21px]" />
+      </div>
+      <Skeleton className="h-4 w-full md:h-7" />
+      <div className="grid grid-cols-2 gap-x-5 gap-y-2.5 md:grid-cols-[repeat(auto-fit,minmax(130px,1fr))] md:gap-x-6 md:gap-y-3.5">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <Skeleton key={i} className="h-[39px] w-28 md:h-[47.6px]" />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function VisaoMensalLoading() {
   return (
-    <main className="mx-auto max-w-4xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Visão mensal</h1>
-
-      <div className="flex flex-col gap-6">
-        <div className="flex justify-center">
-          <Skeleton className="h-9 w-40" />
-        </div>
-
-        <div className="grid grid-cols-3 gap-4">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i}>
-              <CardHeader className="pb-2">
-                <Skeleton className="h-4 w-16" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-6 w-24" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+    <Conteiner>
+      <div className="flex flex-col gap-5">
+        <BlocoPrincipalSkeleton />
 
         <div className="flex flex-col divide-y divide-border">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -58,6 +64,6 @@ export default function VisaoMensalLoading() {
           ))}
         </div>
       </div>
-    </main>
+    </Conteiner>
   );
 }

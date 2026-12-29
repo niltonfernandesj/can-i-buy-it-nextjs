@@ -6,6 +6,7 @@ import {
 } from "@/lib/consolidacao";
 import { comporMes, debitoAindaEstimavel } from "@/lib/projecao";
 import { db } from "@/lib/db";
+import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { VisaoMensalClient } from "./visao-mensal-client";
 
 function mesAnoAtual() {
@@ -122,8 +123,7 @@ export default async function VisaoMensalPage({ searchParams }) {
   const mesEncerrado = !debitoAindaEstimavel(mes, ano, new Date());
 
   return (
-    <main className="mx-auto max-w-4xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Visão mensal</h1>
+    <Conteiner>
       <VisaoMensalClient
         mes={mes}
         ano={ano}
@@ -142,6 +142,6 @@ export default async function VisaoMensalPage({ searchParams }) {
         totalInvestimentos={totalInvestimentos}
         disponivel={composicao.disponivel}
       />
-    </main>
+    </Conteiner>
   );
 }
