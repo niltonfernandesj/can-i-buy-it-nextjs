@@ -12,7 +12,7 @@ function BlocoPrincipalSkeleton() {
       </div>
       <div>
         <Skeleton className="h-[21px] w-24 md:h-[22px]" />
-        <Skeleton className="mt-1 h-[47px] w-60 md:h-[calc(clamp(44px,6vw,72px)*1.1-4px)] md:w-96" />
+        <Skeleton className="mt-1 h-[47px] w-60 md:h-[calc(clamp(46px,5vw,60px)*1.1-4px)] md:w-96" />
         <Skeleton className="mt-1.5 h-5 w-56 md:h-[21px]" />
       </div>
       <Skeleton className="h-4 w-full md:h-7" />

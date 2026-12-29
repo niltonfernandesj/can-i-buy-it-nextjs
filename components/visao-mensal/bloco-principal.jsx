@@ -25,7 +25,9 @@ function Barra({ partes, marcador }) {
   return (
     <div
       role="img"
-      aria-label={partes.map((p) => `${p.nome} ${formatarReais(p.valor)}`).join(", ")}
+      aria-label={partes
+        .map((p) => `${p.nome} ${formatarReais(p.valor)}`)
+        .join(", ")}
       className="relative flex h-4 gap-[3px] md:h-7 md:gap-1"
     >
       {visiveis.length === 0 && (
@@ -58,7 +60,11 @@ function Legenda({ partes }) {
   return (
     <div className="grid grid-cols-2 gap-x-5 gap-y-2.5 leading-[1.4] md:grid-cols-[repeat(auto-fit,minmax(130px,1fr))] md:gap-x-6 md:gap-y-3.5">
       {partes.map((p) => (
-        <div key={p.chave} data-legenda={p.chave} className="flex items-start gap-2 md:gap-2.5">
+        <div
+          key={p.chave}
+          data-legenda={p.chave}
+          className="flex items-start gap-2 md:gap-2.5"
+        >
           <span
             className={cn(
               "mt-[5px] h-2.5 w-2.5 flex-none rounded-[3px] md:h-3 md:w-3 md:rounded",
@@ -110,7 +116,10 @@ export function BlocoPrincipal({
   return (
     <section aria-label="Disponível no mês" className={CLASSE_BLOCO_PRINCIPAL}>
       {seletor}
-      <div key={chaveDeslize} className={cn("flex flex-col gap-3.5 md:gap-7", classeDeslize)}>
+      <div
+        key={chaveDeslize}
+        className={cn("flex flex-col gap-3.5 md:gap-7", classeDeslize)}
+      >
         <div>
           {/* Um <h1> por largura: no celular ele é o mês (LinhaMes). */}
           <h1 className="hidden text-[16px] font-normal leading-[1.4] text-texto-secundario md:block">
@@ -122,7 +131,7 @@ export function BlocoPrincipal({
           <div aria-live="polite">
             {/* Negativo segue na cor padrão: aqui é déficit, contra o usuário,
                 e o verde dos agregados negativos diria o oposto. */}
-            <div className="whitespace-nowrap text-[46px] font-semibold leading-[1.1] tracking-[-0.035em] tabular-nums md:text-[clamp(44px,6vw,72px)]">
+            <div className="whitespace-nowrap text-[46px] font-bold leading-[1.1] tracking-[-0.035em] tabular-nums md:text-[clamp(46px,5vw,60px)]">
               {formatarReais(barra.disponivel)}
             </div>
             <div
