@@ -2158,13 +2158,15 @@ Requisitos §3.27.2 e §3.27.3, Design §34.4 e §34.5.
 
 ---
 
-### M45 — Símbolo de crédito e débito
+### M45 — Símbolo de crédito e débito ✅
 
-**Status:** planejado. Requisitos §3.28, Design §35.
+**Status:** ✅ **concluído.** Requisitos §3.28, Design §35.
 
 ---
 
 **Task 171. Ícone de crédito e débito nas contas e nos títulos da Visão mensal**
+
+✅ **Concluída** — commit `0c247e5`
 
 `lib/contas.js`, `app/(protegido)/transacoes/` (`lista.jsx`, `filtros.jsx`), `lancamento-client.jsx`, `valores-padrao-client.jsx`, `components/visao-mensal/` (`bloco.jsx` e os quatro blocos). Requisitos §3.28, Design §35.
 
