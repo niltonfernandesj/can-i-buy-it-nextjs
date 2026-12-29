@@ -1987,6 +1987,8 @@ O componente da Task 158 e `components/campo-valor.jsx`. Requisitos §3.25.3, De
 
 **Task 161. Bloco Faturas**
 
+✅ **Concluída** — commit `369eb3e`
+
 Função pura em `lib/` (com testes), componente novo em `components/visao-mensal/`, `visao-mensal-client.jsx` e `loading.jsx`. Requisitos §3.25.4, Design §32.10.
 
 - Entra logo abaixo do bloco novo de Saídas no débito e **substitui Saídas no crédito**. As compras usam a linha de lançamento da Task 158.
