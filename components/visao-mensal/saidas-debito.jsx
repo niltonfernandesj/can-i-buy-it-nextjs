@@ -68,10 +68,12 @@ function LinhaConta({ item, mesEncerrado, aberta, onAlternar, children }) {
 }
 
 // Tudo o que sai no débito (spec-01 §3.25.3, Design §32.6): contas a pagar à
-// mostra; resolvidas e outras saídas recolhidas e nunca misturadas.
+// mostra; resolvidas e outras saídas recolhidas e nunca misturadas. O total é só
+// o que já saiu, como em Faturas: os dois somam o "Já gasto" do mês.
 export function SaidasDebito({
   mes,
   ano,
+  total,
   itens,
   outrasSaidas,
   mesEncerrado,
@@ -84,13 +86,6 @@ export function SaidasDebito({
 
   const pendentes = itens.filter((i) => !i.consolidado);
   const resolvidas = itens.filter((i) => i.consolidado);
-
-  let resumo = null;
-  if (pendentes.length > 0) {
-    resumo = mesEncerrado
-      ? plural(pendentes.length, "não registrada", "não registradas")
-      : `${pendentes.length} a pagar · ${formatarReais(somar(pendentes, (i) => i.valorPadrao))}`;
-  }
 
   const linha = (item) => (
     <LinhaConta
@@ -112,7 +107,14 @@ export function SaidasDebito({
   );
 
   return (
-    <Bloco titulo="Saídas no débito" resumo={resumo}>
+    <Bloco titulo="Saídas no débito" total={total}>
+      {pendentes.length > 0 && (
+        <h3 className="pb-1 pt-3.5 text-[14px] leading-[1.4] tabular-nums text-texto-secundario">
+          {mesEncerrado
+            ? plural(pendentes.length, "não registrada", "não registradas")
+            : `${pendentes.length} a pagar · ${formatarReais(somar(pendentes, (i) => i.valorPadrao))}`}
+        </h3>
+      )}
       {pendentes.map(linha)}
 
       {itens.length > 0 && pendentes.length === 0 && (
@@ -147,6 +149,7 @@ export function SaidasDebito({
           rotulo={`${plural(outrasSaidas.length, "outra saída", "outras saídas")} · ${formatarReais(
             somar(outrasSaidas, (t) => t.valor),
           )}`}
+          primeira={itens.length === 0}
           aberta={verOutras}
           onAlternar={() => setVerOutras(!verOutras)}
           className="pb-3"

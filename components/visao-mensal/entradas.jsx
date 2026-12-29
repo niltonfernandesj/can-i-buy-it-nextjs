@@ -21,7 +21,7 @@ export function Entradas({ mes, ano, total, receitas, outrasEntradas }) {
   const [verOutras, setVerOutras] = useState(false);
 
   return (
-    <Bloco titulo="Entradas" resumo={formatarReais(total)}>
+    <Bloco titulo="Entradas" total={total}>
       {receitas.map((item) => {
         const aberta = formularioId === item.id;
         return (
@@ -67,6 +67,7 @@ export function Entradas({ mes, ano, total, receitas, outrasEntradas }) {
           rotulo={`${outrasEntradas.length} ${
             outrasEntradas.length === 1 ? "outra entrada" : "outras entradas"
           } · ${formatarReais(outrasEntradas.reduce((soma, t) => soma + t.valor, 0))}`}
+          primeira={receitas.length === 0}
           aberta={verOutras}
           onAlternar={() => setVerOutras(!verOutras)}
           className="pb-3"

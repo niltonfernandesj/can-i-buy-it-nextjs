@@ -1,4 +1,5 @@
 import { ChevronDown } from "lucide-react";
+import { formatarReais } from "@/lib/moeda";
 import { cn } from "@/lib/utils";
 
 // Peças comuns aos blocos da Visão mensal abaixo do principal (Design §32.6).
@@ -14,16 +15,22 @@ export const CLASSE_LINHA = cn(
   CLASSE_FOCO,
 );
 
-export function Bloco({ titulo, resumo, children }) {
+// O cabeçalho é igual em todos: título, total e divisória. Dentro do bloco, a
+// divisória separa tipos de informação, nunca itens iguais.
+export function Bloco({ titulo, total, children }) {
   return (
     <section aria-label={titulo} className="rounded-[20px] bg-card px-5 py-2 leading-[1.4]">
-      <div className="flex items-baseline justify-between gap-3 pb-1.5 pt-2.5">
+      <div className="flex items-baseline justify-between gap-3 border-b py-2.5">
         <h2 className="text-[16px] font-semibold leading-[1.4]">{titulo}</h2>
-        {resumo && (
-          <span className="whitespace-nowrap text-[13px] leading-[1.4] tabular-nums text-texto-secundario">
-            {resumo}
-          </span>
-        )}
+        {/* Negativo é estorno: a favor do usuário, em verde (Design §8.3.17). */}
+        <span
+          className={cn(
+            "whitespace-nowrap text-[13px] leading-[1.4] tabular-nums",
+            total < 0 ? "text-entrada" : "text-texto-secundario",
+          )}
+        >
+          {formatarReais(total)}
+        </span>
       </div>
       {children}
     </section>
@@ -32,7 +39,7 @@ export function Bloco({ titulo, resumo, children }) {
 
 export function MensagemBloco({ children }) {
   return (
-    <p className="pb-3 pt-1.5 text-[14px] leading-[1.4] text-texto-secundario">{children}</p>
+    <p className="pb-3 pt-3.5 text-[14px] leading-[1.4] text-texto-secundario">{children}</p>
   );
 }
 
@@ -49,10 +56,11 @@ export function Seta({ aberta }) {
   );
 }
 
-// Parte recolhida do bloco: "2 resolvidas · R$ 2.230,00", com divisória acima.
-export function LinhaRecolhivel({ rotulo, aberta, onAlternar, className, children }) {
+// Parte recolhida do bloco: "2 resolvidas · R$ 2.230,00". `primeira`: nada
+// acima dela no bloco, e a divisória do cabeçalho já basta.
+export function LinhaRecolhivel({ rotulo, primeira, aberta, onAlternar, className, children }) {
   return (
-    <div className="border-t">
+    <div className={cn(!primeira && "border-t")}>
       <button
         type="button"
         aria-expanded={aberta}

@@ -29,9 +29,9 @@ function BlocoPrincipalSkeleton() {
 function BlocoSkeleton({ linhas, classeLinha }) {
   return (
     <section className="rounded-[20px] bg-card px-5 py-2">
-      <div className="flex h-[38.4px] items-center justify-between">
+      <div className="flex h-[43.4px] items-center justify-between border-b">
         <Skeleton className="h-4 w-36" />
-        <Skeleton className="h-3.5 w-28" />
+        <Skeleton className="h-3.5 w-20" />
       </div>
       {Array.from({ length: linhas }).map((_, i) => (
         <div key={i} className={cn("flex items-center justify-between", classeLinha)}>
@@ -49,7 +49,7 @@ export default function VisaoMensalLoading() {
       <div className="flex flex-col gap-5">
         <BlocoPrincipalSkeleton />
         <BlocoSkeleton linhas={3} classeLinha="h-[50px]" />
-        <BlocoSkeleton linhas={2} classeLinha="h-[57.8px] border-t" />
+        <BlocoSkeleton linhas={2} classeLinha="h-[64.8px]" />
         <BlocoSkeleton linhas={2} classeLinha="h-[50px]" />
         <BlocoSkeleton linhas={1} classeLinha="h-[50px]" />
       </div>

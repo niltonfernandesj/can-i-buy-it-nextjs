@@ -130,6 +130,7 @@ export function VisaoMensalClient({
         <SaidasDebito
           mes={mes}
           ano={ano}
+          total={composicaoDebito.real}
           itens={itensDespesaPadraoDebito}
           outrasSaidas={saidasDebito}
           mesEncerrado={mesEncerrado}

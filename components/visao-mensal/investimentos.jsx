@@ -6,7 +6,7 @@ import { formatarReais } from "@/lib/moeda";
 // consulta: os aportes ficam sempre à mostra, e a linha não é um botão.
 export function Investimentos({ total, aportes }) {
   return (
-    <Bloco titulo="Investimentos" resumo={formatarReais(total)}>
+    <Bloco titulo="Investimentos" total={total}>
       {aportes.map((aporte) => (
         <div
           key={aporte.id}

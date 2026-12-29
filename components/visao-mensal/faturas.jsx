@@ -18,12 +18,12 @@ function Fatura({ fatura }) {
   const [aberta, setAberta] = useState(false);
 
   return (
-    <div className="border-t">
+    <div>
       <button
         type="button"
         aria-expanded={aberta}
         onClick={() => setAberta(!aberta)}
-        className={cn(CLASSE_LINHA, "text-[16px] leading-[1.4]")}
+        className={cn(CLASSE_LINHA, "py-2.5 text-[16px] leading-[1.4]")}
       >
         <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
           <span className="block">{fatura.nome}</span>
@@ -72,12 +72,7 @@ export function Faturas({ faturas, composicaoCredito }) {
   const previsto = emCentavos(composicaoCredito.estimado);
 
   return (
-    <Bloco
-      titulo="Faturas"
-      resumo={
-        <span className={cn(total < 0 && "text-entrada")}>{formatarReais(total)}</span>
-      }
-    >
+    <Bloco titulo="Faturas" total={total}>
       {faturas.map((fatura) => (
         <Fatura key={fatura.contaId} fatura={fatura} />
       ))}
@@ -87,7 +82,12 @@ export function Faturas({ faturas, composicaoCredito }) {
       )}
 
       {previsto > 0 && (
-        <div className="flex items-baseline justify-between gap-2 border-t border-dashed border-borda-campo py-3 text-[13px] leading-[1.4] text-texto-secundario md:text-[14px]">
+        <div
+          className={cn(
+            "flex items-baseline justify-between gap-2 py-3 text-[13px] leading-[1.4] text-texto-secundario md:text-[14px]",
+            faturas.length > 0 && "border-t border-dashed border-borda-campo",
+          )}
+        >
           <span>Ainda previsto em gastos recorrentes</span>
           <span className="whitespace-nowrap font-medium tabular-nums text-foreground">
             {formatarReais(previsto)}
