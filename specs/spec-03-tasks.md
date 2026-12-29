@@ -2179,15 +2179,17 @@ Requisitos §3.27.2 e §3.27.3, Design §34.4 e §34.5.
 
 ---
 
-### M46 — Redesenho de Investimentos
+### M46 — Redesenho de Investimentos ✅
 
-**Status:** em andamento. Requisitos §3.29, Design §36.
+**Status:** ✅ **concluído.** Requisitos §3.29, Design §36.
 
 Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na versão `1798573533-7c41`. Vale a mesma regra do M41: layout se prova por medida, contra o Design §36.7, em 1280, 800 e 390 px.
 
 ---
 
 **Task 172. Contêiner, patrimônio e contas de investimento**
+
+✅ **Concluída** — commit `1c16809`
 
 `app/(protegido)/investimentos/` (`page.jsx`, `patrimonio.jsx`, `contas.jsx`), `components/visao-mensal/bloco.jsx`. Requisitos §3.29.1 e §3.29.2, Design §36.1 a §36.3.
 
@@ -2199,6 +2201,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 ---
 
 **Task 173. Menu da conta e formulários de investimento**
+
+✅ **Concluída** — commit `4903be7`
 
 `components/janela.jsx`, `app/(protegido)/transacoes/detalhe-transacao.jsx`, `app/(protegido)/investimentos/` (`campos.jsx`, `usar-envio.js`, `movimentar-conta.jsx`, `registrar-ativo.jsx`, `menu-da-conta.jsx`). Requisitos §3.29.2 e §3.29.4, Design §36.3 e §36.6.
 
@@ -2212,6 +2216,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 ---
 
 **Task 174. Carteira, detalhe da posição e carregamento**
+
+✅ **Concluída** — commit `fb1a542`
 
 `app/(protegido)/investimentos/` (`carteira.jsx`, `posicao.jsx`, `detalhe-posicao.jsx`, `encerrar-posicao.jsx`, `loading.jsx`; saem `investimentos-client.jsx` e `liquidar-ativo.jsx`). Requisitos §3.29.3, Design §36.1, §36.4, §36.5 e §36.8.
 
