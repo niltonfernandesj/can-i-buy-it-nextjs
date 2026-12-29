@@ -2213,7 +2213,7 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 **Task 174. Carteira, detalhe da posição e carregamento**
 
-`app/(protegido)/investimentos/` (`investimentos-client.jsx`, `liquidar-ativo.jsx`, `loading.jsx`). Requisitos §3.29.3, Design §36.1, §36.4, §36.5 e §36.8.
+`app/(protegido)/investimentos/` (`carteira.jsx`, `posicao.jsx`, `detalhe-posicao.jsx`, `encerrar-posicao.jsx`, `loading.jsx`; saem `investimentos-client.jsx` e `liquidar-ativo.jsx`). Requisitos §3.29.3, Design §36.1, §36.4, §36.5 e §36.8.
 
 - Agrupamento, grupos, cards e tabela; detalhe com a ação; "Disponível em conta" sai.
 - Formulário de encerrar posição, com o valor recebido preenchido com o líquido.

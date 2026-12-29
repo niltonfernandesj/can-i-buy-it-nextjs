@@ -13,7 +13,7 @@ import { hojeISO, paraDiaISO } from "@/lib/datas";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { Patrimonio } from "./patrimonio";
 import { ContasDeInvestimento } from "./contas";
-import { DetalhamentoInvestimentos } from "./investimentos-client";
+import { Carteira } from "./carteira";
 
 // Sem isto a página é gerada no build e congela: rendimento, posição vencida e
 // aportes alterados em Transações só apareceriam na próxima gravação daqui.
@@ -252,11 +252,7 @@ export default async function InvestimentosPage() {
         {contas.length > 0 && <Patrimonio investido={investido} parado={emConta} />}
         <ContasDeInvestimento contas={contas} contasCorrentes={contasCorrentes} />
         {contas.length > 0 && (
-          <DetalhamentoInvestimentos
-            ativos={ativos}
-            patrimonio={investido + emConta}
-            parado={emConta}
-          />
+          <Carteira ativos={ativos} investido={investido} patrimonio={investido + emConta} />
         )}
       </div>
     </Conteiner>

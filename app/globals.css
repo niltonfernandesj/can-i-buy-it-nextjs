@@ -78,14 +78,12 @@ body {
     --vencido-fundo: rgba(251, 113, 133, 0.10);
     --vencido-borda: rgba(251, 113, 133, 0.45);
     --vencido-selo: rgba(251, 113, 133, 0.16);
-    --superficie-sutil: rgba(255, 255, 255, 0.025);
 
     /* Estados de cursor sobre um controle. `--muted` e `--accent` têm o MESMO
        valor neste tema (#16261E), então `hover:bg-accent` sobre `bg-muted` não
        muda nada — armadilha que a Task 139 encontrou. Estes existem para o
        realce ser de fato visível. */
     --controle-hover: #24392E;
-    --vencido-hover: #FF8FA0;
 
     /* Estados de cursor dos componentes base. Mesma razão dos de cima: o
        shadcn usa `hover:bg-primary/90` e similares, que aqui não geram CSS —

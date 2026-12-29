@@ -3293,4 +3293,4 @@ Do mock, em px: x / y / largura / altura, com duas contas e três grupos recolhi
 
 ### 36.8 O que sai do código
 
-`Resumo`, `Rotulo`, `SaldoDaConta`, `ToggleVisao`, `Percentual`, `CardGrupo`, `CardParado`, `CartaoPosicao`, `TabelaPosicoes`, `AcaoDaLinha`, `MenuDaPosicao`, as três cópias de `Chips` nesta pasta e os `Card` do shadcn nesta tela. Os tokens `--vencido-hover` e `--superficie-sutil` saem se ficarem sem uso.
+`Resumo`, `Rotulo`, `SaldoDaConta`, `ToggleVisao`, `Percentual`, `CardGrupo`, `CardParado`, `CartaoPosicao`, `TabelaPosicoes`, `AcaoDaLinha`, `MenuDaPosicao`, as três cópias de `Chips` nesta pasta e os `Card` do shadcn nesta tela. Os tokens `--vencido-hover` e `--superficie-sutil`, que ficam sem uso.
