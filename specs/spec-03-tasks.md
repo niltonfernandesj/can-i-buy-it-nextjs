@@ -1864,9 +1864,9 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 ---
 
-### M41 — Redesenho da Visão mensal: cinco blocos novos
+### M41 — Redesenho da Visão mensal: cinco blocos novos ✅
 
-**Status:** em andamento. Requisitos §3.25, Design §32.
+**Status:** ✅ **concluído.** Requisitos §3.25, Design §32.
 
 **Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 (artboards Computador e Celular)
 
@@ -2016,6 +2016,8 @@ Componente novo em `components/visao-mensal/`, `lib/consolidacao.js` e `visao-me
 ---
 
 **Task 163. Bloco Investimentos e limpeza final**
+
+✅ **Concluída** — commit `f8bee23`
 
 *(Reescrita antes de começar: a versão original punha os aportes atrás do item "Investido" da legenda. Ver o descarte em Requisitos §3.25.6.)*
 
