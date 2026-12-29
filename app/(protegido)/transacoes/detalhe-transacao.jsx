@@ -32,6 +32,19 @@ import { cn } from "@/lib/utils";
 
 const CLASSE_BOTAO_DESTRUTIVO = cn("h-11 rounded-[12px] px-4 text-[14px] font-semibold", CLASSE_FOCO);
 
+// Lançamento vindo de receita padrão: apagar tem outro efeito, e o botão diz
+// qual (spec-01 §3.31.4).
+const DESFAZER_RECEITA = {
+  naoRecebida: {
+    rotulo: "Não recebi neste mês",
+    nota: "O lançamento é apagado, e o mês dele fica sem esta receita.",
+  },
+  previsao: {
+    rotulo: "Voltar à previsão",
+    nota: "O lançamento é apagado, e o mês volta a contar com o valor padrão.",
+  },
+};
+
 function paraISO(data) {
   const d = new Date(data);
   const ano = d.getFullYear();
@@ -137,6 +150,7 @@ function CamposCompletos({ form, setForm, contas }) {
 
 function ConfirmarExclusao({ transacao, ehParcela, ehLinhaBloqueada, onVoltar, onApagado }) {
   const [carregando, setCarregando] = useState(false);
+  const receita = DESFAZER_RECEITA[transacao.aoApagar];
 
   async function apagar(propagarParaRestantes) {
     setCarregando(true);
@@ -155,7 +169,7 @@ function ConfirmarExclusao({ transacao, ehParcela, ehLinhaBloqueada, onVoltar, o
       <p className={CLASSE_NOTA}>
         {ehParcela &&
           `Esta é a parcela ${transacao.numeroParcela} de ${transacao.totalParcelas}. Apagar só esta parcela, ou também as parcelas restantes desta compra?`}
-        {!ehLinhaBloqueada && "Esta ação não pode ser desfeita."}
+        {!ehLinhaBloqueada && (receita?.nota ?? "Esta ação não pode ser desfeita.")}
       </p>
 
       {/* No celular os três botões não cabem numa linha: empilhados, com
@@ -185,7 +199,7 @@ function ConfirmarExclusao({ transacao, ehParcela, ehLinhaBloqueada, onVoltar, o
           onClick={() => apagar(false)}
           disabled={carregando}
         >
-          {ehLinhaBloqueada ? "Apagar só esta" : "Apagar"}
+          {ehLinhaBloqueada ? "Apagar só esta" : (receita?.rotulo ?? "Apagar")}
         </Button>
       </div>
     </div>
@@ -345,7 +359,7 @@ function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onAp
             CLASSE_FOCO,
           )}
         >
-          Apagar
+          {DESFAZER_RECEITA[transacao.aoApagar]?.rotulo ?? "Apagar"}
         </button>
         <button type="submit" disabled={carregando} className={CLASSE_BOTAO_PRINCIPAL}>
           {carregando ? "Salvando..." : "Salvar"}

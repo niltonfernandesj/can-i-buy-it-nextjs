@@ -1,7 +1,16 @@
 import { db } from "@/lib/db";
 import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
+import { indiceDaData, indiceDoMes } from "@/lib/receita-padrao";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { TransacoesClient } from "./transacoes-client";
+
+// O que apagar faz num lançamento vindo de receita padrão (Design §38.5):
+// "naoRecebida", "previsao" ou null nos demais.
+function aoApagarReceita(consolidacao, hoje) {
+  if (consolidacao?.valorPadrao.tipo !== "ENTRADA") return null;
+  const { mesReferencia, anoReferencia } = consolidacao;
+  return indiceDoMes(mesReferencia, anoReferencia) > indiceDaData(hoje) ? "previsao" : "naoRecebida";
+}
 
 // Sem isto a página é gerada no build e o mês atual congela (Design §33.1).
 export const dynamic = "force-dynamic";
@@ -12,7 +21,18 @@ export default async function TransacoesPage() {
 
   const [transacoesRaw, contas, categorias] = await Promise.all([
     db.transacao.findMany({
-      include: { conta: true, contaInvestimento: true, categoria: true },
+      include: {
+        conta: true,
+        contaInvestimento: true,
+        categoria: true,
+        consolidacao: {
+          select: {
+            mesReferencia: true,
+            anoReferencia: true,
+            valorPadrao: { select: { tipo: true } },
+          },
+        },
+      },
     }),
     db.conta.findMany({ orderBy: { criadoEm: "asc" } }),
     // TODAS as categorias, inclusive inativas: esta tela exibe e filtra
@@ -22,9 +42,10 @@ export default async function TransacoesPage() {
   ]);
 
   // Decimal do Prisma não é serializável para um Client Component.
-  const transacoes = transacoesRaw.map((t) => ({
+  const transacoes = transacoesRaw.map(({ consolidacao, ...t }) => ({
     ...t,
     valor: Number(t.valor),
+    aoApagar: aoApagarReceita(consolidacao, hoje),
   }));
 
   return (

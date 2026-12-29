@@ -15,16 +15,15 @@ import {
   CLASSE_NOTA,
   CLASSE_ROTULO,
 } from "@/components/visao-mensal/formulario";
-import {
-  consolidarReceitaPadrao,
-  removerConsolidacaoReceitaPadrao,
-} from "@/lib/actions/valores-padrao";
+import { ajustarReceitaPadrao, desfazerReceitaPadrao } from "@/lib/actions/valores-padrao";
 import { formatarReais } from "@/lib/moeda";
 import { cn } from "@/lib/utils";
 
-// Ajuste de uma receita padrão só no mês exibido (spec-01 §3.8, Design §32.11).
+// Ajuste de uma receita padrão só no mês exibido (spec-01 §3.31.4, Design §32.11
+// e §38.5): altera o lançamento do mês, ou o cria se ainda não existe.
 export function FormularioReceita({ item, mes, ano, onFechar }) {
   const router = useRouter();
+  const lancada = item.situacao === "lancada";
   // Começa zerado, e não com o valor atual: o CampoValor acumula dígitos sobre
   // o que já está lá, e seria preciso apagar tudo antes de digitar o novo.
   const [valorCentavos, setValorCentavos] = useState(0);
@@ -36,8 +35,8 @@ export function FormularioReceita({ item, mes, ano, onFechar }) {
     setCarregando(true);
     const resultado = await acao({
       valorPadraoId: item.id,
-      mesReferencia: mes,
-      anoReferencia: ano,
+      mes,
+      ano,
       ...dados,
     });
     setCarregando(false);
@@ -64,7 +63,11 @@ export function FormularioReceita({ item, mes, ano, onFechar }) {
         />
       </div>
 
-      <p className={CLASSE_NOTA}>Vale só para este mês. O valor padrão não muda.</p>
+      <p className={CLASSE_NOTA}>
+        {lancada
+          ? "Altera o lançamento deste mês."
+          : "Cria o lançamento deste mês. O valor padrão não muda."}
+      </p>
       {erro && (
         <p role="alert" className={CLASSE_ERRO}>
           {erro}
@@ -72,14 +75,16 @@ export function FormularioReceita({ item, mes, ano, onFechar }) {
       )}
 
       <div className={CLASSE_BOTOES}>
-        {item.consolidado && (
+        {lancada && (
           <button
             type="button"
-            onClick={() => executar(removerConsolidacaoReceitaPadrao)}
+            onClick={() => executar(desfazerReceitaPadrao)}
             disabled={carregando}
             className={cn(CLASSE_BOTAO_ESQUERDA, "text-texto-secundario")}
           >
-            Usar padrão ({formatarReais(item.valorPadrao)})
+            {item.futuro
+              ? `Voltar à previsão (${formatarReais(item.valorPadrao)})`
+              : "Não recebi neste mês"}
           </button>
         )}
         <button
@@ -92,7 +97,7 @@ export function FormularioReceita({ item, mes, ano, onFechar }) {
         </button>
         <button
           type="button"
-          onClick={() => executar(consolidarReceitaPadrao, { valor: valorCentavos / 100 })}
+          onClick={() => executar(ajustarReceitaPadrao, { valor: valorCentavos / 100 })}
           disabled={carregando || valorCentavos === 0}
           className={CLASSE_BOTAO_PRINCIPAL}
         >
