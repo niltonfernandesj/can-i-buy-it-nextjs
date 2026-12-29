@@ -1864,6 +1864,97 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 ---
 
+### M41 — Redesenho da Visão mensal: bloco principal e "A pagar no débito"
+
+**Status:** especificado, não iniciado. Requisitos §3.25, Design §32.
+
+**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 (artboards Computador e Celular)
+
+**A tela tem de sair igual ao mock.** O Design §32 traz todas as medidas, cores e textos, e o §32.9 os números medidos nele. Nos checkpoints abaixo, layout se prova por `boundingBox()` e `getComputedStyle()` contra essas tabelas, nas larguras de **1280, 800 e 390 px**, não por impressão visual.
+
+**Só entram os blocos aprovados.** Faturas e Movimentações estão no mock, mas não foram decididas: não implementar nada delas a partir dele. Os quatro blocos atuais continuam abaixo dos novos até lá (Requisitos §3.25.4).
+
+**O §32.8 lista o que o mock não mostra** — inclusive o único ponto em que o app diverge dele de propósito. Ler antes de começar as Tasks 156 a 159.
+
+---
+
+**Task 155. Fonte Geist e tokens do redesenho**
+
+`app/globals.css` e `tailwind.config.js`. Design §32.1.
+
+- `body` passa a usar a Geist, que hoje é carregada e nunca aplicada (o CSS declara Arial).
+- Tokens novos do §32.1, com o mapeamento no Tailwind. Nenhum token existente muda.
+- **Atinge o app inteiro.** É task separada para que uma quebra de layout em outra tela apareça aqui, e não misturada ao redesenho.
+
+*(Checkpoint: `getComputedStyle(document.body).fontFamily` começa pela Geist. Nas outras telas — Transações, Projeção, Investimentos, Lançamento, Contas, Categorias, Valores padrão —, a 1280 e 390 px, nada transborda: medir `scrollWidth > clientWidth` no documento **e** em cada contêiner `overflow-x-auto`, comparando com o estado anterior à troca. Atenção à tabela de Investimentos e aos indicadores da Projeção no celular, que já trabalham no limite da largura.)*
+
+---
+
+**Task 156. Bloco principal: Disponível, barra e legenda**
+
+`lib/barra-mes.js` (novo, com testes), componente novo em `components/visao-mensal/`, `visao-mensal-client.jsx`, `page.jsx`, `loading.jsx` e `error.jsx`. Requisitos §3.25.1 e §3.25.2, Design §32.2 a §32.5 e §32.7.
+
+- Função pura da barra e testes: com sobra, déficit, partes zeradas, tudo zero, Já gasto negativo e resíduo de ponto flutuante (disponível de −0,001 não é déficit).
+- Contêiner novo: 1120 de largura máxima, com o padding do §32.2. Saem o título e os três cards.
+- Valor, frase, barra e legenda nas variantes de computador e celular. O **seletor atual fica provisoriamente** no topo do bloco; a Task 157 o troca.
+- O bloco principal sai do `key={mes-ano}`; o restante permanece nele (§32.5).
+- `loading.jsx` e `error.jsx` acompanham o contêiner novo.
+
+*(Checkpoint: Vitest cobre a função, incluindo os dois cenários do fim do §32.9. Na tela, em 1280, 800 e 390 px: posição e largura do bloco, tamanho da fonte do valor, altura da barra e colunas da legenda batem com o §32.9. Soma das larguras dos segmentos mais os espaços = largura da barra. As quatro partes da legenda somam as Entradas num mês sem déficit; num mês em déficit, não há segmento Livre, o marcador existe e a frase muda de texto e de cor. Fundo computado do segmento Previsto contém `repeating-linear-gradient`. Trocar de mês pela seta **não** recria a barra — guardar uma referência ao nó antes e comparar depois. Screenshot do bloco nas duas variantes, por ser layout novo.)*
+
+---
+
+**Task 157. Seletor de mês: faixa, grade e linha do celular**
+
+`components/visao-mensal/seletor-periodo.jsx`. Requisitos §3.25.2, Design §32.3 (partes 1 e 2) e §32.4.
+
+- Faixa com 5 meses a partir de 1001 px e 3 entre 768 e 1000 px. Vizinhos clicáveis, mês exibido ao centro com o ano.
+- Grade no `Popover` do computador e no `Sheet` do celular, com "Ir para o mês atual".
+- Celular: seta, nome do mês, seta. O nome abre a grade. O arrasto lateral continua.
+- `useNavegacaoPeriodo` é reaproveitado sem mudança. Remover a pílula e os tokens `--periodo-bg` e `--periodo-hover`, que só ela usa. **`--periodo-fg` fica**: a Projeção o usa nas barras simuladas.
+
+*(Checkpoint: a 1280 px, 5 meses visíveis, com larguras do §32.9; a 800, 3; a 390, a faixa não está visível. Clicar no vizinho mais distante muda a URL para o mês certo **atravessando a virada de ano** nos dois sentidos. Na grade: trocar de ano, escolher um mês, "Ir para o mês atual", fechar com Escape e clicando fora. Exatamente um `<h1>` acessível por largura. Tabular até um vizinho mostra o contorno de foco. No celular, tocar no nome abre o `Sheet`, e o arrasto ainda troca o mês.)*
+
+---
+
+**Task 158. "A pagar no débito": bloco e lista**
+
+Componente novo em `components/visao-mensal/`, `visao-mensal-client.jsx`. Requisitos §3.25.3 e §3.25.4, Design §32.6 (cabeçalho e linhas), §32.7 e §32.8.
+
+- Bloco próprio logo abaixo do principal, sempre visível: pendentes à mostra, resolvidas recolhidas.
+- A linha inteira é o botão. Ela abre o **formulário atual**, movido sem mudança de comportamento; a Task 159 o redesenha.
+- `ListaDespesaPadrao` sai de Saídas no débito, e o total desse bloco passa a somar só o que ele lista.
+- Os casos do §32.8: mês encerrado, nenhuma despesa cadastrada.
+
+*(Checkpoint: com despesas de QA criadas para isso, os contadores e somas do cabeçalho e da linha de resolvidas batem com o banco, no singular e no plural. Linhas de 50 px, sem borda entre pendentes. Bloco com a mesma posição e largura do principal. Todas resolvidas → "Tudo resolvido neste mês." e nenhum contador. Mês passado com pendente → "não registrado" e cabeçalho sem soma. Uma despesa padrão **no crédito** não aparece. A soma das linhas de Saídas no débito é igual ao total do cabeçalho dele, e o Disponível é o mesmo de antes da task.)*
+
+---
+
+**Task 159. "A pagar no débito": formulário de pagamento**
+
+O componente da Task 158 e `components/campo-valor.jsx`. Requisitos §3.25.3, Design §32.6 (formulário) e §32.8.
+
+- Campos, botões, avisos e textos exatamente como no §32.6: "Marcar como paga" no lugar de "Consolidar".
+- 4 campos numa linha a partir de 1001 px; 2 por linha abaixo disso.
+- "Apagar lançamento" e "Desfazer" confirmam no próprio botão. O `window.confirm` fica só ao zerar o valor de uma conta já paga.
+- `CampoValor` ganha props opcionais de classe; sem elas nada muda nas outras telas.
+- As Server Actions não mudam.
+
+*(Checkpoint: os quatro campos com 44 px de altura e as larguras do §32.9 nas três janelas, todos com o mesmo fundo, borda e tamanho de fonte. Fluxo completo com uma despesa **criada pelo QA**, conferindo no banco a cada passo: pagar com valor alterado; editar; apagar em dois toques, sendo que um só não apaga; resolver com R$ 0,00 sem criar lançamento; desfazer. Os três erros aparecem com `role="alert"`. Abrir uma segunda linha fecha a primeira; trocar de mês fecha o formulário. A 390 px, "Cancelar" e "Salvar" na mesma linha ao editar uma conta paga. O campo Valor de `/lancamento` e `/valores-padrao` mede o mesmo que antes. Screenshot do formulário a 1280 e a 390 px.)*
+
+---
+
+**Task 160. Última conta usada vem preenchida**
+
+`page.jsx` e o formulário da Task 159. Requisitos §3.25.3, Design §32.6 ("Última conta usada").
+
+- Uma consulta a mais no `Promise.all` da página. Sem mudança de schema.
+- Ordem do valor inicial: conta do lançamento, última conta usada naquela despesa, única conta corrente, vazio. Extrair como função pura, com testes.
+
+*(Checkpoint: Vitest cobre as quatro situações, mais a de a última conta não existir mais entre as contas correntes. Na tela, com duas contas e uma despesa de QA: paga num mês com a conta B, ela vem com a conta B no mês seguinte; resolver um mês posterior com R$ 0,00 não muda isso; uma despesa nunca paga vem com "Selecione".)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -1908,3 +1999,4 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 | M38 | Escopo item 6.1 revisado — ação da posição revelada por hover, com pista permanente, e rótulo dependente do vencimento (spec-01 §3.21) |
 | M39 | Correção — o IPCA+ passa a acumular em janelas do dia 15, com o índice defasado por título e pro rata por dias úteis (spec-01 §3.23) |
 | M40 | Escopo item 6.1 revisado — defasagem M0 corrigida e projeção ANBIMA do IPCA como quarta fonte externa, com degradação silenciosa e ícone de atenção na ausência do índice (spec-01 §3.24). Revoga a exceção da janela da compra criada na Task 146 |
+| M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição) e "A pagar no débito" em bloco próprio, com a última conta usada preenchida (spec-01 §3.25). Faturas e Movimentações ainda não decididas |
