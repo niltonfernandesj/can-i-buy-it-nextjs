@@ -2083,6 +2083,8 @@ Lista legível no celular, um mês por vez, com a busca em todos os meses. Mock 
 
 **Task 166. Regras da lista e seletor de mês reutilizável**
 
+✅ **Concluída** — commit `4da589e`
+
 `lib/lista-transacoes.js` com testes, `components/visao-mensal/seletor-periodo.jsx`, `components/deslize-mes.js` (extraído de `visao-mensal-client.jsx`). Design §33.1 e §33.3.
 
 - `filtrarTransacoes`, `montarMes`, `montarBusca` e `somarPorTipo`.
