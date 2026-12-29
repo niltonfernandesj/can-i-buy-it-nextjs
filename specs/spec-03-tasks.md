@@ -2073,6 +2073,50 @@ O valor do Disponível também mudou neste marco (46 a 60 px no computador, peso
 
 ---
 
+### M43 — Redesenho de Transações
+
+**Status:** em andamento. Requisitos §3.26, Design §33.
+
+Lista legível no celular, um mês por vez, com a busca em todos os meses. Mock na versão `1798562978-bb7a`. Vale a mesma regra do M41: layout se prova por medida, contra o Design §33.6, em 1280, 800 e 390 px.
+
+---
+
+**Task 166. Regras da lista e seletor de mês reutilizável**
+
+`lib/lista-transacoes.js` com testes, `components/visao-mensal/seletor-periodo.jsx`, `components/deslize-mes.js` (extraído de `visao-mensal-client.jsx`). Design §33.1 e §33.3.
+
+- `filtrarTransacoes`, `montarMes`, `montarBusca` e `somarPorTipo`.
+- `SeletorPeriodo` aceita `onIrPara`; sem ele, nada muda.
+- `useSwipeMes` e `classeAnimacaoSwipe` saem da Visão mensal sem alteração.
+
+*(Checkpoint: testes cobrindo acento e maiúscula, primeira parcela × demais, ordem no mesmo dia, data gravada à meia-noite UTC, virada de ano, só meses futuros e soma sem resíduo de centavos. Visão mensal: setas, grade e arraste funcionando como antes.)*
+
+---
+
+**Task 167. Tela nova: busca, filtros, mês e lista**
+
+`app/(protegido)/transacoes/` (`page.jsx`, `transacoes-client.jsx`, `filtros.jsx`, `lista.jsx`, `loading.jsx`; o detalhe atual vai para `detalhe-transacao.jsx`, sem alteração). Requisitos §3.26.1 a §3.26.3, Design §33.1 a §33.4, §33.6 e §33.7.
+
+- Um mês por vez, abrindo no atual, com arraste no celular.
+- Busca em todos os meses, com os futuros recolhidos; filtros por conta e categoria.
+- Lista até 1000 px e tabela a partir de 1001.
+- Remove a tabela antiga, a paginação, `components/ui/table.jsx` e `@tanstack/react-table`.
+
+*(Checkpoint: medidas do §33.6 nas três larguras; a 390 px, valor visível em todas as linhas e nada transborda, nem dentro do card. Com dados criados pelo QA: só o mês de referência exibido; parcelas anteriores no grupo próprio; busca sem acento, separada por mês, futuros recolhidos, e limpar volta ao mês; filtros no mês e na busca; soma igual à do banco; mensagens de vazio; editar e apagar preservam mês, busca e filtros. No build de produção, a rota é dinâmica. Screenshot a 390 e a 1280 px.)*
+
+---
+
+**Task 168. Detalhe da transação**
+
+`app/(protegido)/transacoes/detalhe-transacao.jsx`. Requisitos §3.26.2, Design §33.5.
+
+- Preso à base no celular e centralizado no computador, com a aparência dos formulários da Visão mensal.
+- Mesmos campos, ordem e regras. O foco volta à linha que abriu.
+
+*(Checkpoint: nas duas larguras, posição, alturas de 44 e nada fora da tela, com rolagem interna quando não couber. Com dados criados pelo QA e conferidos no banco: editar um lançamento comum; numa parcela, conta, data e tipo ausentes, e "Aplicar às parcelas restantes"; aporte sem categoria e com conta de investimento; apagar comum, só uma parcela e as restantes. Foco de volta à linha após fechar. Screenshot a 390 px.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2119,3 +2163,4 @@ O valor do Disponível também mudou neste marco (46 a 60 px no computador, peso
 | M40 | Escopo item 6.1 revisado — defasagem M0 corrigida e projeção ANBIMA do IPCA como quarta fonte externa, com degradação silenciosa e ícone de atenção na ausência do índice (spec-01 §3.24). Revoga a exceção da janela da compra criada na Task 146 |
 | M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição), Saídas no débito com contas a pagar e última conta usada, Faturas por cartão, Entradas com ajuste do mês e Investimentos com os aportes (spec-01 §3.25). Substitui os três cards e os quatro blocos recolhidos. A Task 155 também troca a fonte e a paleta do app inteiro (spec-01 §4) |
 | M42 | Ajustes de layout da Visão mensal após o M41: cabeçalho com título, total e divisória igual nos quatro blocos, subtítulo de contas a pagar em Saídas no débito, e data da compra com tag de parcela em Faturas (spec-01 §3.25, §3.25.3, §3.25.4) |
+| M43 | Escopo item 9 revisado — redesenho de Transações: um mês por vez com o seletor da Visão mensal, lista no celular e tabela no computador, busca em todos os meses, filtros por conta e categoria e soma do que foi encontrado (spec-01 §3.26). Substitui a tabela paginada dos M5 e M12 |

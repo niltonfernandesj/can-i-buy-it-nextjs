@@ -139,6 +139,8 @@ Aplicação web para acompanhamento de finanças pessoais de uso familiar, subst
 
 ### 3.3 Especificação — Tela de listagem de transações (tabela)
 
+> **Revisada pelo M43 (§3.26).** Mudam a apresentação, a data exibida, a ordem, os filtros por mês e ano e a paginação. Continuam valendo os indicadores de parcela, investimento e estorno e o detalhe com editar e apagar.
+
 - Exibe todas as transações lançadas, uma linha por registro, com as seguintes colunas visíveis:
   1. Data efetiva
   2. Descrição
@@ -1140,6 +1142,36 @@ Mesma lógica do débito: o que é esperado fica à mostra, o resto fica recolhi
 - Limite de crédito, bandeira ou outras informações avançadas do cartão.
 - Parcelas de valores diferentes entre si numa mesma compra parcelada (assume-se valor uniforme por parcela).
 
+### 3.26 Especificação — Redesenho de Transações (M43)
+
+Motivada pelo uso no celular. Medido a 390 px antes da mudança: a tabela pedia 499 px num espaço de 324, com a coluna Valor inteira fora da tela; cinco filtros empilhados empurravam a lista para 469 px do topo; e a ordem por data efetiva decrescente abria a lista nas parcelas mais distantes no futuro, também no computador.
+
+**O que a tela responde:** "o que foi lançado neste mês?" e "quando foi aquela compra?".
+
+#### 3.26.1 Um mês por vez
+
+- A tela abre no **mês atual** e mostra um mês de referência por vez, com o mesmo seletor da Visão mensal: setas, grade de meses e, no celular, arraste lateral. **Sem paginação** e sem os filtros de mês e ano.
+- O mês é o **de referência**, o mesmo da Visão mensal: uma compra de 21/11 que vence em dezembro aparece em dezembro.
+- **Data exibida: a da compra**, em dia e mês, como em Faturas (§3.25.4). Revoga a escolha da data efetiva do §3.3: com um mês por vez e a tag "5 de 10", ela não é mais necessária para distinguir as parcelas.
+- **Ordem:** da data mais recente para a mais antiga. No mesmo dia, o lançado por último vem primeiro.
+- **Parcelas de compras anteriores:** da segunda parcela em diante, ficam num grupo próprio no fim do mês, com esse título, para uma compra de julho não se misturar às de dezembro. A primeira parcela fica entre os lançamentos do mês.
+
+#### 3.26.2 Cada lançamento
+
+- No celular e em janelas estreitas, uma **lista**: cor da categoria, descrição, indicadores, data, categoria, conta e valor, **sem rolagem lateral**. Em janelas largas, uma **tabela** com Data, Descrição, Categoria, Conta e Valor.
+- **Indicadores:** parcela ("5 de 10"), "Aporte" ou "Resgate" e "Estorno", com as regras do §3.3.
+- **Valor:** entrada com "+" e em verde; saída **sem sinal**, na cor do texto.
+- Tocar em qualquer ponto abre o detalhe para editar ou apagar. **Os campos e as regras do detalhe não mudam**; no celular, ele abre a partir da base da tela.
+
+#### 3.26.3 Busca e filtros
+
+- A **busca fica acima do seletor de mês**, porque vale para **todos os meses**. Procura na descrição, sem diferenciar maiúsculas nem acentos. O texto do campo é "Buscar" em qualquer largura.
+- Durante a busca, o título "Todos os meses" ocupa o lugar do seletor, e os resultados aparecem **separados por mês**: do atual para trás. Os futuros ficam recolhidos em "Próximos meses · N"; se só houver futuros, já aparecem abertos. Limpar a busca volta ao mês em que se estava.
+- **Filtros por conta e categoria**, um de cada, valem para o mês exibido ou, durante a busca, para todos os meses. No celular ficam atrás do botão "Filtros", e os ativos viram etiquetas removíveis com um toque. No computador são dois campos ao lado da busca.
+- O filtro de conta não oferece **contas de investimento**: nenhum lançamento tem uma delas como conta principal, e o filtro sempre daria vazio. O de categoria inclui as inativas (§3.10).
+- A tela mostra **quantos lançamentos** há. Com busca ou filtro ativo, mostra também a **soma das saídas e das entradas** encontradas, pelo tipo do lançamento: um aporte soma como saída e um estorno como entrada. Sem filtro a soma não aparece: a composição do mês é papel da Visão mensal.
+- Sem resultado, a mensagem diz o motivo: mês vazio, filtros ou busca.
+
 ## 4. Requisitos não funcionais
 
 - **Stack sugerida:** Next.js (full-stack) + banco de dados leve (SQLite via Prisma/Drizzle) + NextAuth (ou equivalente) para autenticação. A ser confirmado na fase de Design.
@@ -1228,9 +1260,9 @@ Mesma lógica do débito: o que é esperado fica à mostra, o resto fica recolhi
 - [ ] É possível editar uma ocorrência recorrente isolada sem afetar as demais, ou editar e propagar para as ocorrências futuras.
 - [ ] Não é possível marcar uma mesma saída como Parcelada e Recorrente simultaneamente.
 - [ ] A Visão mensal mostra corretamente entradas, saídas e disponível do mês corrente.
-- [ ] A tela de listagem em tabela exibe as colunas Data efetiva, Descrição, Categoria, Conta e Valor, com indicadores visuais compactos para tipo/parcela/recorrência/investimento.
+- [ ] ~~A tela de listagem em tabela~~ (revisto pelo M43, critérios no fim desta seção) exibe as colunas Data efetiva, Descrição, Categoria, Conta e Valor, com indicadores visuais compactos para tipo/parcela/recorrência/investimento.
 - [ ] Clicar em qualquer linha da tabela abre um modal com o detalhe completo do registro (Tipo, Data do lançamento, Mês de referência, Parcela, Recorrência, É investimento, Conta de investimento) e as ações de editar/apagar.
-- [ ] A tela permite buscar por descrição e filtrar por Conta, Categoria e Mês/Ano de referência.
+- [ ] ~~A tela permite buscar por descrição e filtrar por Conta, Categoria e Mês/Ano de referência.~~ (revisto pelo M43)
 - [ ] A navegação principal apresenta cinco áreas em dois grupos — Dados (Visão mensal, Transações, Projeção) e Ajustes (Contas, Valores padrão) — e uma ação global "+ Nova transação" acessível a partir de qualquer uma delas, abrindo o formulário completo sem etapas de pré-seleção.
 - [ ] A criação de uma conta acontece direto a partir da seção do tipo desejado (Contas correntes, Cartões de crédito ou Contas de investimento), sem etapa separada de escolha de tipo.
 - [ ] Um usuário logado consegue abrir o menu do usuário e fazer logoff, sendo redirecionado para a tela de login.
@@ -1360,6 +1392,13 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Um resgate aparece entre as outras entradas, identificado como tal.
 - [ ] O bloco Investimentos lista os aportes do mês sem nenhum toque, e a soma deles é igual ao total do cabeçalho e ao Investido da legenda. Sem aportes, exibe "Nenhum aporte neste mês."
 - [ ] Nenhum item da legenda do bloco principal é tocável.
+- [ ] Transações abre no mês atual e mostra só os lançamentos cujo mês de referência é o exibido, sem paginação.
+- [ ] A 390 px, descrição, data, categoria, conta e valor de cada lançamento ficam visíveis sem rolagem lateral.
+- [ ] Parcelas da segunda em diante aparecem no grupo "Parcelas de compras anteriores", no fim do mês, com a data da compra original.
+- [ ] A busca encontra lançamentos de qualquer mês, ignorando acentos e maiúsculas, separa os resultados por mês e recolhe os futuros. Limpá-la volta ao mês em que se estava.
+- [ ] Os filtros de conta e categoria valem para o mês exibido e para a busca; cada etiqueta ativa sai com um toque.
+- [ ] Com busca ou filtro ativo, a soma exibida é igual à soma dos lançamentos encontrados, separada em saídas e entradas.
+- [ ] Editar ou apagar um lançamento mantém o mês, a busca e os filtros em que se estava.
 
 ## 7. Perguntas em aberto / decisões futuras
 

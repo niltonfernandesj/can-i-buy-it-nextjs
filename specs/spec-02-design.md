@@ -465,7 +465,7 @@ Todas as rotas abaixo (exceto autenticação) compartilham a navegação persist
 | `/contas` | CRUD de Contas | Criação por seção — um gatilho "+" por tipo, sem etapa de escolha (seção 8.2.3, revisado Task 75). Edição inline, mesmo mecanismo de Valores padrão. Listagem única, agrupada visualmente por tipo (Contas correntes, Cartões de crédito, Contas de investimento) |
 | `/lancamento` | Novo lançamento | Redesenhado nas Tasks 85-87 (§8.2.4) — Tipo (Entrada/Saída/Investimento) e Meio (Crédito/Débito) em toggles de um clique; Conta e Categoria em chips; parcelas integradas ao campo Valor; data com navegação ‹ ›; foco automático pro campo Valor após salvar. **Também é o destino direto da ação global "+ Nova transação"** (seção 8.1) — sem tela intermediária |
 | `/visao-mensal` | Visão mensal (renomeada de `/acompanhamento` → `/visao-geral`, ver seção 8.5) | Cabeçalho (título + ação "+ Nova transação"), seletor de mês/ano, resumo de 3 indicadores, 4 blocos em sequência vertical (Entradas, Investimentos, Saídas no débito, Saídas no crédito) com agrupamento diário e detalhamento via Popover/Sheet. Sem gráfico. Detalhamento completo na seção 8.3 |
-| `/transacoes` | Tabela | Tabela enxuta (5 colunas) com indicadores visuais compactos, barra de filtros acima (busca + Conta/Categoria/Mês-Ano), linha inteira clicável abrindo modal único de detalhe/edição/exclusão (seção 12) |
+| `/transacoes` | Lista por mês | Busca e filtros, seletor de mês e lista (tabela em janelas largas), com a linha inteira clicável abrindo o detalhe com edição e exclusão (seção 33) |
 
 ## 8. Arquitetura de UX/UI — Navegação e Interação
 
@@ -760,6 +760,8 @@ Esses cinco pontos devem virar tasks próprias no spec-03 antes ou durante o mar
 - Formatação de data `DD MMM` da Visão mensal (§8.3.10, ex.: "05 AGO"): removida do escopo da Task 26 a pedido do usuário; a Visão mensal continua usando `formatarDataCurta` (`DD/MM/AAAA`). Revisitar se/quando decidido.
 
 ## 12. Arquitetura de UX/UI — Transações
+
+> **Revisada pelo M43 (§33)**, que prevalece. Continuam valendo os indicadores do §12.1 e o detalhe do §12.2.
 
 Resolve a seção 3.3 dos Requisitos. Em caso de conflito com a seção 7 ou qualquer descrição anterior da tela `/transacoes`, as definições desta seção prevalecem.
 
@@ -2980,3 +2982,96 @@ Mesmo card do §32.6, o último da tela. Igual no computador e no celular.
 ### 32.13 O que sai do código
 
 Ao fim do marco, nada mais usa: `Resumo` e `CardResumo`, `SubtextoComposicao`, `CabecalhoBloco`, `BlocoPorDia`, `BlocoInvestimentos`, `ListaReceitaPadrao`, `ListaDespesaPadrao` e suas linhas, `TagResgate`, `TagParcela`, os componentes de crédito do §32.10, `components/visao-mensal/detalhe-diario.jsx` e `agruparPorDia`. As consultas de `lib/consolidacao.js` passam a devolver listas simples. Cada task remove o que ela mesma tornou inútil; a última confere que não sobrou nada.
+
+## 33. Redesenho de Transações (M43)
+
+Resolve a §3.26 dos Requisitos. Usa a base visual, os tokens e as regras gerais do §32.1 e o contêiner do §32.2.
+
+**Mock normativo:** https://claude.ai/artifact/RY3srZ1SZ8GTxFRTuxfddd — artboards **Computador** (1280 px) e **Celular** (390 px), versão de referência `1798562978-bb7a`. Não são normativos: a navegação, a aparência nativa dos campos de seleção e o **formulário do detalhe**, simplificado no mock (§33.5).
+
+### 33.1 Dados e estado
+
+- `page.jsx` continua lendo todas as transações: a busca cobre todos os meses, e a troca de mês fica instantânea, sem ida ao servidor.
+- **A página passa a ser dinâmica** (`export const dynamic = "force-dynamic"`). Hoje ela é gerada no build e só se refaz por `revalidatePath`; o "mês atual" ficaria congelado no dia da última gravação. O servidor calcula o mês atual e o passa ao cliente, para o HTML e a hidratação concordarem. Como deixa de vir pronta do cache, ganha `loading.jsx`.
+- Mês, busca e filtros são **estado do cliente**, e não da URL. `router.refresh()` depois de editar ou apagar os preserva.
+- As regras ficam em `lib/lista-transacoes.js`, puras e com testes:
+
+| Função | Faz |
+|---|---|
+| `filtrarTransacoes(transacoes, { busca, contaId, categoriaId })` | Busca sem acento e sem diferenciar maiúsculas; filtros vazios não filtram |
+| `montarMes(transacoes, mes, ano)` | `{ lancamentos, parcelasAnteriores }` do mês de referência, ordenados |
+| `montarBusca(transacoes, mesAtual, anoAtual)` | `{ ateHoje, proximos }`, grupos por mês: do atual para trás, e os futuros do mais próximo ao mais distante |
+| `somarPorTipo(transacoes)` | `{ saidas, entradas }`, somados em centavos |
+
+- **Ordem:** pelo dia de `dataCompra` em **UTC**, como `formatarDiaMes` (Task 81), e depois por `criadoEm`, ambos decrescentes.
+
+### 33.2 Estrutura
+
+```
+celular                                    computador
+[🔍 Buscar            ] [≡ Filtros · 1]     ┌ card ─────────────────────────────────────┐
+(Nubank ×)                                 │ [🔍 Buscar     ] [Conta ⌄] [Categoria ⌄]  │
+‹          Dezembro 2026          ›        │ ‹  Out  Nov  [Dezembro 2026]  Jan  Fev › ▦│
+┌ card ──────────────────────────┐         └───────────────────────────────────────────┘
+│ 18 lançamentos                 │         ┌ card ─────────────────────────────────────┐
+│ ────────────────────────────── │         │ 18 lançamentos                            │
+│ ● Farmácia            R$ 86,40 │         │ Data   Descrição   Categoria  Conta  Valor│
+│   16/12 · Saúde · Conta Ana    │         │ 16/12  Farmácia    ● Saúde    …   R$ 86,40│
+```
+
+| Largura | Filtros | Lançamentos |
+|---|---|---|
+| < 768 (`md`) | Botão "Filtros" e etiquetas | Lista |
+| 768 a 1000 | Campos de seleção, na linha de baixo da busca | Lista |
+| ≥ 1001 | Campos de seleção, na linha da busca | Tabela |
+
+- **Computador:** busca, filtros e mês num card próprio (raio 24, padding 20, 16 entre as linhas, 12 entre os campos). 20 até o card da lista.
+- **Celular:** os mesmos elementos direto sobre o fundo, com 12 entre eles e até o card.
+- `<h1>`: no celular, o mês, ou "Todos os meses". No computador, "Transações", só para leitores de tela.
+
+### 33.3 Busca, filtros e mês
+
+- **Campo:** 44 de altura, raio 12, borda `--borda-campo`, lupa de 18 a 14 da borda, texto de 16 px. Fundo `--card` no celular e `--background` no computador. `placeholder="Buscar"` e `aria-label="Buscar em todos os meses"`. Com texto, um "×" de 44×44 limpa ("Limpar busca") e devolve o foco ao campo.
+- **Botão "Filtros"** (celular): 44 de altura, borda `--borda-campo`, raio 12, 15 px, ícone de 18. Com filtro ativo: "Filtros · 2".
+- **Folha de filtros:** `Sheet` pela base, fundo `--card`, raio 24 no topo, padding `12px 20px 24px` mais a área segura. Título, "Limpar" (quando há filtro), Conta e Categoria em botões arredondados de 44 com `aria-pressed`; tocar no escolhido desfaz. Embaixo, botão principal "Ver 7 lançamentos", ou "Nenhum lançamento". A lista muda a cada toque.
+- **Etiquetas** (celular): 36 de altura, `--realce`, 14 px, com "×"; `aria-label="Remover filtro Nubank"`. 8 entre elas. A altura de 36 é a do mock; o espaço de 12 acima e abaixo mantém o alvo isolado.
+- **Campos de seleção** (computador): 44 de altura, "Todas as contas" e "Todas as categorias"; com filtro, "Limpar" em `--foco` ao lado.
+- **Seletor de mês:** o mesmo `SeletorPeriodo` do §32.3 e §32.4. Passa a aceitar `onIrPara(mes, ano)`; sem ele, navega pela URL como hoje. **A Visão mensal não muda.** Durante a busca dá lugar a "Todos os meses": 44 de altura e 17 px no celular; no computador, faixa de 52, `--background`, raio 16, 15 px. Os dois em peso 600.
+- **Arraste** (celular): o mesmo da Visão mensal, extraído para um módulo comum. Vale sobre a área da lista, e não sobre janelas abertas. Desligado durante a busca. Ao trocar de mês, a tela volta ao topo.
+
+### 33.4 Lista e tabela
+
+Card do §32.6: raio 20, padding `8px 20px`.
+
+- **Cabeçalho:** padding `10px 0`, divisória embaixo e 4 de margem; 13 px `--texto-secundario`. "18 lançamentos" à esquerda e, com busca ou filtro, "R$ 944,90 em saídas · R$ 299,90 em entradas" à direita, omitindo a parte zerada. Se não couber, desce para a linha de baixo. `aria-live="polite"`.
+- **Linha:** `<button>` de largura toda, passando 10 de cada lado, padding `8px 10px`, raio 12, hover `--muted`. O `aria-label` traz descrição, indicador, tipo, valor, data, categoria e conta.
+- **Na lista:** ponto de 8, 12 de espaço, descrição em 15 px com a tag do §32.6 e, embaixo, "16/12 · Saúde · Conta Ana" em 13 px `--muted-foreground`; valor à direita em 15 px, peso 500. Altura 55,2. Sem categoria, a parte some.
+- **Na tabela:** colunas `64px minmax(0,1fr) 170px 140px 130px`, 16 entre elas, 15 px, altura 44. Data, Categoria e Conta em `--texto-secundario`; Valor à direita. Cabeçalho das colunas em 13 px, padding `12px 0` e divisória embaixo. Sem categoria, "—".
+- **Hover sobre a tag:** a tag e o realce da linha são da mesma cor (`--muted`); a tag passa a `--realce`.
+- **Título de grupo** ("Parcelas de compras anteriores", ou o mês na busca): 13 px, peso 500, `--texto-secundario`, padding `16px 0 4px`, com divisória e 8 de margem acima, exceto no primeiro.
+- **"Próximos meses · 5":** linha tocável em `--foco`, 14 px, com divisória acima. Aberta, vira "Ocultar próximos meses · 5", e os meses aparecem antes dela.
+- **Vazio:** 14 px `--texto-secundario`, padding `20px 0`: "Nenhum lançamento em Junho 2027.", "Nenhum lançamento com esses filtros em Junho 2027." ou "Nada encontrado para “farm”.".
+
+### 33.5 Detalhe
+
+O `DetalheTransacaoDialog` do §12.2, com os **mesmos campos, ordem e regras**. Muda a aparência:
+
+- **Celular:** preso à base, largura toda, raio 24 no topo, até 90% da altura, com rolagem interna e área segura. **Computador:** centralizado, 480 de largura, raio 24. Fundo `--card`, borda `--borda-campo`.
+- Campos e botões com as classes dos formulários da Visão mensal (44 de altura). "Apagar" sem fundo, em `--texto-alerta`; "Salvar" principal. Na confirmação, os botões de apagar são destrutivos.
+- Ao fechar, o foco volta à linha que o abriu. Sem um `Trigger` do Radix, isso precisa ser feito à mão.
+
+### 33.6 Medidas de referência
+
+Do mock, em px: x / y / largura / altura, sem contar a navegação no y do celular (que nele começa em 71,2).
+
+| Elemento | 1280 | 800 | 390 |
+|---|---|---|---|
+| Card de busca e mês | 262,9 / 28 / 978,7 / 152 | 248 / 28 / 528 / 208 | — |
+| Campo de busca | 282,9 / 48 / 477,4 / 44 | 268 / 48 / 488 / 44 | 20 / 12 / — / 44 |
+| Seletor de mês | 282,9 / 108 / 938,7 / 52 | 268 / 164 / 488 / 52 | altura 44, y 68 |
+| Card da lista | 262,9 / 200 / 978,7 | 248 / 256 / 528 | 20 / 124 / 350 |
+| Linha: largura / altura | 958,7 / 44 | 508 / 55,2 | 330 / 55,2 |
+
+### 33.7 O que sai do código
+
+`BarraFiltros`, `COLUNAS_BASE`, `COLUNAS_OCULTAS`, `BadgeTransacao`, a paginação, `components/ui/table.jsx` e a dependência `@tanstack/react-table`, que só esta tela usava.
