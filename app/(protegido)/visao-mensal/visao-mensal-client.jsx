@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowDownCircle,
   PiggyBank,
-  CreditCard,
   ChevronDown,
   Pencil,
   Check,
@@ -13,7 +12,6 @@ import {
 } from "lucide-react";
 import { formatarReais } from "@/lib/moeda";
 import { valorComSinal } from "@/lib/estorno";
-import { formatarDiaMes } from "@/lib/datas";
 import { cn } from "@/lib/utils";
 import { Card } from "@/components/ui/card";
 import {
@@ -22,6 +20,7 @@ import {
 } from "@/components/visao-mensal/seletor-periodo";
 import { BlocoPrincipal } from "@/components/visao-mensal/bloco-principal";
 import { SaidasDebito } from "@/components/visao-mensal/saidas-debito";
+import { Faturas } from "@/components/visao-mensal/faturas";
 import { DetalheDiario } from "@/components/visao-mensal/detalhe-diario";
 import { CampoValor } from "@/components/campo-valor";
 import {
@@ -71,9 +70,6 @@ function classeAnimacaoSwipe(direcao) {
   return "";
 }
 
-// Soma com sinal (Design §8.3.17): um estorno subtrai do dia em que ocorreu.
-// Vale pros três blocos agrupados por dia — valorComSinal só devolve negativo
-// pra estorno, então Entradas e Saídas no débito não mudam de comportamento.
 function somarGrupo(grupo) {
   return grupo.transacoes.reduce((soma, t) => soma + valorComSinal(t), 0);
 }
@@ -112,19 +108,6 @@ function CabecalhoBloco({ Icone, cor, titulo, total, expandido, onToggle }) {
         />
       </div>
     </button>
-  );
-}
-
-// Linha própria do valor estimado de despesa (Design §16.2): borda tracejada,
-// depois dos lançamentos reais — é uma estimativa de verdade, pode não se
-// confirmar, nunca somada silenciosamente ao total sem indicação.
-function LinhaEstimado({ estimado }) {
-  if (estimado <= 0) return null;
-  return (
-    <div className="flex items-center justify-between border-t border-dashed pt-2 text-sm text-estimado">
-      <span>Estimado restante</span>
-      <span className="font-medium">{formatarReais(estimado)}</span>
-    </div>
   );
 }
 
@@ -269,185 +252,19 @@ function ListaReceitaPadrao({ itens, mes, ano }) {
   );
 }
 
-// Alternância "Por dia" / "Por cartão" (Design §8.3.16) — abas construídas à
-// mão, sem puxar @radix-ui/react-tabs pra uma escolha binária sempre visível.
-function TogglePorCartao({ vista, onMudar }) {
-  const opcoes = [
-    { valor: "dia", rotulo: "Por dia" },
-    { valor: "cartao", rotulo: "Por cartão" },
-  ];
-
-  return (
-    <div className="flex gap-5 border-b" role="tablist">
-      {opcoes.map((opcao) => (
-        <button
-          key={opcao.valor}
-          type="button"
-          role="tab"
-          aria-selected={vista === opcao.valor}
-          onClick={() => onMudar(opcao.valor)}
-          className={cn(
-            "-mb-px border-b-2 pb-2.5 text-sm font-medium transition-colors",
-            vista === opcao.valor
-              ? "border-foreground text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {opcao.rotulo}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// Reagrupa os mesmos grupos por dia (já buscados por buscarSaidasCredito) por
-// cartão — sem busca nova. Cartões sem lançamento no mês não geram subgrupo.
-function agruparPorCartao(gruposPorDia) {
-  const porCartao = new Map();
-
-  for (const grupo of gruposPorDia) {
-    for (const transacao of grupo.transacoes) {
-      const chave = transacao.conta.id;
-      if (!porCartao.has(chave)) {
-        porCartao.set(chave, {
-          contaId: chave,
-          nome: transacao.conta.nome,
-          transacoes: [],
-        });
-      }
-      porCartao.get(chave).transacoes.push(transacao);
-    }
-  }
-
-  return Array.from(porCartao.values())
-    .map((cartao) => ({
-      ...cartao,
-      transacoes: [...cartao.transacoes].sort(
-        (a, b) => new Date(a.dataCompra) - new Date(b.dataCompra),
-      ),
-    }))
-    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
-}
-
-// Subgrupo de um cartão na visão "Por cartão" — recolhível, no mesmo padrão
-// de CabecalhoBloco: a linha inteira é o gatilho, com o total à direita e um
-// ChevronDown que gira. Estado local por cartão, então recolher um não afeta
-// os outros. Começa **recolhido**, como os blocos: a aba abre mostrando a
-// lista de cartões e seus totais, que é o que a conferência contra a fatura
-// usa primeiro; os lançamentos de um cartão vêm a um clique, quando o total
-// não bate.
-function GrupoCartao({ cartao }) {
-  const [expandido, setExpandido] = useState(false);
-
-  // Total líquido: o banco também lança o estorno dentro da fatura do cartão,
-  // e um total que o ignorasse nunca bateria com o extrato — que é justamente
-  // pra que esta visão existe (Design §8.3.16). Fica no cabeçalho, então
-  // continua visível com o subgrupo recolhido.
-  const totalCartao = cartao.transacoes.reduce(
-    (soma, t) => soma + valorComSinal(t),
-    0,
-  );
-
-  return (
-    <div className="flex flex-col gap-2 border-t border-dashed pt-4 first:border-t-0 first:pt-0">
-      <button
-        type="button"
-        onClick={() => setExpandido((valor) => !valor)}
-        aria-expanded={expandido}
-        className="flex w-full items-center justify-between text-left"
-      >
-        <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">
-          <CreditCard className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-          <span className="truncate">{cartao.nome}</span>
-        </span>
-        <span className="flex shrink-0 items-center gap-2 pl-3">
-          <span
-            className={cn(
-              "text-sm font-semibold tabular-nums",
-              classeValor(totalCartao),
-            )}
-          >
-            {formatarReais(totalCartao)}
-          </span>
-          <ChevronDown
-            className={cn(
-              "h-3.5 w-3.5 text-muted-foreground transition-transform",
-              expandido && "rotate-180",
-            )}
-          />
-        </span>
-      </button>
-      {expandido &&
-        cartao.transacoes.map((transacao) => {
-          const valor = valorComSinal(transacao);
-          return (
-            <div
-              key={transacao.id}
-              className="flex items-baseline justify-between pl-5 text-sm"
-            >
-              <span className="flex min-w-0 items-baseline gap-2">
-                <span className="truncate">{transacao.descricao}</span>
-                {transacao.numeroParcela && (
-                  <TagParcela
-                    numeroParcela={transacao.numeroParcela}
-                    totalParcelas={transacao.totalParcelas}
-                  />
-                )}
-                <span className="shrink-0 text-xs text-muted-foreground">
-                  {formatarDiaMes(transacao.dataCompra)}
-                </span>
-              </span>
-              <span
-                className={cn(
-                  "shrink-0 pl-3 tabular-nums",
-                  classeValor(valor),
-                )}
-              >
-                {formatarReais(valor)}
-              </span>
-            </div>
-          );
-        })}
-    </div>
-  );
-}
-
-// Visão "Por cartão" do bloco Saídas no crédito (Design §8.3.16) — apoia a
-// conferência manual dos lançamentos do app contra a fatura do banco: total
-// do cartão em destaque, lançamentos em ordem cronológica como apoio.
-function ListaPorCartao({ grupos, mensagemVazia }) {
-  const porCartao = agruparPorCartao(grupos);
-
-  if (porCartao.length === 0) {
-    return <p className="text-sm text-muted-foreground">{mensagemVazia}</p>;
-  }
-
-  return (
-    <div className="flex flex-col gap-4">
-      {porCartao.map((cartao) => (
-        <GrupoCartao key={cartao.contaId} cartao={cartao} />
-      ))}
-    </div>
-  );
-}
-
 function BlocoPorDia({
   titulo,
   Icone,
   cor,
   total,
-  estimado = 0,
   grupos,
   renderTag,
   mensagemVazia,
-  ehEntradas = false,
   itensReceitaPadrao,
-  ehSaidasCredito = false,
   mes,
   ano,
 }) {
   const [expandido, setExpandido] = useState(false);
-  const [vistaCredito, setVistaCredito] = useState("dia");
 
   return (
     <Card className="flex flex-col gap-4 p-6">
@@ -461,19 +278,8 @@ function BlocoPorDia({
       />
       {expandido && (
         <>
-          {ehEntradas && (
-            <ListaReceitaPadrao
-              itens={itensReceitaPadrao}
-              mes={mes}
-              ano={ano}
-            />
-          )}
-          {ehSaidasCredito && (
-            <TogglePorCartao vista={vistaCredito} onMudar={setVistaCredito} />
-          )}
-          {ehSaidasCredito && vistaCredito === "cartao" ? (
-            <ListaPorCartao grupos={grupos} mensagemVazia={mensagemVazia} />
-          ) : grupos.length === 0 ? (
+          <ListaReceitaPadrao itens={itensReceitaPadrao} mes={mes} ano={ano} />
+          {grupos.length === 0 ? (
             <p className="text-sm text-muted-foreground">{mensagemVazia}</p>
           ) : (
             grupos.map((grupo) => (
@@ -486,9 +292,6 @@ function BlocoPorDia({
               />
             ))
           )}
-          {!ehEntradas && (
-            <LinhaEstimado estimado={estimado} />
-          )}
         </>
       )}
     </Card>
@@ -499,16 +302,6 @@ function TagResgate() {
   return (
     <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
       Resgate de investimento
-    </span>
-  );
-}
-
-// Mesma tag pill já usada em /transacoes (BadgeTransacao) pra marcar uma
-// parcela — não exportada de lá, cópia local idêntica (Task 84).
-function TagParcela({ numeroParcela, totalParcelas }) {
-  return (
-    <span className="shrink-0 whitespace-nowrap rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-      {numeroParcela} de {totalParcelas}
     </span>
   );
 }
@@ -559,7 +352,7 @@ export function VisaoMensalClient({
   ano,
   entradas,
   saidasDebito,
-  saidasCredito,
+  faturas,
   investimentos,
   itensReceitaPadrao,
   itensDespesaPadraoDebito,
@@ -636,6 +429,7 @@ export function VisaoMensalClient({
           contasCorrentes={contasCorrentes}
           categorias={categorias}
         />
+        <Faturas faturas={faturas} composicaoCredito={composicaoCredito} />
         <BlocoPorDia
           titulo="Entradas"
           Icone={ArrowDownCircle}
@@ -644,7 +438,6 @@ export function VisaoMensalClient({
           grupos={entradas}
           renderTag={(t) => (t.ehInvestimento ? <TagResgate /> : null)}
           mensagemVazia="Nenhuma entrada adicional neste mês."
-          ehEntradas
           itensReceitaPadrao={itensReceitaPadrao}
           mes={mes}
           ano={ano}
@@ -654,21 +447,6 @@ export function VisaoMensalClient({
           cor="text-investimento"
           total={totalInvestimentos}
           investimentos={investimentos}
-        />
-        <BlocoPorDia
-          titulo="Saídas no crédito"
-          Icone={CreditCard}
-          cor="text-saida-credito"
-          total={composicaoCredito.total}
-          estimado={composicaoCredito.estimado}
-          grupos={saidasCredito}
-          renderTag={(t) =>
-            t.numeroParcela ? (
-              <TagParcela numeroParcela={t.numeroParcela} totalParcelas={t.totalParcelas} />
-            ) : null
-          }
-          mensagemVazia="Nenhuma saída no crédito neste mês."
-          ehSaidasCredito
         />
       </div>
     </div>

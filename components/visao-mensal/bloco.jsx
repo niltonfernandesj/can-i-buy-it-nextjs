@@ -36,6 +36,19 @@ export function MensagemBloco({ children }) {
   );
 }
 
+export function Seta({ aberta }) {
+  return (
+    <ChevronDown
+      aria-hidden="true"
+      strokeWidth={2}
+      className={cn(
+        "h-4 w-4 flex-none text-muted-foreground transition-transform motion-reduce:transition-none",
+        aberta && "rotate-180",
+      )}
+    />
+  );
+}
+
 // Parte recolhida do bloco: "2 resolvidas · R$ 2.230,00", com divisória acima.
 export function LinhaRecolhivel({ rotulo, aberta, onAlternar, className, children }) {
   return (
@@ -47,14 +60,7 @@ export function LinhaRecolhivel({ rotulo, aberta, onAlternar, className, childre
         className={cn(CLASSE_LINHA, "text-[14px] leading-[1.4] text-texto-secundario")}
       >
         <span className="min-w-0 flex-1 tabular-nums">{rotulo}</span>
-        <ChevronDown
-          aria-hidden="true"
-          strokeWidth={2}
-          className={cn(
-            "h-4 w-4 flex-none text-muted-foreground transition-transform motion-reduce:transition-none",
-            aberta && "rotate-180",
-          )}
-        />
+        <Seta aberta={aberta} />
       </button>
       {aberta && <div className={className}>{children}</div>}
     </div>

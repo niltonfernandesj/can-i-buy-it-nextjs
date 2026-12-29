@@ -6,6 +6,7 @@ import {
 } from "@/lib/consolidacao";
 import { comporMes, debitoAindaEstimavel } from "@/lib/projecao";
 import { db } from "@/lib/db";
+import { montarFaturas } from "@/lib/faturas-mes";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { VisaoMensalClient } from "./visao-mensal-client";
 
@@ -133,6 +134,13 @@ export default async function VisaoMensalPage({ searchParams }) {
 
   const mesEncerrado = !debitoAindaEstimavel(mes, ano, new Date());
 
+  const faturas = montarFaturas({
+    transacoes: saidasCredito.map((t) => ({ ...t, valor: Number(t.valor) })),
+    mes,
+    ano,
+    hoje: new Date(),
+  });
+
   return (
     <Conteiner>
       <VisaoMensalClient
@@ -140,7 +148,7 @@ export default async function VisaoMensalPage({ searchParams }) {
         ano={ano}
         entradas={paraNumero(entradas)}
         saidasDebito={saidasDebito.map((t) => ({ ...t, valor: Number(t.valor) }))}
-        saidasCredito={paraNumero(saidasCredito)}
+        faturas={faturas}
         investimentos={investimentos.map((i) => ({ ...i, total: Number(i.total) }))}
         itensReceitaPadrao={itensReceitaPadrao}
         itensDespesaPadraoDebito={itensDespesaPadraoDebito}

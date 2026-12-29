@@ -1,6 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { CLASSE_BLOCO_PRINCIPAL } from "@/components/visao-mensal/bloco-principal";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
+import { cn } from "@/lib/utils";
 
 function CabecalhoBlocoSkeleton() {
   return (
@@ -52,14 +53,34 @@ function BlocoPrincipalSkeleton() {
   );
 }
 
+// Blocos novos (Design §32.6 e §32.10): mesmo card, cabeçalho e altura de linha.
+function BlocoNovoSkeleton({ linhas, classeLinha }) {
+  return (
+    <section className="rounded-[20px] bg-card px-5 py-2">
+      <div className="flex h-[38.4px] items-center justify-between">
+        <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-3.5 w-28" />
+      </div>
+      {Array.from({ length: linhas }).map((_, i) => (
+        <div key={i} className={cn("flex items-center justify-between", classeLinha)}>
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export default function VisaoMensalLoading() {
   return (
     <Conteiner>
       <div className="flex flex-col gap-5">
         <BlocoPrincipalSkeleton />
+        <BlocoNovoSkeleton linhas={3} classeLinha="h-[50px]" />
+        <BlocoNovoSkeleton linhas={2} classeLinha="h-[57.8px] border-t" />
 
         <div className="flex flex-col divide-y divide-border">
-          {Array.from({ length: 4 }).map((_, i) => (
+          {Array.from({ length: 2 }).map((_, i) => (
             <BlocoSkeleton key={i} />
           ))}
         </div>
