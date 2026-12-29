@@ -1911,6 +1911,8 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 **Task 156. Bloco principal: Disponível, barra e legenda**
 
+✅ **Concluída** — commit `1d6dce7`
+
 `lib/barra-mes.js` (novo, com testes), componente novo em `components/visao-mensal/`, `visao-mensal-client.jsx`, `page.jsx`, `loading.jsx` e `error.jsx`. Requisitos §3.25.1 e §3.25.2, Design §32.2 a §32.5 e §32.7.
 
 - Função pura da barra e testes: com sobra, déficit, partes zeradas, tudo zero, Já gasto negativo e resíduo de ponto flutuante (disponível de −0,001 não é déficit).
