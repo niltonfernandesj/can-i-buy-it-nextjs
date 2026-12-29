@@ -3,6 +3,7 @@
 import { forwardRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
+import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import { MESES } from "@/lib/datas";
 import { cn } from "@/lib/utils";
 import {
@@ -38,11 +39,6 @@ function deslocarMes(mes, ano, n) {
   const indice = ano * 12 + (mes - 1) + n;
   return { mes: (indice % 12) + 1, ano: Math.floor(indice / 12) };
 }
-
-// Num utilitário só: `outline` + `outline-2` são lidos como conflito pelo
-// tailwind-merge, que descarta o primeiro, e o contorno deixa de ser sólido.
-const CLASSE_FOCO =
-  "focus-visible:[outline:2px_solid_var(--foco)] focus-visible:outline-offset-2";
 
 const BotaoIcone = forwardRef(function BotaoIcone({ Icone, className, ...props }, ref) {
   return (

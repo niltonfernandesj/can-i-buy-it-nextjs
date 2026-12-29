@@ -55,7 +55,7 @@ export default async function VisaoMensalPage({ searchParams }) {
       where: { mesReferencia: mes, anoReferencia: ano },
       include: { conta: true, categoria: true },
     }),
-    db.valorPadrao.findMany(),
+    db.valorPadrao.findMany({ orderBy: { criadoEm: "asc" } }),
     db.consolidacaoReceitaPadrao.findMany({ where: { mesReferencia: mes, anoReferencia: ano } }),
     db.consolidacaoDespesaPadrao.findMany({ where: { mesReferencia: mes, anoReferencia: ano } }),
     db.conta.findMany({ where: { tipo: "CARTAO_CREDITO" } }),
@@ -128,7 +128,7 @@ export default async function VisaoMensalPage({ searchParams }) {
         mes={mes}
         ano={ano}
         entradas={paraNumero(entradas)}
-        saidasDebito={paraNumero(saidasDebito)}
+        saidasDebito={saidasDebito.map((t) => ({ ...t, valor: Number(t.valor) }))}
         saidasCredito={paraNumero(saidasCredito)}
         investimentos={investimentos.map((i) => ({ ...i, total: Number(i.total) }))}
         itensReceitaPadrao={itensReceitaPadrao}
