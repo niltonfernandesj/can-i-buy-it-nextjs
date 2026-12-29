@@ -1680,6 +1680,8 @@ Esse card **não sai de `agruparPor`**: ele não é um grupo de posições, e a 
 
 ### 20.3 Estrutura da tela
 
+> **Apresentação substituída pelo M46 (§36).** Continuam valendo a leitura no servidor, o agrupamento e a definição de posição vencida.
+
 Rota `/investimentos`, Server Component lendo os dados e passando a um Client Component — mesmo desenho de `/visao-mensal` e `/projecao`. `Decimal` do Prisma convertido para número na fronteira, como já se faz nas outras duas.
 
 **Resumo.** Um `Card` com layout divergente por breakpoint: `flex-row` com o divisor de 1px a partir de `md`, `flex-col` sem divisor abaixo dele. A quebra é por classe, **não** por medição — o requisito é "sempre duas linhas no mobile", independente do tamanho dos números.
@@ -1880,6 +1882,8 @@ Duas Server Actions novas em `lib/actions/investimentos.js`, mas que **gravam `T
 `mesReferencia`/`anoReferencia` saem de `calcularReferencia`, como qualquer transação em conta corrente — não há caminho especial.
 
 ### 21.4 O card "Contas de investimento"
+
+> **Apresentação substituída pelo M46 (§36.3).**
 
 Mesma `Card` + linha por conta de hoje. Muda o rótulo, os saldos e a hierarquia de ações.
 
@@ -2147,6 +2151,8 @@ Coluna **"Líquido"** ao lado de "Saldo bruto". (A ocultação da coluna Taxa no
 
 ## 26. Posições em cartões no mobile (M37)
 
+> **Apresentação substituída pelo M46 (§36.4).** Continua a regra de escolher a variante por classe, nunca por medição em JS.
+
 Requisitos §3.20. **Mock normativo:** https://claude.ai/code/artifact/4733c21c-1997-4938-bdbc-1996dddbaa4c
 
 ### 26.1 Duas árvores, não uma condicional em JS
@@ -2192,6 +2198,8 @@ Selo no título; data em `text-saida-credito`; cartão com `border-saida-credito
 Requisitos §3.21.
 
 ### 27.1 A coluna de ação
+
+> **Substituída pelo M46 (§36.5):** a coluna, a pista e o botão saem.
 
 Uma sexta coluna, sem cabeçalho, de largura mínima. O `<tr>` recebe `group`, e dentro dela convivem a pista e o botão:
 
@@ -2591,7 +2599,7 @@ Vários repetem valores já existentes e ganham nome próprio pela razão do §1
 
 | Largura da janela | Layout | Meses na faixa | Campos do formulário |
 |---|---|---|---|
-| < 768 (`md`) | Celular | sem faixa: uma linha com o mês | 2 colunas |
+| < 768 (`md`) | Celular | sem faixa: uma linha com o mês | 2 colunas; valor e data ocupam a linha inteira |
 | 768 a 1000 | Computador | 3 (vizinhos ±1) | 2 colunas |
 | ≥ 1001 | Computador | 5 (vizinhos ±1 e ±2) | 4 colunas |
 
@@ -3101,7 +3109,7 @@ celular                                computador
 
 | Largura | Gráfico | Formulário | Indicadores | Card do mês |
 |---|---|---|---|---|
-| < 768 (`md`) | Não existe | Recolhido, 2 colunas | Abreviados | Duas linhas |
+| < 768 (`md`) | Não existe | Recolhido, 2 colunas; a data ocupa a linha inteira | Abreviados | Duas linhas |
 | 768 a 1000 | Sim | Aberto, 2 colunas | Por extenso | Duas linhas |
 | ≥ 1001 | Sim | Aberto, 4 colunas e o botão | Por extenso | Uma linha |
 
@@ -3198,3 +3206,91 @@ Resolve a §3.28 dos Requisitos. Só apresentação: nenhuma consulta, cálculo 
 | Investimentos | `PiggyBank` | `--investimento` |
 
 O ícone é **inline**, com `vertical-align: -3px`, e não item flex: como flex, ele desloca a linha de base do `<h2>` e, com ela, o total à direita. A altura do cabeçalho continua 43,4 e o total não sai do lugar.
+
+**Data no celular:** o iPhone escreve a data por extenso ("29 de dez. de 2026"), que não cabe em meia largura. Vale para os formulários dos §32.6, §34.5 e §36.6. O `Input` também neutraliza a aparência nativa do campo, que no iPhone o fazia vazar do formulário.
+
+## 36. Redesenho de Investimentos (M46)
+
+Resolve a §3.29 dos Requisitos. Usa a base visual, os tokens e as regras gerais do §32.1 e o contêiner do §32.2. Não muda consulta, cálculo, Server Action nem schema.
+
+**Mock normativo:** https://claude.ai/artifact/Ucb9BFVM29djKaDCHQqRZ2 — artboards **Computador** (1280 px) e **Celular** (390 px), versão de referência `1798573533-7c41`. Não são normativos: a navegação, a aparência nativa dos campos, o menu de mais ações no computador (§36.3), a ordem dos grupos (continua a de `agruparPor`), os textos de erro (continuam os das Server Actions), as dicas da taxa e o campo de defasagem (continuam os atuais).
+
+### 36.1 Estrutura
+
+| Largura | Patrimônio | Conta | Posições |
+|---|---|---|---|
+| < 768 (`md`) | Sem card, direto no fundo | Nome, saldos e ações em três linhas | Um card por posição |
+| 768 a 1000 | Card, raio 24 | Nome e saldos; ações embaixo, à direita | Um card por posição, 2 colunas |
+| ≥ 1001 | Card, raio 24 | Uma linha | Um card por conta, com a tabela |
+
+- 20 entre os blocos. `<h1>` "Investimentos" só para leitores de tela.
+- Contas de investimento e Carteira usam o `Bloco` do §32.6, que passa a aceitar um texto no lugar do total ("2 contas"). Ícones: `PiggyBank` em `--investimento` e `ChartPie` em `--texto-secundario`.
+- **A página é dinâmica** (`export const dynamic = "force-dynamic"`): gerada no build, ela congelava rendimento, vencimento e aportes alterados em outra tela. As buscas no Banco Central e na ANBIMA conservam o próprio prazo de cache.
+- `loading.jsx` com as alturas de duas contas e três grupos recolhidos.
+
+### 36.2 Patrimônio
+
+- Rótulo 15 px `--texto-secundario`; valor 46 px no celular e `clamp(40px, 5vw, 60px)` a partir de `md`, peso 600, entrelinha 1,1.
+- **Barra:** 16 de altura, 28 a partir de `md`; 3 entre as partes, raio 5; larguras proporcionais, parte verde com mínimo de 6. `role="img"` com os dois valores por extenso. Parado zero ou negativo não gera parte; patrimônio zero deixa a barra vazia, em `--realce`.
+- **Legenda:** 2 colunas, quadrado de 10 (raio 3), nome 13 px `--texto-secundario`, valor peso 500, 15 px no celular e 20 px a partir de `md`.
+- Espaço interno: 14 no celular; 24 a partir de `md`, com padding `clamp(20px, 3vw, 36px)`.
+
+### 36.3 Contas de investimento
+
+- Contas separadas por divisória, padding `14px 0`, 12 entre as linhas. Nome 16 px peso 500, quebrando se for longo.
+- Saldos em 2 colunas: rótulo 13 px `--texto-secundario`; valor 15 px peso 500, Investido na cor do texto e Parado em `--entrada`. A partir de `md`, colunas de 120 com 16 entre elas, alinhadas à direita.
+- Botões secundários (§32.6), 44 de altura e 8 entre eles. No celular os dois com texto dividem a largura.
+- **Menu:** botão quadrado de 44, `aria-label` "Mais ações em X". No celular, janela da base (§36.6) com duas linhas de 50, ícone de 18 e divisória; a partir de `md`, `DropdownMenu` com itens de 44. Ícones `ArrowUpFromLine` e `Plus`. São dois botões no HTML, escolhidos por classe.
+
+### 36.4 Carteira
+
+- **Agrupamento:** controle segmentado de fundo `--background`, raio 14, padding 4, margem `14px 0 6px`, largura máxima 368 a partir de `md`; opções de 44, raio 10, 14 px, a escolhida em `--realce` e maior (1,3 para 1). `aria-pressed`.
+- **Grupo:** botão de 56 de altura com `aria-expanded`; nome 16 px, etiqueta de vencidos, percentual ("55,1% do patrimônio") 13 px `--muted-foreground`, valor peso 500 e seta. Divisória entre grupos. Aberto: padding `4px 0 16px`, 14 entre as contas.
+- **Etiqueta de vencido:** 12 px peso 500, `--saida-credito` sobre `--vencido-selo`, raio total, padding `2px 8px`.
+- **Conta no grupo:** `<h3>` 14 px peso 500 com `PiggyBank` de 16 em `--investimento` e, à direita, o total dela no grupo.
+- **Card da posição (≤ 1000):** `<button>`, fundo `--background`, raio 14, padding `14px 16px`, 8 entre cards, 7 entre linhas, hover `--muted`. Emissor 15 px peso 500, produto 13 px `--muted-foreground`; quatro linhas de rótulo e valor em 14 px, com o Líquido em peso 600. Vencida: fundo `--vencido-fundo`, borda interna de 1 em `--vencido-borda`, hover `--vencido-selo` e data em `--saida-credito`.
+- **Card da conta (≥ 1001):** fundo `--background`, raio 14, padding `8px 16px`, com divisória sob o nome. Colunas `minmax(0,1.6fr) 120px 170px 130px 130px`, 16 entre elas: Emissor, Taxa, Vencimento, Bruto e Líquido. Cabeçalho 13 px `--texto-secundario`. Cada linha é um `<button>` de 56, 15 px, raio 12, estendido 10 para cada lado; vencida com o mesmo fundo, sem borda.
+- **Marcação:** o mesmo botão serve às duas formas, com duas árvores internas escolhidas por classe. Como a tabela é feita de botões, não há `<table>`: o `aria-label` de cada linha traz emissor, produto, taxa, vencimento, líquido, bruto e aviso.
+- **Aviso de índice:** `TriangleAlert` de 15 em `--atencao` antes do bruto, com o texto atual (§31.7).
+- **Vazia:** só a mensagem atual, sem o controle de agrupamento.
+
+### 36.5 Detalhe da posição
+
+- Janela do §36.6. Título: emissor e, se vencida, a etiqueta; subtítulo: produto e conta.
+- Seis fatos em 2 colunas, `14px 12px` entre eles: rótulo 13 px, valor 16 px peso 500: Líquido, Bruto, Aplicado, Taxa, Compra e Vencimento. **Aplicado é a base atual**: depois de um resgate parcial, o que continua aplicado, para comparar com o bruto.
+- Com índice faltando, ícone e texto em 13 px `--texto-secundario`.
+- Botões: "Fechar" e "Resgatar posição" ou "Liquidar posição". A ação troca o conteúdo da mesma janela pelo formulário, em que "Voltar" retorna ao detalhe.
+- Ao fechar, o foco volta à linha que abriu.
+
+### 36.6 Janela e formulários
+
+- `components/janela.jsx` reúne a aparência do detalhe da transação (§33.5), que passa a usar a mesma classe. Nesta tela, largura de 520 a partir de `md`, padding `16px 24px 24px`, título 18 px peso 600 e botão de fechar de 44.
+- Campos, rótulos, erro e botões de `components/visao-mensal/formulario.js`. Grade de 2 colunas, `14px 12px`. **No celular cada campo ocupa a linha inteira**, menos Indexador e Taxa, que dividem uma.
+- **Opções em botões** (estratégia, natureza, motivo): 44 de altura, raio total, borda `--borda-campo`, 14 px; a escolhida em `--primary`. `aria-pressed`.
+
+| Formulário | Campos, em ordem |
+|---|---|
+| Aportar | Valor, Data, Sai de, Descrição (opcional) |
+| Resgatar | Valor (com "Parado em X: R$ …"), Data, Vai para, Descrição (opcional) |
+| Registrar movimento | Natureza, Motivo, Valor, Data, Descrição (opcional) |
+| Registrar ativo | Estratégia, Emissor, Produto, Indexador, Taxa, Defasagem (só inflação), Valor aplicado (com o parado), Data de aquisição, Vencimento |
+| Encerrar posição | Data, Valor recebido, Saldo remanescente |
+
+- "Sai de" e "Vai para" passam de botões a lista de seleção: nomes de conta não têm tamanho previsível.
+- **Valor recebido** começa no líquido calculado; sem ele, no bruto; sem os dois, na base.
+- O formulário só é montado com a janela aberta: começa sempre limpo e com a data do dia.
+
+### 36.7 Medidas de referência
+
+Do mock, em px: x / y / largura / altura, com duas contas e três grupos recolhidos. No celular, sem contar a navegação e com o topo do contêiner em 12.
+
+| Elemento | 1280 | 800 | 390 |
+|---|---|---|---|
+| Patrimônio | 262,9 / 28 / 978,7 / 281,2 | 248 / 28 / 528 / 235,2 | 20 / 12 / 350 / 155 |
+| Contas de investimento | 262,9 / 329,2 / 978,7 / 204,4 | 248 / 283,2 / 528 / 307,1 | 20 / 187 / 350 / 375,9 |
+| Carteira | 262,9 / 553,6 / 978,7 / 301,4 | 248 / 610,3 / 528 / 301,4 | 20 / 582,9 / 350 / 301,4 |
+| Posição: largura / altura | 926,7 / 56 | 240 / 173,6 | 310 / 173,6 |
+
+### 36.8 O que sai do código
+
+`Resumo`, `Rotulo`, `SaldoDaConta`, `ToggleVisao`, `Percentual`, `CardGrupo`, `CardParado`, `CartaoPosicao`, `TabelaPosicoes`, `AcaoDaLinha`, `MenuDaPosicao`, as três cópias de `Chips` nesta pasta e os `Card` do shadcn nesta tela. Os tokens `--vencido-hover` e `--superficie-sutil` saem se ficarem sem uso.

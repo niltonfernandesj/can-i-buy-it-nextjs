@@ -400,6 +400,8 @@ Um **movimento avulso** tem:
 
 #### 3.13.4 A tela `/investimentos`
 
+> **Revisada pelo M46 (§3.29).** Continuam valendo o que cada número soma, o percentual sobre o patrimônio, os dois agrupamentos e o destaque de vencido. Mudam a aparência, o card "Disponível em conta", que sai da carteira, e onde fica a ação de cada posição.
+
 Título: **Investimentos**.
 
 **Card de resumo**, no topo:
@@ -479,6 +481,8 @@ Aporte e resgate não têm categoria: investir não é uma despesa de consumo, e
 Travas, as mesmas que já valem para as demais operações da tela: um resgate não pode exceder o saldo em conta da corretora, e o aporte exige uma conta corrente escolhida.
 
 #### 3.14.4 O card passa a se chamar "Contas de investimento"
+
+> **Revisado pelo M46 (§3.29.2).** As quatro ações e a divisão entre visíveis e menu continuam; Aportar e Registrar ativo passam a ter o mesmo peso.
 
 Deixa de ser só "o que sobrou para investir" e passa a resumir a conta: **valor investido** e **parado em conta**, lado a lado, por linha.
 
@@ -719,6 +723,8 @@ Duas razões independentes, ambas já registradas: a **defasagem** de dois meses
 
 ### 3.20 Especificação — Posições em cartões no mobile (M37)
 
+> **Revisada pelo M46 (§3.29.3).** Os cards continuam no celular e passam a valer até 1000 px. O menu de três pontos de cada posição e a linha "Disponível em conta" saem.
+
 **Origem: defeito de uso.** Com a coluna Líquido do M32, a tabela de posições passou a pedir **391px** num container de **284px** — a coluna Líquido termina 160px além da borda visível, e só se chega nela arrastando a tabela para o lado. Esconder a coluna Taxa não bastou.
 
 **Mock aprovado:** https://claude.ai/code/artifact/4733c21c-1997-4938-bdbc-1996dddbaa4c
@@ -752,6 +758,8 @@ O selo **"Vencido"** sai de junto da data e sobe para o **título**, ao lado do 
 Liquidar é a única ação que existe numa posição hoje — não há editar nem apagar ativo (lacuna conhecida do M29). O menu nasce com uma opção, e é escolha consciente: a estrutura fica pronta para quando as outras existirem.
 
 ### 3.21 Especificação — Ação da posição por hover e vocabulário (M38)
+
+> **Revisada pelo M46 (§3.29.3).** O botão revelado por hover e a pista `⋯` saem: a linha inteira abre o detalhe, onde está a ação. O vocabulário do §3.21.4 continua.
 
 **Mock aprovado:** https://claude.ai/code/artifact/d250b26d-9046-4267-bf48-912f04472a03
 
@@ -1214,6 +1222,38 @@ Em Transações não dava para saber se um lançamento foi no crédito ou no dé
 
 Vistos em mock e recusados: carteira, nota de dinheiro, a modalidade em texto, marcar só o crédito, separar o mês em grupos e, nos títulos da Visão mensal, os quatro ícones em cinza ou só os de saída em cinza.
 
+### 3.29 Especificação — Redesenho de Investimentos (M46)
+
+Leva a Investimentos a linguagem visual das outras telas do grupo Dados (§3.25 a §3.27). **Nenhum cálculo nem regra de negócio muda.** Um defeito medido antes sai junto: a 800 px a página pedia 901 e rolava para o lado.
+
+#### 3.29.1 Patrimônio
+
+- O patrimônio abre a tela, em destaque, com uma barra que o divide em **Investido** (azul) e **Parado em conta** (verde), e a legenda com os dois valores.
+- Sem dinheiro parado, a barra é toda azul e a legenda mostra R$ 0,00.
+- O valor parado aparece no topo e em cada conta. **Sai da Carteira** o "Disponível em conta", que o repetia. Perda aceita: os percentuais da Carteira continuam sobre o patrimônio e, havendo dinheiro parado, já não somam 100%.
+
+#### 3.29.2 Contas de investimento
+
+- Uma parte por conta, com Investido, Parado e as ações **Aportar**, **Registrar ativo** e o menu de mais ações, com **Resgatar para a conta corrente** e **Registrar movimento**, cada um com seu ícone.
+- O cabeçalho diz quantas contas há.
+- "Para a conta corrente" desfaz a colisão com o "Resgatar" da posição, aceita no §3.21.4.
+
+#### 3.29.3 Carteira
+
+- Continuam a escolha **Por estratégia / Por mercado**, os grupos recolhidos e as posições reunidas por conta dentro de cada grupo.
+- O grupo mostra nome, percentual do patrimônio e valor bruto. **Havendo posição vencida, diz quantas mesmo fechado**: "1 vencido".
+- **Celular e telas até 1000 px:** um card por posição, com Vencimento, Taxa, Bruto e Líquido. **A partir de 1001 px:** um card por conta, com a tabela dentro.
+- **O card ou a linha inteira abre o detalhe da posição**: líquido, bruto, aplicado, taxa, compra e vencimento, o aviso de índice por extenso, quando houver, e a ação Liquidar ou Resgatar. Substitui o menu do celular e o botão que só surgia com o cursor.
+- Continuam o destaque de vencido e o ícone de aviso de índice.
+
+#### 3.29.4 Formulários
+
+- Aportar, resgatar, registrar ativo, registrar movimento e encerrar posição têm a aparência da edição de transação: abrem da base da tela no celular e centralizados no computador. Mesmos campos e regras.
+- **Valor recebido vem preenchido com o líquido calculado** e continua editável. Estava previsto no §3.13.2 e não tinha sido feito.
+- Fechar um formulário descarta o que foi digitado.
+
+Vistos em mock e recusados: posições em linhas simples, retirar a escolha de agrupamento, menu sem ícones e a legenda "valor bruto, antes dos impostos".
+
 ---
 
 ## 4. Requisitos não funcionais
@@ -1450,6 +1490,11 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Um mês sem investimento não exibe esse indicador; os nomes e valores completos chegam a leitores de tela.
 - [ ] No mobile, "Simular compra" começa recolhido e se recolhe ao simular; o resumo da compra e "Limpar" ficam visíveis.
 - [ ] Num mês afetado pela simulação, o valor simulado aparece em destaque, com "antes R$ X" embaixo; "Limpar" desfaz.
+- [ ] Investimentos não rola para o lado em 390, 800 e 1280 px, e nenhum controle tem menos de 44 px de altura.
+- [ ] Investido + Parado em conta é igual ao Patrimônio, e a soma dos grupos da Carteira é igual ao Investido.
+- [ ] Um grupo recolhido com posição vencida informa quantas há.
+- [ ] Tocar em qualquer ponto do card ou da linha de uma posição abre o detalhe; vencida oferece Liquidar, e as demais, Resgatar. Funciona também pelo teclado.
+- [ ] Ao encerrar uma posição, o valor recebido vem com o líquido calculado e pode ser alterado.
 
 ## 7. Perguntas em aberto / decisões futuras
 

@@ -2179,6 +2179,49 @@ Requisitos §3.27.2 e §3.27.3, Design §34.4 e §34.5.
 
 ---
 
+### M46 — Redesenho de Investimentos
+
+**Status:** em andamento. Requisitos §3.29, Design §36.
+
+Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na versão `1798573533-7c41`. Vale a mesma regra do M41: layout se prova por medida, contra o Design §36.7, em 1280, 800 e 390 px.
+
+---
+
+**Task 172. Contêiner, patrimônio e contas de investimento**
+
+`app/(protegido)/investimentos/page.jsx` e `menu-da-conta.jsx`, `components/visao-mensal/bloco.jsx`. Requisitos §3.29.1 e §3.29.2, Design §36.1 a §36.3.
+
+- Contêiner, `<h1>` só para leitores de tela, patrimônio com barra e legenda, e contas no `Bloco`.
+- `components/janela.jsx`, já usada pelo menu da conta no celular e pelo detalhe da transação.
+- Os formulários mudam na Task 173 e a Carteira, na 174.
+
+*(Checkpoint: com banco descartável, medidas do Design §36.7 para os dois primeiros blocos nas três larguras; barra proporcional; parado zero, conta de nome longo e nenhuma conta cadastrada; valores iguais aos do banco; menu da base no celular e suspenso no computador, com os dois ícones, foco de volta ao botão ao fechar. O detalhe da transação com a mesma posição e as mesmas medidas de antes.)*
+
+---
+
+**Task 173. Formulários de investimento**
+
+`app/(protegido)/investimentos/` (`movimentar-conta.jsx`, `registrar-ativo.jsx`, `menu-da-conta.jsx`, `liquidar-ativo.jsx`). Requisitos §3.29.4, Design §36.6.
+
+- Os cinco formulários na janela nova, com campos e botões de 44 e uma só versão dos botões de opção.
+- Valor recebido preenchido com o líquido.
+- Mesmas Server Actions, sem alteração.
+
+*(Checkpoint: nas três larguras, campos de 44 dentro da janela, data em linha inteira no celular e janela inteira alcançável por rolagem. Com registros criados pelo QA e conferidos no banco: aportar, resgatar, registrar ativo nas três estratégias, movimento de crédito e de débito, resgate parcial e total. Indexador e motivo acompanham a estratégia e a natureza; erro da ação aparece e os campos permanecem; reabrir começa limpo; data futura recusada. Screenshot de Registrar ativo a 390 px.)*
+
+---
+
+**Task 174. Carteira, detalhe da posição e carregamento**
+
+`app/(protegido)/investimentos/` (`investimentos-client.jsx`, `liquidar-ativo.jsx`, `loading.jsx`). Requisitos §3.29.3, Design §36.1, §36.4, §36.5 e §36.8.
+
+- Agrupamento, grupos, cards e tabela; detalhe com a ação; "Disponível em conta" sai.
+- `loading.jsx` e remoção do código antigo.
+
+*(Checkpoint: medidas do Design §36.7 nas três larguras; página sem rolagem lateral, nada além da borda dos cards e nenhum controle abaixo de 44. Grupos por estratégia e por mercado, com somas iguais ao Investido e percentuais certos; "1 vencido" com o grupo fechado; vencida com Liquidar e as demais com Resgatar; aviso de índice no card, na linha e no detalhe; carteira vazia. Abrir pelo teclado, Voltar, Fechar e Esc, com o foco de volta à linha. Encerrar parcial e totalmente, conferindo o banco e a tela. `loading.jsx` com as alturas da tela pronta. Screenshot a 390, 800 e 1280 px.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2228,3 +2271,4 @@ Requisitos §3.27.2 e §3.27.3, Design §34.4 e §34.5.
 | M43 | Escopo item 9 revisado — redesenho de Transações: um mês por vez com o seletor da Visão mensal, lista no celular e tabela no computador, busca em todos os meses, filtros por conta e categoria e soma do que foi encontrado (spec-01 §3.26). Substitui a tabela paginada dos M5 e M12 |
 | M44 | Escopo itens 13 e 14 revisados — redesenho da Projeção: cards de mês na linguagem visual do M41, valores abreviados no celular, gráfico só no computador e formulário de simulação recolhível no celular (spec-01 §3.27) |
 | M45 | Escopo itens 5 e 9 revisados — símbolo único de crédito e débito em Transações, no detalhe, em Contas, em Nova transação e em Valores padrão, e ícones nos títulos da Visão mensal (spec-01 §3.28) |
+| M46 | Escopo item 6.1 revisado — redesenho de Investimentos: patrimônio com barra, contas e carteira na linguagem visual do M41, detalhe da posição e formulários com a aparência da edição de transação (spec-01 §3.29) |
