@@ -3,34 +3,6 @@ import { CLASSE_BLOCO_PRINCIPAL } from "@/components/visao-mensal/bloco-principa
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { cn } from "@/lib/utils";
 
-function CabecalhoBlocoSkeleton() {
-  return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <Skeleton className="h-4 w-4 rounded-full" />
-        <Skeleton className="h-4 w-32" />
-      </div>
-      <Skeleton className="h-4 w-20" />
-    </div>
-  );
-}
-
-function BlocoSkeleton() {
-  return (
-    <section className="flex flex-col gap-4 py-6 first:pt-0 last:pb-0">
-      <CabecalhoBlocoSkeleton />
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-4 w-16" />
-      </div>
-      <div className="flex items-center justify-between">
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-4 w-16" />
-      </div>
-    </section>
-  );
-}
-
 // Mesmas alturas do bloco principal pronto, para a tela não saltar.
 function BlocoPrincipalSkeleton() {
   return (
@@ -53,8 +25,8 @@ function BlocoPrincipalSkeleton() {
   );
 }
 
-// Blocos novos (Design §32.6, §32.10 e §32.11): mesmo card, cabeçalho e altura de linha.
-function BlocoNovoSkeleton({ linhas, classeLinha }) {
+// Os demais blocos (Design §32.6 a §32.12): mesmo card, cabeçalho e altura de linha.
+function BlocoSkeleton({ linhas, classeLinha }) {
   return (
     <section className="rounded-[20px] bg-card px-5 py-2">
       <div className="flex h-[38.4px] items-center justify-between">
@@ -76,13 +48,10 @@ export default function VisaoMensalLoading() {
     <Conteiner>
       <div className="flex flex-col gap-5">
         <BlocoPrincipalSkeleton />
-        <BlocoNovoSkeleton linhas={3} classeLinha="h-[50px]" />
-        <BlocoNovoSkeleton linhas={2} classeLinha="h-[57.8px] border-t" />
-        <BlocoNovoSkeleton linhas={2} classeLinha="h-[50px]" />
-
-        <div className="flex flex-col divide-y divide-border">
-          <BlocoSkeleton />
-        </div>
+        <BlocoSkeleton linhas={3} classeLinha="h-[50px]" />
+        <BlocoSkeleton linhas={2} classeLinha="h-[57.8px] border-t" />
+        <BlocoSkeleton linhas={2} classeLinha="h-[50px]" />
+        <BlocoSkeleton linhas={1} classeLinha="h-[50px]" />
       </div>
     </Conteiner>
   );

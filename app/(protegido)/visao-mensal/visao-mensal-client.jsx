@@ -1,10 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, PiggyBank } from "lucide-react";
-import { formatarReais } from "@/lib/moeda";
 import { cn } from "@/lib/utils";
-import { Card } from "@/components/ui/card";
 import {
   SeletorPeriodo,
   useNavegacaoPeriodo,
@@ -13,6 +10,7 @@ import { BlocoPrincipal } from "@/components/visao-mensal/bloco-principal";
 import { SaidasDebito } from "@/components/visao-mensal/saidas-debito";
 import { Faturas } from "@/components/visao-mensal/faturas";
 import { Entradas } from "@/components/visao-mensal/entradas";
+import { Investimentos } from "@/components/visao-mensal/investimentos";
 
 const LIMIAR_SWIPE_PX = 50;
 const BREAKPOINT_MD_PX = 768;
@@ -54,76 +52,6 @@ function classeAnimacaoSwipe(direcao) {
   if (direcao === "anterior")
     return "animate-in fade-in slide-in-from-left-8 duration-200";
   return "";
-}
-
-function CabecalhoBloco({ Icone, cor, titulo, total, expandido, onToggle }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={expandido}
-      className="flex w-full items-center justify-between text-left"
-    >
-      <div className="flex items-center gap-2">
-        <Icone className={cn("h-4 w-4", cor)} />
-        <h2 className="text-sm font-semibold uppercase tracking-wide">
-          {titulo}
-        </h2>
-      </div>
-      <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold">
-          {formatarReais(total)}
-        </span>
-        <ChevronDown
-          className={cn(
-            "h-4 w-4 text-muted-foreground transition-transform",
-            expandido && "rotate-180",
-          )}
-        />
-      </div>
-    </button>
-  );
-}
-
-function BlocoInvestimentos({ Icone, cor, total, investimentos }) {
-  const [expandido, setExpandido] = useState(false);
-
-  return (
-    <Card className="flex flex-col gap-2 p-6">
-      <CabecalhoBloco
-        Icone={Icone}
-        cor={cor}
-        titulo="Investimentos"
-        total={total}
-        expandido={expandido}
-        onToggle={() => setExpandido((valor) => !valor)}
-      />
-      {expandido &&
-        (investimentos.length === 0 ? (
-          <p className="text-sm text-muted-foreground mt-3">
-            Nenhum investimento neste mês.
-          </p>
-        ) : (
-          investimentos.map((investimento, index) => {
-            let divClasses = "flex items-center justify-between text-sm";
-
-            if (index === 0) {
-              divClasses = divClasses + " mt-3";
-            }
-
-            return (
-              <div
-                key={investimento.contaInvestimentoId}
-                className={divClasses}
-              >
-                <span>{investimento.contaInvestimentoNome}</span>
-                <span>{formatarReais(investimento.total)}</span>
-              </div>
-            );
-          })
-        ))}
-    </Card>
-  );
 }
 
 export function VisaoMensalClient({
@@ -216,12 +144,7 @@ export function VisaoMensalClient({
           receitas={itensReceitaPadrao}
           outrasEntradas={entradas}
         />
-        <BlocoInvestimentos
-          Icone={PiggyBank}
-          cor="text-investimento"
-          total={totalInvestimentos}
-          investimentos={investimentos}
-        />
+        <Investimentos total={totalInvestimentos} aportes={investimentos} />
       </div>
     </div>
   );

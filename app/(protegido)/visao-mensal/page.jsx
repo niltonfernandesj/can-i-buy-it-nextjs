@@ -15,10 +15,6 @@ function mesAnoAtual() {
   return { mes: agora.getMonth() + 1, ano: agora.getFullYear() };
 }
 
-function somarInvestimentos(investimentos) {
-  return investimentos.reduce((soma, i) => soma + Number(i.total), 0);
-}
-
 // Decimal do Prisma não é serializável para um Client Component.
 function comValorNumerico(transacoes) {
   return transacoes.map((t) => ({ ...t, valor: Number(t.valor) }));
@@ -72,8 +68,8 @@ export default async function VisaoMensalPage({ searchParams }) {
   ]);
 
   // comporMes (lib/projecao.js) é a fonte de verdade para real + estimado —
-  // as buscas acima continuam servindo só o detalhamento por dia dentro de
-  // cada bloco (Design §13.3).
+  // as buscas acima continuam servindo só o detalhamento dentro de cada
+  // bloco (Design §13.3).
   const composicao = comporMes({
     mesReferencia: mes,
     anoReferencia: ano,
@@ -85,7 +81,7 @@ export default async function VisaoMensalPage({ searchParams }) {
     hoje: new Date(),
   });
 
-  const totalInvestimentos = somarInvestimentos(investimentos);
+  const totalInvestimentos = investimentos.reduce((soma, i) => soma + Number(i.valor), 0);
 
   // Só a Visão mensal precisa do detalhe por item (Design §13.5) — a
   // Projeção consome só composicao.entradas.total, que comporMes já resolve.
@@ -146,7 +142,7 @@ export default async function VisaoMensalPage({ searchParams }) {
         entradas={comValorNumerico(entradas)}
         saidasDebito={comValorNumerico(saidasDebito)}
         faturas={faturas}
-        investimentos={investimentos.map((i) => ({ ...i, total: Number(i.total) }))}
+        investimentos={comValorNumerico(investimentos)}
         itensReceitaPadrao={itensReceitaPadrao}
         itensDespesaPadraoDebito={itensDespesaPadraoDebito}
         mesEncerrado={mesEncerrado}

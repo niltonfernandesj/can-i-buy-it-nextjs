@@ -1105,7 +1105,7 @@ Mesma lógica do débito: o que é esperado fica à mostra, o resto fica recolhi
 - Sem aportes, o bloco continua na tela e diz **"Nenhum aporte neste mês."**
 - Resgates não aparecem aqui: são entradas (§3.25.5).
 
-**O que foi avaliado e descartado:** tornar "Investido" tocável na legenda, abrindo a lista ali mesmo. Seria o único item tocável da legenda e poderia passar despercebido, e "Investido" seria o único gasto do mês sem um bloco que o explicasse.
+**O que foi avaliado e descartado:** tornar "Investido" tocável na legenda, abrindo a lista ali mesmo. Seria o único item tocável da legenda e poderia passar despercebido, e "Investido" seria a única parte da legenda, além do Livre, sem um bloco que a explicasse.
 
 #### 3.25.7 Fora de escopo
 
