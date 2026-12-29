@@ -2042,6 +2042,8 @@ Ajustes pedidos pelo usuário depois de ver o M41 pronto, avaliados no mesmo moc
 
 **Task 164. Cabeçalho padronizado; total e subtítulo em Saídas no débito**
 
+✅ **Concluída** — commit `c0fe5cb`
+
 `components/visao-mensal/` (`bloco.jsx`, `saidas-debito.jsx`, `faturas.jsx`, `entradas.jsx`), `visao-mensal-client.jsx` e `loading.jsx`. Requisitos §3.25 e §3.25.3, Design §32.6 e §32.10 a §32.12.
 
 - Divisória sob o título nos quatro blocos, como parte do cabeçalho comum.
