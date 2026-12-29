@@ -2139,7 +2139,7 @@ Requisitos §3.27.1, Design §34.1 a §34.3.
 - Contêiner, `<h1>` só para leitores de tela, cards de mês e `loading.jsx`.
 - O gráfico e o formulário mudam só na Task 170.
 
-*(Checkpoint: testes de `formatarReaisCurto`, inclusive 999,99, 999,995, 1.000, negativo e zero. Com banco descartável: medidas dos cards nas três larguras, indicadores numa linha a 390 px com os três acima de R$ 10.000, mês sem investimento sem o indicador, `aria-label` por extenso, clique levando ao mês certo, foco visível, nada além da largura da tela.)*
+*(Checkpoint: testes de `formatarReaisCurto`, inclusive 999,99, 999,995, 1.000, negativo e zero. Com banco descartável: medidas dos cards nas três larguras, indicadores numa linha a 390 px com os três acima de R$ 10.000, mês sem investimento sem o indicador, `aria-label` por extenso, clique levando ao mês certo, foco visível, nada além da largura da tela. A 800 px a sobra lateral vem do formulário antigo e só some na Task 170, que repete esta verificação inteira.)*
 
 ---
 

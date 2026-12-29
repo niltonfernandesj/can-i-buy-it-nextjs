@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { ArrowDownCircle, ArrowUpCircle, PiggyBank } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -14,10 +12,8 @@ import {
   YAxis,
 } from "recharts";
 import { formatarReais } from "@/lib/moeda";
-import { percentualDoDisponivel, faixaDoPercentual } from "@/lib/disponivel";
 import { MESES } from "@/lib/datas";
 import { gerarParcelas } from "@/lib/parcelamento";
-import { cn } from "@/lib/utils";
 import { CampoValor } from "@/components/campo-valor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CardMes } from "./card-mes";
 
 const BREAKPOINT_MD_PX = 768;
 
@@ -189,129 +186,6 @@ function GraficoDisponivel({ meses }) {
   );
 }
 
-// Card enxuto de mês (Design §14.2): sem composição real/estimado — só o
-// total de cada indicador, ícone identifica no lugar do rótulo em texto.
-function Indicador({ Icone, cor, valor, titulo }) {
-  return (
-    <span
-      className="flex items-center gap-1 text-[11px] text-muted-foreground md:gap-1.5 md:text-sm"
-      title={titulo}
-    >
-      <Icone className={cn("h-3.5 w-3.5 shrink-0 md:h-4 md:w-4", cor)} />
-      <span className="tabular-nums">{formatarReais(valor)}</span>
-    </span>
-  );
-}
-
-// Mapa literal, não `text-disponivel-${faixa}`: o JIT do Tailwind só gera a
-// classe se encontrar a string inteira no código-fonte — nome montado em tempo
-// de execução é descartado na build e o rótulo sairia sem cor (mesma armadilha
-// de CLASSE_COR_CATEGORIA, Design §18.4).
-const CLASSE_FAIXA_DISPONIVEL = {
-  otimo: "text-disponivel-otimo",
-  bom: "text-disponivel-bom",
-  atencao: "text-disponivel-atencao",
-  baixo: "text-disponivel-baixo",
-  critico: "text-disponivel-critico",
-};
-
-// "Com destaque" nas duas pontas da régua (Requisitos §3.12) é peso da fonte,
-// não um sexto tom — o degradê tem cinco cores.
-const FAIXAS_COM_DESTAQUE = ["otimo", "critico"];
-
-// Quanto o disponível representa das entradas do mês (Design §14.4). Some
-// quando não há base de cálculo — mês sem receita padrão e sem entrada
-// lançada; dividir por zero não daria número exibível.
-function PercentualDoDisponivel({ disponivel, entradas }) {
-  const percentual = percentualDoDisponivel(disponivel, entradas);
-  if (percentual === null) return null;
-
-  // A faixa sai do valor JÁ arredondado, não do exato: 39,65% é exibido como
-  // "40%", e classificar pelo exato pintaria de lima um número que a régua diz
-  // ser verde com destaque — a cor contradiria o número na tela.
-  const arredondado = Math.round(percentual);
-  const faixa = faixaDoPercentual(arredondado);
-
-  return (
-    <span
-      className={cn(
-        // font-normal explícito: o <p> que envolve o valor é font-semibold, e
-        // sem isto o rótulo herda o peso e todas as faixas saem com destaque.
-        "text-xs font-normal tabular-nums",
-        CLASSE_FAIXA_DISPONIVEL[faixa],
-        FAIXAS_COM_DESTAQUE.includes(faixa) && "font-semibold",
-      )}
-    >
-      {arredondado}%
-    </span>
-  );
-}
-
-// Design §14.3: o resultado simulado precisa ser distinguível do valor base —
-// delta ao lado do número (ex.: "R$ 1.140 → R$ 840") em vez de só o novo total.
-function DisponivelComDelta({ disponivel, disponivelSimulado, simulado, entradas }) {
-  // Com simulação ativa o percentual acompanha o valor simulado — o número que
-  // passa a valer — e aparece uma vez só (Requisitos §3.12).
-  const disponivelExibido = simulado ? disponivelSimulado : disponivel;
-
-  return (
-    <div>
-      <p className="mb-0.5 text-[9.5px] font-bold uppercase tracking-[0.07em] text-muted-foreground">
-        Disponível
-      </p>
-      <p className="flex items-baseline gap-2 text-xl font-semibold tabular-nums md:justify-end">
-        {!simulado ? (
-          <span className={cn(disponivel < 0 && "text-texto-alerta")}>
-            {formatarReais(disponivel)}
-          </span>
-        ) : (
-          <span>
-            <span className={cn(disponivel < 0 && "text-texto-alerta")}>{formatarReais(disponivel)}</span>
-            {" → "}
-            <span className={cn(disponivelSimulado < 0 && "text-texto-alerta")}>
-              {formatarReais(disponivelSimulado)}
-            </span>
-          </span>
-        )}
-        <PercentualDoDisponivel disponivel={disponivelExibido} entradas={entradas} />
-      </p>
-    </div>
-  );
-}
-
-function LinhaMes({ mes }) {
-  const saidasTotal = mes.debito.total + mes.credito.total;
-
-  return (
-    <Link href={`/visao-mensal?mes=${mes.mesReferencia}&ano=${mes.anoReferencia}`}>
-      <Card className="transition-all hover:border-ring hover:bg-muted hover:shadow-md">
-        <CardContent className="flex flex-col gap-3 py-4 md:flex-row md:items-center md:gap-6">
-          <div className="flex items-baseline gap-1.5 md:w-28 md:flex-col md:items-start md:gap-0">
-            <p className="font-semibold">{MESES[mes.mesReferencia - 1]}</p>
-            <span className="text-xs text-muted-foreground md:hidden" aria-hidden="true">
-              ·
-            </span>
-            <p className="text-xs text-muted-foreground">{mes.anoReferencia}</p>
-          </div>
-          <div className="flex flex-nowrap items-center gap-x-2 md:flex-1 md:gap-x-5">
-            <Indicador Icone={ArrowDownCircle} cor="text-entrada" valor={mes.entradas.total} titulo="Entradas" />
-            <Indicador Icone={ArrowUpCircle} cor="text-muted-foreground" valor={saidasTotal} titulo="Saídas" />
-            <Indicador Icone={PiggyBank} cor="text-investimento" valor={mes.investimentos} titulo="Investimentos" />
-          </div>
-          <div className="md:ml-auto md:text-right">
-            <DisponivelComDelta
-              disponivel={mes.disponivel}
-              disponivelSimulado={mes.disponivelSimulado}
-              simulado={mes.simulado}
-              entradas={mes.entradas.total}
-            />
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
-  );
-}
-
 const FORM_INICIAL = { cartaoId: "", data: hojeISO(), valorCentavos: 0, numeroParcelas: "2" };
 
 function FormularioSimulacao({ cartoes, onSimular, onLimpar, ativo }) {
@@ -445,7 +319,7 @@ export function ProjecaoClient({ meses, cartoes }) {
   const parcelasNaJanela = parcelas.filter((p) => meses.some((mes) => mesmoMes(p, mes))).length;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <GraficoDisponivel meses={mesesComSimulacao} />
 
       <FormularioSimulacao
@@ -462,11 +336,11 @@ export function ProjecaoClient({ meses, cartoes }) {
         </p>
       )}
 
-      <div className="flex flex-col gap-3">
+      <section aria-label="Próximos 12 meses" className="flex flex-col gap-3">
         {mesesComSimulacao.map((mes) => (
-          <LinhaMes key={`${mes.mesReferencia}-${mes.anoReferencia}`} mes={mes} />
+          <CardMes key={`${mes.mesReferencia}-${mes.anoReferencia}`} mes={mes} />
         ))}
-      </div>
+      </section>
     </div>
   );
 }

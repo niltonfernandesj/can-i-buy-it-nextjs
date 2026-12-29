@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { comporMes } from "@/lib/projecao";
+import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { ProjecaoClient } from "./projecao-client";
 
 // A janela desliza com "hoje" (mês atual em diante), não com searchParams —
@@ -49,11 +50,11 @@ export default async function ProjecaoPage() {
   );
 
   return (
-    <main className="mx-auto max-w-4xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Projeção</h1>
+    <Conteiner>
+      <h1 className="sr-only">Projeção</h1>
       {/* Conta não tem campo Decimal — cartoes vai direto ao cliente, sem conversão.
           Alimenta o formulário de simulação da Task 63. */}
       <ProjecaoClient meses={meses} cartoes={cartoes} />
-    </main>
+    </Conteiner>
   );
 }
