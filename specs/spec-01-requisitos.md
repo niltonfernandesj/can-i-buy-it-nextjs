@@ -200,6 +200,8 @@ Em ambos os meios, a composição de despesas de cada mês degrada naturalmente 
 
 ### 3.6 Especificação — Projeção de 12 meses
 
+> **Apresentação revisada pelo M44 (§3.27)**, que prevalece. O cálculo, a janela de 12 meses e o link de cada mês não mudam.
+
 - Tela dedicada, **separada da Visão mensal**, que consolida os **12 meses seguintes** a partir do mês atual (janela deslizante).
 - Para cada mês projetado, exibe o consolidado de entradas, saídas, investimentos e disponível, calculado a partir de três fontes somadas:
   1. **Lançamentos reais** já existentes naquele mês de referência.
@@ -319,9 +321,9 @@ Na tela de Projeção, o valor **Disponível** de cada mês é um número absolu
 **Casos de borda:**
 
 - **Entradas iguais a zero:** o rótulo **não aparece**. Acontece de verdade — um mês sem receita padrão e sem entrada lançada — e a divisão não teria resultado definido. O valor Disponível continua exibido normalmente.
-- **Disponível negativo:** o percentual é negativo e cai na última faixa (vermelho com destaque), sem tratamento especial. O valor em si segue a regra de cor que já existe.
+- **Disponível negativo:** o percentual é negativo e cai na última faixa, com destaque. Desde o M44 usa o mesmo vermelho do valor ao lado (texto de alerta), em vez do vermelho da régua, que vale de 0% a 5%.
 - **Percentual acima de 100%:** possível quando as saídas do mês são negativas (mês dominado por estornos, §3.11). Entra na primeira faixa como qualquer valor acima de 40%.
-- **Simulação ativa (§3.7):** o card mostra "antes → depois", e o percentual acompanha o **valor simulado** — o número que passa a valer. Não são exibidos dois percentuais.
+- **Simulação ativa (§3.7):** o card destaca o valor simulado e mostra o anterior embaixo (§3.27.2), e o percentual acompanha o **valor simulado** — o número que passa a valer. Não são exibidos dois percentuais.
 
 ### 3.13 Especificação — Detalhamento de investimentos (M29)
 
@@ -1172,6 +1174,33 @@ Motivada pelo uso no celular. Medido a 390 px antes da mudança: a tabela pedia 
 - A tela mostra **quantos lançamentos** há. Com busca ou filtro ativo, mostra também a **soma das saídas e das entradas** encontradas, pelo tipo do lançamento: um aporte soma como saída e um estorno como entrada. Sem filtro a soma não aparece: a composição do mês é papel da Visão mensal.
 - Sem resultado, a mensagem diz o motivo: mês vazio, filtros ou busca.
 
+### 3.27 Especificação — Redesenho da Projeção (M44)
+
+Leva à Projeção a linguagem visual da Visão mensal (§3.25) e de Transações (§3.26). **Nenhum cálculo muda.** Dois defeitos, medidos antes da mudança, saem junto: a 800 px a página ficava 182 px mais larga que a tela, com parte do conteúdo sob o menu; e, com simulação, o sinal de menos se separava do valor na quebra de linha.
+
+#### 3.27.1 Os meses
+
+- **Um card por mês**, como já era, agora sem borda e sem sombra. Tabela e bloco único com linhas foram vistos em mock e recusados pelo usuário.
+- Cada card mostra mês e ano, **Disponível** com o percentual (§3.12) e, por **ícone**, Entradas, Saídas e Investimentos, no celular e no computador. Rótulos em texto também foram vistos e recusados.
+- **Investimentos só aparece quando há valor** no mês. Substitui o "R$ 0,00" que mantinha os três alinhados.
+- **No celular, os três valores são abreviados a partir de R$ 1.000**, com uma casa decimal: "R$ 10,5k". Abaixo disso, por extenso: "R$ 800,00". Garante que os três caibam numa linha. O Disponível **nunca** é abreviado, e o valor exato dos demais está na Visão mensal, a um toque.
+- Leitores de tela recebem os nomes e os valores por extenso, sem abreviação.
+
+#### 3.27.2 Simulação
+
+- **Computador:** o formulário fica sempre aberto. **Celular:** fica recolhido em "Simular compra" e se recolhe de novo ao simular, para os meses ficarem perto.
+- Depois de simular, um resumo mostra a compra ("R$ 3.000,00 em 3x no Nubank"), quantas parcelas caem nos 12 meses e a ação "Limpar".
+- Nos meses afetados, o valor simulado ocupa o lugar do Disponível, com o anterior embaixo: "antes R$ 579,60". Substitui a notação "antes → depois".
+- Continuam valendo as regras do §3.7, inclusive não emitir veredito.
+
+#### 3.27.3 Gráfico
+
+- **Só no computador.** No celular sai: sem eixo de valores ele informava pouco e empurrava os meses para baixo. Uma versão com o mês mais apertado em destaque também foi vista em mock e recusada. Sem ele, a primeira tela mostra quase cinco meses, em vez de dois.
+- A perda aceita: no celular, comparar os 12 meses exige rolar a lista.
+- No computador, continua sendo só leitura: a barra mostra o valor do mês ao passar o cursor e não navega.
+
+---
+
 ## 4. Requisitos não funcionais
 
 - **Stack sugerida:** Next.js (full-stack) + banco de dados leve (SQLite via Prisma/Drizzle) + NextAuth (ou equivalente) para autenticação. A ser confirmado na fase de Design.
@@ -1294,9 +1323,9 @@ Motivada pelo uso no celular. Medido a 390 px antes da mudança: a tabela pedia 
 - [ ] Despesas padrão no crédito não oferecem consolidação.
 - [ ] Uma entrada real lançada num mês com item consolidado continua somando por cima do valor consolidado, sem descontá-lo.
 - [ ] A tela de Projeção exibe os 12 meses seguintes ao mês atual; cada card resume Entradas, Saídas e Investimentos por ícone e valor consolidado, com o Disponível em destaque, rotulado "Disponível".
-- [ ] No mobile, os três indicadores (Entradas, Saídas, Investimentos) do card de mês da Projeção cabem numa única linha, sem quebra, para valores de até 5 dígitos (R$ XX.XXX,XX); valores maiores podem cortar o texto.
+- [ ] No mobile, os indicadores do card de mês da Projeção cabem numa única linha, com valores a partir de R$ 1.000 abreviados ("R$ 10,5k"), e o Disponível aparece por extenso.
 - [ ] Os cards da Projeção não distinguem real de estimado (diferente da Visão mensal) — esse detalhe fica a um clique, na Visão mensal do mês.
-- [ ] O gráfico de barras do Disponível, no topo da Projeção, mostra eixo Y e grade no desktop; no mobile, mostra só as barras (sem eixo Y). Em ambos, passar o mouse ou tocar numa barra mostra um tooltip com o valor do mês — a barra em si não navega para a Visão mensal.
+- [ ] O gráfico de barras do Disponível aparece no topo da Projeção só no desktop, com eixo Y e grade; passar o mouse numa barra mostra o valor do mês, e a barra não navega. No mobile não há gráfico.
 - [ ] Meses recalculados pela simulação aparecem no gráfico com uma cor própria (nem a de positivo, nem a de negativo), e um indicador dessa cor só aparece quando há pelo menos um mês simulado — sem legenda permanente para positivo/negativo.
 - [ ] Clicar num mês da lista da Projeção leva à Visão mensal filtrada naquele mês/ano.
 - [ ] Na tela de Projeção, o usuário consegue simular uma compra informando cartão, data, valor e quantidade de parcelas, e vê os 12 meses recalculados.
@@ -1399,6 +1428,10 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Os filtros de conta e categoria valem para o mês exibido e para a busca; cada etiqueta ativa sai com um toque.
 - [ ] Com busca ou filtro ativo, a soma exibida é igual à soma dos lançamentos encontrados, separada em saídas e entradas.
 - [ ] Editar ou apagar um lançamento mantém o mês, a busca e os filtros em que se estava.
+- [ ] A Projeção não rola para o lado em 390, 800 e 1280 px, e nenhum valor se separa do seu sinal ou de "R$".
+- [ ] Um mês sem investimento não exibe esse indicador; os nomes e valores completos chegam a leitores de tela.
+- [ ] No mobile, "Simular compra" começa recolhido e se recolhe ao simular; o resumo da compra e "Limpar" ficam visíveis.
+- [ ] Num mês afetado pela simulação, o valor simulado aparece em destaque, com "antes R$ X" embaixo; "Limpar" desfaz.
 
 ## 7. Perguntas em aberto / decisões futuras
 

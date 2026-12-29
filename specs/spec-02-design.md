@@ -1098,6 +1098,8 @@ Chama `comporMes` doze vezes no servidor e passa o array pronto para o Client Co
 
 ### 14.2 Estrutura visual
 
+> **Revisada pelo M44 (§34)**, que prevalece na aparência, na lista de meses, no gráfico (só no computador) e na notação da simulação. Continuam valendo a escolha do Recharts, a série única `disponivelExibido`, a cor própria dos meses simulados, `interval={0}`, `isAnimationActive={false}` e a barra que não navega.
+
 Três faixas, de cima para baixo:
 
 1. **Gráfico de barras do Disponível (revisado na Task 72 — migrado pra Recharts)** — 12 barras, uma por mês, uma série só (`disponivelExibido`: `disponivelSimulado` quando o mês está simulado, senão `disponivel` — o mesmo valor já exibido hoje), divergindo de uma linha de base em zero. Sem quebra por categoria — Entradas/Saídas/Investimentos continuam só nos indicadores de cada card da lista, abaixo; o gráfico é a visão panorâmica de uma métrica só.
@@ -1160,9 +1162,11 @@ Roda **inteiramente no cliente**, sobre os dados já carregados — nenhuma cham
 
 **Parcelamentos que ultrapassam a janela:** uma compra em 24x tem parcelas caindo além do 12º mês projetado. Elas simplesmente não são exibidas — a tela mostra a janela de 12 meses, não o parcelamento inteiro. A simulação deve deixar isso perceptível (ex.: "10 de 24 parcelas dentro da janela"), para o usuário não concluir que a dívida termina antes do que termina.
 - **Efêmera:** vive em `useState`. Sair da rota descarta. Não há persistência, não há URL compartilhável, não há conversão em lançamento.
-- **Exibição:** o resultado simulado deve ser distinguível do valor base — a proposta é exibir o delta ao lado do número (ex.: `R$ 1.140 → R$ 840`), para que o impacto seja lido diretamente, sem o usuário precisar memorizar o estado anterior.
+- **Exibição:** o resultado simulado deve ser distinguível do valor base — a proposta é exibir o delta ao lado do número (ex.: `R$ 1.140 → R$ 840`), para que o impacto seja lido diretamente, sem o usuário precisar memorizar o estado anterior. **Revisto pelo M44 (§34.3):** o valor novo em destaque e "antes R$ 1.140,00" embaixo.
 
 ### 14.4 Percentual do disponível (M28)
+
+> **Anatomia do rótulo revista pelo M44 (§34.3)**: 13 px, antes do valor, e texto de alerta quando negativo. As duas funções, a régua e o arredondamento não mudam.
 
 Resolve Requisitos §3.12. Validado com o usuário via mock em HTML antes das tasks — a régua, o texto do rótulo e os casos de borda foram decididos ali.
 
@@ -2569,7 +2573,7 @@ Vários repetem valores já existentes e ganham nome próprio pela razão do §1
 | `scripts/gera-icones.mjs` e os 3 PNGs de `public/` | Fundo do ícone: do `#1B1B1F` liso para o degradê verde do §19.2 |
 | `text-destructive` em 21 linhas de 13 arquivos | Passa a `--texto-alerta`. `#C82222` como texto tem contraste 3,21 sobre o card (era 3,03), abaixo do mínimo de 4,5 (§16.3); `#FDA4AF` tem 9,60 |
 
-**`--destructive` não muda de valor**: é o fundo do botão de excluir, com texto claro por cima, e clareá-lo quebraria esse par. Continua também na barra negativa da Projeção, que é forma e não texto (mínimo de 3:1).
+**`--destructive` não muda de valor**: é o fundo do botão de excluir, com texto claro por cima, e clareá-lo quebraria esse par. Continuou também na barra negativa da Projeção até o M44 (§34.4), que a passou para `--texto-alerta`; era forma e não texto (mínimo de 3:1).
 
 **Não acompanham a paleta, por não serem desenhados pelo app:** o interior dos calendários nativos e das barras de rolagem (`color-scheme: dark`) e a página 404 padrão do Next. Já não seguiam a paleta cinza. A pílula roxa do seletor de período continua roxa até a Task 157 removê-la.
 
@@ -3075,3 +3079,77 @@ Do mock, em px: x / y / largura / altura, sem contar a navegação no y do celul
 ### 33.7 O que sai do código
 
 `BarraFiltros`, `COLUNAS_BASE`, `COLUNAS_OCULTAS`, `BadgeTransacao`, a paginação, `components/ui/table.jsx` e a dependência `@tanstack/react-table`, que só esta tela usava.
+
+## 34. Redesenho da Projeção (M44)
+
+Resolve a §3.27 dos Requisitos. Usa a base visual, os tokens e as regras gerais do §32.1 e o contêiner do §32.2. **`page.jsx` não muda de consulta nem de cálculo.**
+
+**Mock normativo:** https://claude.ai/artifact/6w3H8iW5nEYk5EV7tgZSgV — artboards **Computador** (1280 px) e **Celular** (390 px), versão de referência `1798565251-6768`. Não são normativos: a navegação, a aparência nativa do campo de seleção e o clique no card, que no mock não abre nada.
+
+### 34.1 Estrutura
+
+```
+celular                                computador
+┌ Simular compra            ⌄ ┐       ┌ Disponível por mês   ▪ Com a simulação ┐
+└─────────────────────────────┘       │ ───────────────────────────────────────│
+┌ Dezembro          Disponível ┐       │ (gráfico, 240)                         │
+│ 2026        19%  R$ 2.125,65 │       └────────────────────────────────────────┘
+│ ↓ R$ 11,1k  ↑ R$ 8,2k  ◔ R$… │       ┌ Simular compra ────────────────────────┐
+└──────────────────────────────┘       └────────────────────────────────────────┘
+┌ Janeiro …                             ┌ Dezembro  ↓ …  ↑ …  ◔ …     Disponível ┐
+```
+
+| Largura | Gráfico | Formulário | Indicadores | Card do mês |
+|---|---|---|---|---|
+| < 768 (`md`) | Não existe | Recolhido, 2 colunas | Abreviados | Duas linhas |
+| 768 a 1000 | Sim | Aberto, 2 colunas | Por extenso | Duas linhas |
+| ≥ 1001 | Sim | Aberto, 4 colunas e o botão | Por extenso | Uma linha |
+
+- 20 entre os blocos e 12 entre os cards de mês. `<h1>` "Projeção" só para leitores de tela.
+- `loading.jsx` com as mesmas alturas.
+
+### 34.2 Valor abreviado
+
+`formatarReaisCurto(valor)` em `lib/moeda.js`, pura e com testes. Em módulo menor que R$ 1.000, já arredondado a centavos, devolve o mesmo que `formatarReais`; daí em diante, milhares com até uma casa e "k": `10500` → "R$ 10,5k", `1000` → "R$ 1k", `-2190` → "-R$ 2,2k", `999.99` → "R$ 999,99". Só os três indicadores, só abaixo de `md`. As duas formas ficam no HTML e o CSS escolhe, para o servidor e o cliente concordarem.
+
+### 34.3 Card do mês
+
+- `Link` para `/visao-mensal?mes=X&ano=Y`, fundo `--card`, raio 20, padding `16px 20px`, 12 entre as linhas internas, hover `--muted`, foco do §32.1. O `aria-label` traz mês, ano, Disponível, valor anterior se houver simulação, percentual, entradas, saídas e investimentos, todos por extenso.
+- **Mês:** 16 px, peso 600; ano embaixo, 13 px `--texto-secundario`.
+- **Disponível**, à direita: rótulo de 13 px `--texto-secundario`; embaixo, na mesma linha de base e com 8 de espaço, o percentual (13 px, à esquerda) e o valor (20 px, peso 600, `--texto-alerta` se negativo). Com simulação, "antes R$ 579,60" em 13 px `--texto-secundario`.
+- **Percentual:** cores e pesos do §14.4; negativo usa `--texto-alerta`, para não haver dois vermelhos lado a lado.
+- **Indicadores:** ícones de 16 (`ArrowDownCircle` em `--entrada`, `ArrowUpCircle` em `--texto-secundario`, `PiggyBank` em `--investimento`), valor em `--texto-secundario`. Duas linhas: 14 px, 4 entre ícone e valor, `4px 16px` entre indicadores, podendo quebrar. Uma linha (≥ 1001): 15 px, 6 entre ícone e valor, três colunas iguais com 8 entre elas em até 480 px, para alinhar de um card ao outro.
+- **Uma linha:** grade `130px minmax(0,1fr) minmax(200px,auto)`, 24 entre colunas, centralizada na vertical.
+- Nenhum valor quebra por dentro.
+
+### 34.4 Gráfico
+
+- Bloco com título e divisória do §32.6. À direita do título, com simulação, um quadrado de 10 (raio 3, `--periodo-fg`) e "Com a simulação", 13 px `--texto-secundario`. Substitui o indicador "Simulado".
+- Área de 240, a 24 da divisória. Eixo Y em 13 px e meses em 12 px, `--texto-secundario`. Barras com cantos de 4.
+- **Barra negativa: `--texto-alerta`**, a mesma cor do valor no card. Positiva `--entrada`, simulada `--periodo-fg`.
+- **Balão:** fundo `--muted`, borda `--borda-campo`, raio 12, padding `10px 14px`: mês e ano em 13 px `--texto-secundario`, valor em 15 px peso 600 e, com simulação, "antes R$ X". Cursor em `--muted`.
+- O bloco some por CSS abaixo de `md`; o Recharts só monta a partir dele, porque num contêiner oculto mede largura zero e avisa no console. A altura fica reservada, e a tela não salta.
+
+### 34.5 Simulação
+
+- Bloco com título e divisória. Campos, rótulos e botão são os dos formulários da Visão mensal (`components/visao-mensal/formulario.js`): 44 de altura. 12 entre campos, padding `14px 0 12px`. Em 2 colunas, "Simular" ocupa a segunda, na linha de baixo; a partir de 1001, a quinta coluna, alinhado aos campos.
+- **Celular:** o título vira botão de 50 de altura com seta e `aria-expanded`. Ao simular, recolhe, e o foco vai para ele.
+- **Resumo:** divisória acima, padding `8px 0`, "R$ 3.000,00 em 3x no Nubank" em 15 px e "3 de 3 parcelas dentro dos 12 meses" em 13 px `--texto-secundario`; "Limpar" à direita, 44 de altura, `--foco`. `aria-live="polite"`. Limpar desfaz a simulação e esvazia o formulário.
+- **Sem cartão cadastrado:** o bloco aparece aberto nas duas larguras, só com a mensagem atual.
+
+### 34.6 Medidas de referência
+
+Do mock, em px: x / y / largura / altura, sem simulação. No celular, sem contar a navegação no y (que nele começa em 71,2).
+
+| Elemento | 1280 | 800 | 390 |
+|---|---|---|---|
+| Gráfico | 262,9 / 28 / 978,7 / 358,2 | 248 / 28 / 528 / 358,2 | — |
+| Simular compra | 262,9 / 406,2 / 978,7 / 153,6 | 248 / 406,2 / 528 / 289,8 | 20 / 12 / 350 / 66 |
+| Primeiro mês | 262,9 / 579,8 / 978,7 / 78,2 | 248 / 716 / 528 / 109,8 | 20 / 98 / 350 / 109,8 |
+| Mês com simulação: altura | 96,4 | 128 | 128 |
+
+O resumo da simulação acrescenta 61 ao bloco.
+
+### 34.7 O que sai do código
+
+`DisponivelComDelta`, `Indicador` e `LinhaMes` na forma atual, os `Card` do shadcn nesta tela e a frase solta "Simulação: X de N parcelas…".

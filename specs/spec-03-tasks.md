@@ -2123,6 +2123,37 @@ Lista legível no celular, um mês por vez, com a busca em todos os meses. Mock 
 
 ---
 
+### M44 — Redesenho da Projeção
+
+**Status:** planejado. Requisitos §3.27, Design §34.
+
+Leva à Projeção a linguagem visual das telas já redesenhadas. Mock na versão `1798565251-6768`. Vale a mesma regra do M41: layout se prova por medida, contra o Design §34.6, em 1280, 800 e 390 px.
+
+---
+
+**Task 169. Contêiner, cards de mês e valor abreviado**
+
+Requisitos §3.27.1, Design §34.1 a §34.3.
+
+- `formatarReaisCurto` em `lib/moeda.js`, com testes.
+- Contêiner, `<h1>` só para leitores de tela, cards de mês e `loading.jsx`.
+- O gráfico e o formulário mudam só na Task 170.
+
+*(Checkpoint: testes de `formatarReaisCurto`, inclusive 999,99, 999,995, 1.000, negativo e zero. Com banco descartável: medidas dos cards nas três larguras, indicadores numa linha a 390 px com os três acima de R$ 10.000, mês sem investimento sem o indicador, `aria-label` por extenso, clique levando ao mês certo, foco visível, nada além da largura da tela.)*
+
+---
+
+**Task 170. Gráfico só no computador e formulário de simulação**
+
+Requisitos §3.27.2 e §3.27.3, Design §34.4 e §34.5.
+
+- Gráfico em bloco, ausente abaixo de `md`.
+- Formulário com os campos de 44, recolhível no celular, com resumo e "Limpar".
+
+*(Checkpoint: nas três larguras, medidas do Design §34.6; a 390 px, gráfico fora da tela e sem aviso do Recharts no console; simular recolhe o formulário e leva o foco ao título; meses afetados com o valor novo e o "antes" corretos, e os demais iguais; parcelas além da janela contadas certo; "Limpar" restaura tudo; nenhuma transação criada no banco; cores das barras e balão; sem cartão, a mensagem. Screenshot a 1280 e a 390 px.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2170,3 +2201,4 @@ Lista legível no celular, um mês por vez, com a busca em todos os meses. Mock 
 | M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição), Saídas no débito com contas a pagar e última conta usada, Faturas por cartão, Entradas com ajuste do mês e Investimentos com os aportes (spec-01 §3.25). Substitui os três cards e os quatro blocos recolhidos. A Task 155 também troca a fonte e a paleta do app inteiro (spec-01 §4) |
 | M42 | Ajustes de layout da Visão mensal após o M41: cabeçalho com título, total e divisória igual nos quatro blocos, subtítulo de contas a pagar em Saídas no débito, e data da compra com tag de parcela em Faturas (spec-01 §3.25, §3.25.3, §3.25.4) |
 | M43 | Escopo item 9 revisado — redesenho de Transações: um mês por vez com o seletor da Visão mensal, lista no celular e tabela no computador, busca em todos os meses, filtros por conta e categoria e soma do que foi encontrado (spec-01 §3.26). Substitui a tabela paginada dos M5 e M12 |
+| M44 | Escopo itens 13 e 14 revisados — redesenho da Projeção: cards de mês na linguagem visual do M41, valores abreviados no celular, gráfico só no computador e formulário de simulação recolhível no celular (spec-01 §3.27) |
