@@ -194,29 +194,11 @@ model ValorPadrao {
   mesFim    Int? // 1-12; null = sem fim
   anoFim    Int?
 
-  consolidacoes        ConsolidacaoValorPadrao[]
-  consolidacoesReceita ConsolidacaoReceitaPadrao[]
+  consolidacoes ConsolidacaoValorPadrao[]
 
   @@index([usuarioId])
   @@index([categoriaId])
   @@index([contaId])
-}
-
-// FORA DE USO desde o M48: nada mais lê nem grava aqui. Sai na Task 179, num
-// deploy separado, porque a migration roda com a versão anterior ainda no ar.
-model ConsolidacaoReceitaPadrao {
-  id            String      @id @default(cuid())
-  valorPadraoId String
-  valorPadrao   ValorPadrao @relation(fields: [valorPadraoId], references: [id])
-
-  mesReferencia Int // 1-12
-  anoReferencia Int
-  valor         Decimal // substitui ValorPadrao.valor só nesse mês
-
-  criadoEm DateTime @default(now())
-
-  @@unique([valorPadraoId, mesReferencia, anoReferencia])
-  @@index([mesReferencia, anoReferencia])
 }
 
 // Marca que um valor padrão foi resolvido num mês e aponta para o lançamento
