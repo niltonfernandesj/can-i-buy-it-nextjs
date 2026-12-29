@@ -2032,6 +2032,29 @@ Componente novo em `components/visao-mensal/`, `lib/consolidacao.js`, `page.jsx`
 
 ---
 
+### M42 — Ajustes de layout da Visão mensal
+
+**Status:** em andamento. Requisitos §3.25, §3.25.3, Design §32.6, §32.9 a §32.12.
+
+Ajustes pedidos pelo usuário depois de ver o M41 pronto, avaliados no mesmo mock (versão `1798560264-736e`). Vale a mesma regra do M41: layout se prova por medida, contra as tabelas do Design, em 1280, 800 e 390 px.
+
+---
+
+**Task 164. Cabeçalho padronizado; total e subtítulo em Saídas no débito**
+
+`components/visao-mensal/` (`bloco.jsx`, `saidas-debito.jsx`, `faturas.jsx`, `entradas.jsx`), `visao-mensal-client.jsx` e `loading.jsx`. Requisitos §3.25 e §3.25.3, Design §32.6 e §32.10 a §32.12.
+
+- Divisória sob o título nos quatro blocos, como parte do cabeçalho comum.
+- Sem divisória entre cartões em Faturas; a linha do cartão passa a 64,8 de altura.
+- A primeira parte de um bloco não repete a divisória do cabeçalho.
+- Saídas no débito mostra no cabeçalho o total do que já saiu (sem as contas a pagar) e, acima das contas a pagar, o subtítulo "3 a pagar · R$ 720,00".
+- Mensagens de bloco vazio com o padding novo; o esqueleto de carregamento acompanha as alturas.
+- Nenhuma consulta, cálculo ou Server Action muda.
+
+*(Checkpoint: cabeçalho de 43,4 com borda inferior `--border` nos quatro blocos e as alturas novas do §32.9 a §32.12 nas três larguras. Com dados criados pelo QA: total do débito = resolvidas + outras = `composicaoDebito.real`; total do débito + total de Faturas = Já gasto; a pagar + previsto de Faturas = Previsto. Pagar uma conta soma o valor pago ao total e a tira do subtítulo; resolver com R$ 0,00 só a tira do subtítulo. Mês encerrado com pendentes: "N não registradas" sem valor, e o total sem elas. Tudo pago: "Tudo resolvido neste mês." no lugar do subtítulo. Só outras saídas, só outras entradas e só previsto: uma divisória, não duas. Disponível igual ao de antes. Screenshot da tela a 1280 e a 390 px.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2077,3 +2100,4 @@ Componente novo em `components/visao-mensal/`, `lib/consolidacao.js`, `page.jsx`
 | M39 | Correção — o IPCA+ passa a acumular em janelas do dia 15, com o índice defasado por título e pro rata por dias úteis (spec-01 §3.23) |
 | M40 | Escopo item 6.1 revisado — defasagem M0 corrigida e projeção ANBIMA do IPCA como quarta fonte externa, com degradação silenciosa e ícone de atenção na ausência do índice (spec-01 §3.24). Revoga a exceção da janela da compra criada na Task 146 |
 | M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição), Saídas no débito com contas a pagar e última conta usada, Faturas por cartão, Entradas com ajuste do mês e Investimentos com os aportes (spec-01 §3.25). Substitui os três cards e os quatro blocos recolhidos. A Task 155 também troca a fonte e a paleta do app inteiro (spec-01 §4) |
+| M42 | Ajustes de layout da Visão mensal após o M41: cabeçalho com título, total e divisória igual nos quatro blocos, e subtítulo de contas a pagar em Saídas no débito (spec-01 §3.25, §3.25.3) |

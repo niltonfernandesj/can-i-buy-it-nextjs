@@ -983,6 +983,8 @@ A tela passa a ter **cinco blocos**, nesta ordem, empilhados e na largura toda d
 
 Débito e Faturas formam um par: um bloco para cada meio de pagamento. Todo valor do bloco principal pode ser explicado por algum dos outros quatro.
 
+**Os quatro blocos abaixo do principal têm o mesmo cabeçalho (M42):** título à esquerda, total do bloco à direita e uma divisória embaixo. Dentro do bloco, outra divisória só aparece quando muda o **tipo** de informação — nunca entre itens iguais (contas, cartões, receitas, aportes).
+
 **O mock é normativo para o layout.** As medidas, cores e textos exatos estão no Design §32. Divergência entre a tela e o mock é defeito. O que o mock não mostra está listado no Design §32.8, §32.10 e §32.11.
 
 #### 3.25.1 O que sai da tela
@@ -1034,7 +1036,8 @@ Reúne **tudo o que sai no débito** no mês, em três partes: contas a pagar, r
 **Contas a pagar e resolvidas**
 
 - **Só despesas padrão no débito.** Nada do crédito entra aqui, nem como item nem como fatura: não há caso de uso em que o usuário precise se lembrar de pagar uma despesa padrão que já vem na fatura.
-- O cabeçalho mostra quantas faltam e quanto somam: **"3 a pagar · R$ 720,00"**. É o contador, e não o título, que diz que são contas a pagar — o título precisa valer também para o que já foi pago.
+- **O cabeçalho mostra só o que já saiu (revisado — M42)**: resolvidas mais outras saídas. É a mesma regra de Faturas (§3.25.4): o total do título é o que já aconteceu, e o que falta fica identificado à parte. Com isso, os totais de Saídas no débito e de Faturas somam o **Já gasto** do bloco principal, e contas a pagar mais "Ainda previsto em gastos recorrentes" somam o **Previsto**. Incluir no total o que falta pagar foi avaliado e descartado por quebrar essa consistência.
+- **Um subtítulo abre a lista de contas a pagar (revisado — M42)**, com quantas faltam e quanto somam: **"3 a pagar · R$ 720,00"**, no mesmo formato das outras duas partes. Antes, essa informação ocupava o lugar do total no cabeçalho.
 - **Pendentes primeiro**, na ordem de cadastro. **Resolvidas ficam recolhidas** atrás de uma linha "2 resolvidas · R$ 2.230,00", que abre a lista.
 - Havendo despesas padrão e nenhuma pendente, o bloco diz **"Tudo resolvido neste mês."**
 - A **linha inteira** é o alvo do toque. Tocar numa pendente abre o formulário de pagamento logo abaixo; tocar numa resolvida **abre o mesmo formulário preenchido**, para corrigir. Tocar nunca desfaz direto.
@@ -1336,6 +1339,10 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Sem déficit, Já gasto + Previsto + Investido + Livre é igual ao total de Entradas.
 - [ ] Em déficit, a barra não tem parte Livre, o marcador aparece na posição das entradas e a legenda mostra Livre R$ 0,00.
 - [ ] As quatro partes aparecem na legenda mesmo quando valem zero.
+- [ ] Saídas no débito, Faturas, Entradas e Investimentos mostram, no cabeçalho, título, total e uma divisória embaixo, com a mesma aparência.
+- [ ] Nenhum bloco tem divisória entre itens iguais, nem duas divisórias seguidas sem conteúdo entre elas.
+- [ ] O total do cabeçalho de Saídas no débito é igual à soma de resolvidas e outras saídas, sem as contas a pagar; somado ao total de Faturas, é igual ao Já gasto do bloco principal.
+- [ ] Havendo contas a pagar, um subtítulo acima delas mostra quantas são e quanto somam.
 - [ ] Em Saídas no débito, as contas a pagar estão visíveis sem nenhum toque; resolvidas e outras saídas começam recolhidas.
 - [ ] Havendo despesas padrão no débito e nenhuma pendente, o bloco exibe "Tudo resolvido neste mês."
 - [ ] Ao pagar uma despesa que já foi paga em outro mês, a conta vem preenchida com a última usada para ela.

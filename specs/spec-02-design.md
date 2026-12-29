@@ -2531,7 +2531,7 @@ Resolve Requisitos §3.25. Revisa o §8.3 inteiro, a exibição do §13.5 e o la
 | 4. Entradas | §32.11 |
 | 5. Investimentos | §32.12 |
 
-**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798559282-cd0c`, com a paleta verde e o bloco Investimentos; no restante, o layout é o mesmo da `1798546710-4ba5`, em cinza, sobre a qual as medidas abaixo foram tiradas. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
+**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798560264-736e`, com a paleta verde, o bloco Investimentos e os ajustes do M42 (cabeçalho com divisória; total e subtítulo em Saídas no débito); no restante, o layout é o mesmo da `1798546710-4ba5`, em cinza, sobre a qual as medidas abaixo foram tiradas. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
 
 Esta seção basta para reproduzir o layout sem abrir o mock. Todas as medidas são em px, com raiz de 16 px; as posições foram medidas no mock renderizado, não estimadas.
 
@@ -2708,7 +2708,9 @@ Igual no computador e no celular, exceto pelas colunas do formulário. Ocupa a *
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Saídas no débito                         3 a pagar · R$ 720,00│
+│ Saídas no débito                                  R$ 2.448,90 │
+│ ───────────────────────────────────────────────────────────── │
+│ 3 a pagar · R$ 720,00                                         │  37,6
 │ ○  Energia                                          R$ 240,00 │  50
 │ ○  Internet                                         R$ 120,00 │  50
 │ ○  Diarista                                         R$ 360,00 │  50
@@ -2719,15 +2721,19 @@ Igual no computador e no celular, exceto pelas colunas do formulário. Ocupa a *
 └──────────────────────────────────────────────────────────────┘
 ```
 
-**Cabeçalho:** padding `10px 0 6px`, alinhado pela linha de base. `<h2>` "Saídas no débito", 16 px, peso 600. À direita, 13 px `--texto-secundario`: "3 a pagar · R$ 720,00" (igual no singular: "1 a pagar"). Sem pendentes, o contador some.
+**Cabeçalho (revisado — M42), igual nos quatro blocos:** padding `10px 0`, alinhado pela linha de base, com **divisória de 1 `--border` embaixo**. Altura 43,4. `<h2>` "Saídas no débito", 16 px, peso 600. À direita, 13 px `--texto-secundario`, o total: `composicaoDebito.real` — resolvidas mais outras saídas, sem as pendentes. É o equivalente do `composicaoCredito.real` que Faturas usa (§32.10).
+
+**Subtítulo (novo — M42):** `<h3>` "3 a pagar · R$ 720,00" (igual no singular: "1 a pagar"), 14 px, peso normal, `--texto-secundario`, padding `14px 0 4px`, altura 37,6. Mesmo texto e cor de "N resolvidas", mas não é botão nem tem chevron. Só com pendentes.
+
+**Divisórias dentro do bloco (regra do M42, para os quatro):** separam **tipos** de informação, nunca itens iguais. A primeira parte do bloco não tem divisória própria, porque a do cabeçalho já está ali: vale para "N outras saídas" sem despesa padrão cadastrada, "N outras entradas" sem receita padrão e a linha de previsto sem nenhum cartão.
 
 **Linha (pendente, resolvida, "N resolvidas" e "N outras saídas"):** um `<button>` de largura toda com `aria-expanded`, altura mínima 50, padding `6px 0`, 12 de espaço entre círculo, nome e valor.
 
 - **Pendente:** círculo vazio de 22, borda 2 `--circulo-pendente`; nome 16 px, flexível; valor à direita, 16 px. **Sem divisória entre pendentes.** Ordem de cadastro.
-- **Sem pendentes:** "Tudo resolvido neste mês.", 14 px, `--texto-secundario`, padding `6px 0 12px`. O bloco **não encolhe** para uma linha só — o usuário viu e aprovou assim.
+- **Sem pendentes:** "Tudo resolvido neste mês.", no lugar do subtítulo, 14 px, `--texto-secundario`, padding `14px 0 12px`. O bloco **não encolhe** para uma linha só — o usuário viu e aprovou assim.
 - **"N resolvidas · R$ X":** separada por uma linha de 1 `--border`; 14 px, `--texto-secundario`; chevron 16, traço 2, `--muted-foreground`, girando 180° ao abrir. Recolhida ao carregar. Some se não houver resolvidas. "1 resolvida" no singular. X soma o que foi pago.
 - **Resolvida:** 14 px. Círculo cheio de 22 `--barra-livre` com um check de 14 em `--background`. Nome seguido da data ("05/12") em 13 px `--muted-foreground`, ou "sem pagamento" quando foi resolvida com R$ 0,00. Valor à direita. `aria-label="Editar Condomínio"`. A lista termina com 8 de respiro.
-- **"N outras saídas · R$ X":** mesma linha de "N resolvidas", com divisória própria acima. Singular: "1 outra saída". Recolhida ao carregar. Vem de `buscarSaidasDebito`, que já exclui aportes e lançamentos de contas pagas.
+- **"N outras saídas · R$ X":** mesma linha de "N resolvidas", com divisória própria acima se não for a primeira parte do bloco. Singular: "1 outra saída". Recolhida ao carregar. Vem de `buscarSaidasDebito`, que já exclui aportes e lançamentos de contas pagas.
 - **Outra saída:** a linha de lançamento abaixo. A lista termina com 12 de respiro.
 
 **Linha de lançamento** — a mesma em outras saídas, compras de Faturas e outras entradas. Um componente só, criado aqui e reutilizado. Não é clicável.
@@ -2784,9 +2790,9 @@ Situações reais do app ausentes do mock, com a regra definida ao escrever esta
 
 | Situação | Regra | Origem |
 |---|---|---|
-| Mês encerrado com contas pendentes | Valor da linha vira "não registrado", 14 px `--texto-secundario`; o cabeçalho vira "3 não registradas", sem soma, porque elas não entram no total | Valor da linha: comportamento atual (§13.6). Cabeçalho: **nova** |
-| Nenhuma despesa padrão no débito cadastrada | Sem contador e sem "Tudo resolvido", que seria falso: o bloco mostra só as outras saídas | **Nova** |
-| Nenhuma saída no débito de nenhum tipo | "Nenhuma saída no débito neste mês.", 14 px `--texto-secundario`, padding `6px 0 12px` | Adaptada da mensagem atual |
+| Mês encerrado com contas pendentes | Valor da linha vira "não registrado", 14 px `--texto-secundario`; o subtítulo vira "3 não registradas", sem soma, porque elas não entram no total | Valor da linha: comportamento atual (§13.6). Subtítulo: **nova** |
+| Nenhuma despesa padrão no débito cadastrada | Sem subtítulo e sem "Tudo resolvido", que seria falso: o bloco mostra só as outras saídas | **Nova** |
+| Nenhuma saída no débito de nenhum tipo | "Nenhuma saída no débito neste mês.", 14 px `--texto-secundario`, padding `14px 0 12px`; o cabeçalho mostra R$ 0,00 | Adaptada da mensagem atual |
 | Zerar o valor de uma conta já paga | Mantém o `window.confirm` avisando que o lançamento será apagado, e o aviso de R$ 0,00 no formulário | Comportamento atual |
 | Já gasto negativo por estorno | Sem segmento na barra; na legenda, valor com sinal negativo em `--entrada` | Regra do §8.3.17 |
 | Mês sem nenhum valor | Barra vazia: retângulo único na altura e no raio da barra, fundo `--realce` | **Nova** |
@@ -2809,7 +2815,7 @@ Medidas do mock renderizado, em px (x / y / largura / altura). São os números 
 | Barra: largura / altura | 906,7 / 28 | 480 / 28 | 350 / 16 |
 | Legenda: colunas | 4 | 3 | 2 |
 | "Saídas no débito": x / largura | 262,9 / 978,7 | 248 / 528 | 20 / 350 |
-| "Saídas no débito": altura, recolhido / outras saídas abertas | 306,4 / 385,6 | 306,4 / 385,6 | 306,4 / 385,6 |
+| "Saídas no débito": altura, recolhido / outras saídas abertas | 349 / 428,2 | 349 / 428,2 | 349 / 428,2 |
 | Linha: largura / altura | 938,7 / 50 | 488 / 50 | 310 / 50 |
 | Campo: largura / altura | 225,7 / 44 | 238 / 44 | 149 / 44 |
 | Campos por linha | 4 | 2 | 2 |
@@ -2832,12 +2838,11 @@ Igual no computador e no celular, exceto pela fonte da linha de previsto. Mesmo 
 ┌──────────────────────────────────────────────────────────────┐
 │ Faturas                                           R$ 2.561,20 │
 │ ───────────────────────────────────────────────────────────── │
-│ Nubank                                         R$ 1.889,00  ⌃ │  56,8
+│ Nubank                                         R$ 1.889,00  ⌃ │  64,8
 │ vence em 10/12                                                │
 │ ● Supermercado 06/11                                R$ 812,40 │  33,6
 │ ● Geladeira 5 de 10                                 R$ 389,90 │  33,6
-│ ───────────────────────────────────────────────────────────── │
-│ Itaú                                             R$ 672,20  ⌄ │  56,8
+│ Itaú                                             R$ 672,20  ⌄ │  64,8
 │ vence em 15/12                                                │
 │ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
 │ Ainda previsto em gastos recorrentes                R$ 400,00 │
@@ -2846,7 +2851,7 @@ Igual no computador e no celular, exceto pela fonte da linha de previsto. Mesmo 
 
 **Cabeçalho:** o mesmo do §32.6. `<h2>` "Faturas", 16 px, peso 600; total à direita, 13 px `--texto-secundario`. Vale `composicaoCredito.real`, igual à soma dos cartões.
 
-**Linha do cartão** — `<button>` de largura toda com `aria-expanded`, linha de 1 `--border` acima de **cada** cartão (inclusive o primeiro), padding `6px 0`, 12 de espaço. Altura resultante 56,8.
+**Linha do cartão** — `<button>` de largura toda com `aria-expanded`, padding `10px 0`, 12 de espaço. Altura resultante 64,8. **Sem divisória entre cartões (revisado — M42)**: o nome maior, o total e o respiro marcam onde começa o próximo.
 
 - Nome do cartão: 16 px. Na linha de baixo, 13 px `--muted-foreground`: "vence em 10/12" até o dia do vencimento, inclusive; "venceu em 10/12" depois dele.
 - Total à direita: 16 px, peso 500. Chevron de 16, traço 2, `--muted-foreground`, girando 180° ao abrir.
@@ -2869,7 +2874,7 @@ Igual no computador e no celular, exceto pela fonte da linha de previsto. Mesmo 
 | Situação | Regra | Origem |
 |---|---|---|
 | Nenhuma compra no mês, mas há previsto (comum em meses futuros) | Cabeçalho com R$ 0,00 e só a linha de previsto | **Nova** |
-| Nenhuma compra e nada previsto | "Nenhuma compra no crédito neste mês.", 14 px `--texto-secundario`, padding `6px 0 12px` | Adaptada da mensagem atual |
+| Nenhuma compra e nada previsto | "Nenhuma compra no crédito neste mês.", 14 px `--texto-secundario`, padding `14px 0 12px` | Adaptada da mensagem atual |
 | Estorno, ou total de cartão ou do bloco negativo | Valor com sinal, em `--entrada` | Regra do §8.3.17 |
 | Ordem dos cartões | Dia de vencimento, depois nome | **Nova** (hoje é alfabética). O mock está em ordem de vencimento |
 
@@ -2880,9 +2885,9 @@ Igual no computador e no celular, exceto pela fonte da linha de previsto. Mesmo 
 | Elemento | 1280 | 800 | 390 |
 |---|---|---|---|
 | Bloco: x / largura | 262,9 / 978,7 | 248 / 528 | 20 / 350 |
-| Altura, dois cartões recolhidos | 214,5 | 214,5 | 213,1 |
-| Altura, Nubank aberto com 4 compras | 360,9 | 360,9 | 359,5 |
-| Linha do cartão: largura / altura | 938,7 / 56,8 | 488 / 56,8 | 310 / 56,8 |
+| Altura, dois cartões recolhidos | 233,5 | 233,5 | 232,1 |
+| Altura, Nubank aberto com 4 compras | 379,9 | 379,9 | 378,5 |
+| Linha do cartão: largura / altura | 938,7 / 64,8 | 488 / 64,8 | 310 / 64,8 |
 | Compra: altura | 33,6 | 33,6 | 33,6 |
 | Linha de previsto: altura | 44,6 | 44,6 | 43,2 |
 
@@ -2893,6 +2898,7 @@ Mesmo card do §32.6. Igual no computador e no celular, exceto pelo formulário.
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ Entradas                                         R$ 11.440,00 │
+│ ───────────────────────────────────────────────────────────── │
 │ Salário Ana ajustada                          R$ 6.500,00  ✎ │  50
 │ Salário Bruno                                 R$ 4.300,00  ✎ │  50
 │ ───────────────────────────────────────────────────────────── │
@@ -2925,15 +2931,15 @@ Mesmo card do §32.6. Igual no computador e no celular, exceto pelo formulário.
 |---|---|---|
 | Resgate de investimento | Na linha de lançamento, "12/12 · resgate de investimento" no lugar da data simples. Ponto cinza, porque resgate não tem categoria | Substitui a tag em pílula atual |
 | Nenhuma receita padrão cadastrada | Só a linha de outras entradas | Comportamento atual |
-| Nenhuma entrada de nenhum tipo | "Nenhuma entrada neste mês.", 14 px `--texto-secundario`, padding `6px 0 12px` | Adaptada da mensagem atual |
+| Nenhuma entrada de nenhum tipo | "Nenhuma entrada neste mês.", 14 px `--texto-secundario`, padding `14px 0 12px` | Adaptada da mensagem atual |
 
 **Medidas de referência** (px, com os dados do mock):
 
 | Elemento | 1280 | 800 | 390 |
 |---|---|---|---|
-| Altura, em repouso | 205,4 | 205,4 | 205,4 |
-| Altura, com a outra entrada aberta | 251 | 251 | 251 |
-| Altura, com o formulário de uma receita ajustada | 385,8 | 385,8 | 437,8 |
+| Altura, em repouso | 210,4 | 210,4 | 210,4 |
+| Altura, com a outra entrada aberta | 256 | 256 | 256 |
+| Altura, com o formulário de uma receita ajustada | 390,8 | 390,8 | 442,8 |
 | Linha: largura / altura | 938,7 / 50 | 488 / 50 | 310 / 50 |
 
 ### 32.12 Bloco Investimentos
@@ -2943,6 +2949,7 @@ Mesmo card do §32.6, o último da tela. Igual no computador e no celular.
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ Investimentos                                     R$ 1.200,00 │
+│ ───────────────────────────────────────────────────────────── │
 │ Reserva 07/12                                       R$ 800,00 │  50
 │ Tesouro 07/12                                       R$ 400,00 │  50
 └──────────────────────────────────────────────────────────────┘
@@ -2956,7 +2963,7 @@ Mesmo card do §32.6, o último da tela. Igual no computador e no celular.
 - Valor à direita, 16 px.
 - Ordem de data. Dois aportes na mesma conta são duas linhas.
 
-**Sem aportes:** "Nenhum aporte neste mês.", 14 px `--texto-secundario`, padding `6px 0 12px`; o cabeçalho mostra R$ 0,00.
+**Sem aportes:** "Nenhum aporte neste mês.", 14 px `--texto-secundario`, padding `14px 0 12px`; o cabeçalho mostra R$ 0,00.
 
 **Legenda.** "Investido" é um item comum, igual aos outros três (§32.3 e §32.4).
 
@@ -2966,8 +2973,8 @@ Mesmo card do §32.6, o último da tela. Igual no computador e no celular.
 
 | Altura do bloco | 1280 | 800 | 390 |
 |---|---|---|---|
-| Com 2 aportes | 154,4 | 154,4 | 154,4 |
-| Sem aportes | 92 | 92 | 92 |
+| Com 2 aportes | 159,4 | 159,4 | 159,4 |
+| Sem aportes | 105 | 105 | 105 |
 
 ### 32.13 O que sai do código
 
