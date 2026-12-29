@@ -1,0 +1,335 @@
+"use client";
+
+import { useState } from "react";
+import { editarTransacao, apagarTransacao } from "@/lib/actions/transacoes";
+import { formatarDataCurta, formatarMesReferencia, hojeISO } from "@/lib/datas";
+import { TIPO_LABELS } from "@/lib/categorias";
+import { TIPO_CONTA_LABELS, TIPO_CONTA_ICONES } from "@/lib/contas";
+import { CampoValor } from "@/components/campo-valor";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+function paraISO(data) {
+  const d = new Date(data);
+  const ano = d.getFullYear();
+  const mes = String(d.getMonth() + 1).padStart(2, "0");
+  const dia = String(d.getDate()).padStart(2, "0");
+  return `${ano}-${mes}-${dia}`;
+}
+
+function CamposCompletos({ form, setForm, contas }) {
+  const contasParaSelecao = contas.filter((c) => c.tipo !== "CONTA_INVESTIMENTO");
+  const contasInvestimento = contas.filter((c) => c.tipo === "CONTA_INVESTIMENTO");
+  const contaSelecionada = contas.find((c) => c.id === form.contaId);
+  const ehContaCorrente = contaSelecionada?.tipo === "CONTA_CORRENTE";
+
+  return (
+    <>
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="edit-tipo">Tipo</Label>
+        <Select value={form.tipo} onValueChange={(tipo) => setForm({ ...form, tipo })}>
+          <SelectTrigger id="edit-tipo">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {Object.entries(TIPO_LABELS).map(([valor, label]) => (
+              <SelectItem key={valor} value={valor}>
+                {label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="edit-conta">Conta</Label>
+        <Select value={form.contaId} onValueChange={(contaId) => setForm({ ...form, contaId })}>
+          <SelectTrigger id="edit-conta">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {contasParaSelecao.map((c) => {
+              const IconeConta = TIPO_CONTA_ICONES[c.tipo];
+              return (
+                <SelectItem key={c.id} value={c.id}>
+                  <span className="flex items-center gap-2">
+                    <IconeConta className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                    {c.nome}
+                    <span className="text-xs text-muted-foreground">
+                      · {TIPO_CONTA_LABELS[c.tipo]}
+                    </span>
+                  </span>
+                </SelectItem>
+              );
+            })}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="edit-data">Data</Label>
+        <Input
+          id="edit-data"
+          type="date"
+          required
+          // Condicional: um aporte não pode ir para o futuro (Requisitos
+          // §3.13.5), mas uma saída comum agendada é legítima e a Projeção
+          // depende dela. Aplicar sempre tiraria essa capacidade.
+          max={form.ehInvestimento ? hojeISO() : undefined}
+          value={form.dataCompra}
+          onChange={(e) => setForm({ ...form, dataCompra: e.target.value })}
+        />
+      </div>
+
+      {/* Sem checkbox desde o M34: esta tela edita e apaga, não cria nem
+          converte. Uma saída comum não vira aporte por edição — apaga-se e
+          lança-se em /investimentos (Requisitos §3.14.5). O seletor de conta
+          fica, condicionado ao que a transação **já é**, para dar como
+          corrigir a corretora de um aporte existente. */}
+      {ehContaCorrente && form.ehInvestimento && (
+        <div className="flex flex-col gap-2 rounded-md border p-4">
+          <Label htmlFor="edit-contaInvestimentoId">Conta de investimento</Label>
+          <Select
+            value={form.contaInvestimentoId}
+            onValueChange={(v) => setForm({ ...form, contaInvestimentoId: v })}
+          >
+            <SelectTrigger id="edit-contaInvestimentoId">
+              <SelectValue placeholder="Selecione" />
+            </SelectTrigger>
+            <SelectContent>
+              {contasInvestimento.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.nome}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+    </>
+  );
+}
+
+function ConfirmarExclusao({ transacao, ehParcela, ehLinhaBloqueada, onVoltar, onApagado }) {
+  const [carregando, setCarregando] = useState(false);
+
+  async function apagar(propagarParaRestantes) {
+    setCarregando(true);
+    const resultado = await apagarTransacao(transacao.id, { propagarParaRestantes });
+    setCarregando(false);
+
+    if (resultado?.error) {
+      window.alert(resultado.error);
+      return;
+    }
+    onApagado();
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">
+        {ehParcela &&
+          `Esta é a parcela ${transacao.numeroParcela} de ${transacao.totalParcelas}. Apagar só esta parcela, ou também as parcelas restantes desta compra?`}
+        {!ehLinhaBloqueada && "Esta ação não pode ser desfeita."}
+      </p>
+
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onVoltar} disabled={carregando}>
+          Voltar
+        </Button>
+        {ehLinhaBloqueada && (
+          <Button variant="destructive" onClick={() => apagar(true)} disabled={carregando}>
+            Apagar esta e as restantes
+          </Button>
+        )}
+        <Button variant="destructive" onClick={() => apagar(false)} disabled={carregando}>
+          {ehLinhaBloqueada ? "Apagar só esta" : "Apagar"}
+        </Button>
+      </DialogFooter>
+    </div>
+  );
+}
+
+function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onApagado }) {
+  const ehParcela = transacao.parcelamentoId !== null;
+  const ehLinhaBloqueada = ehParcela;
+  const podePropagar = ehParcela ? transacao.numeroParcela < transacao.totalParcelas : false;
+
+  const [modo, setModo] = useState("detalhe"); // "detalhe" | "confirmarExclusao"
+  const [form, setForm] = useState({
+    tipo: transacao.tipo,
+    contaId: transacao.contaId,
+    valorCentavos: Math.round(transacao.valor * 100),
+    categoriaId: transacao.categoriaId ?? "",
+    descricao: transacao.descricao,
+    dataCompra: paraISO(transacao.dataCompra),
+    ehInvestimento: transacao.ehInvestimento,
+    contaInvestimentoId: transacao.contaInvestimentoId ?? "",
+    propagarParaRestantes: false,
+  });
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
+
+  if (modo === "confirmarExclusao") {
+    return (
+      <ConfirmarExclusao
+        transacao={transacao}
+        ehParcela={ehParcela}
+        ehLinhaBloqueada={ehLinhaBloqueada}
+        onVoltar={() => setModo("detalhe")}
+        onApagado={onApagado}
+      />
+    );
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setErro("");
+    setCarregando(true);
+
+    const dados = ehLinhaBloqueada
+      ? { valor: form.valorCentavos / 100, descricao: form.descricao, categoriaId: form.categoriaId }
+      : {
+          tipo: form.tipo,
+          valor: form.valorCentavos / 100,
+          descricao: form.descricao,
+          categoriaId: form.categoriaId,
+          contaId: form.contaId,
+          dataCompra: form.dataCompra,
+          ehInvestimento: form.ehInvestimento,
+          contaInvestimentoId: form.ehInvestimento ? form.contaInvestimentoId : undefined,
+        };
+
+    const resultado = await editarTransacao(transacao.id, dados, {
+      propagarParaRestantes: ehLinhaBloqueada ? form.propagarParaRestantes : false,
+    });
+
+    setCarregando(false);
+
+    if (resultado?.error) {
+      setErro(resultado.error);
+      return;
+    }
+
+    onSalvo();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <p className="text-sm text-muted-foreground">
+        Data do lançamento: {formatarDataCurta(transacao.dataCompra)} · Mês de referência:{" "}
+        {formatarMesReferencia(transacao.mesReferencia, transacao.anoReferencia)}
+      </p>
+
+      {ehParcela && (
+        <p className="text-sm text-muted-foreground">
+          Parcela {transacao.numeroParcela} de {transacao.totalParcelas} — conta, data e tipo não
+          são editáveis numa parcela.
+        </p>
+      )}
+
+      {!ehLinhaBloqueada && <CamposCompletos form={form} setForm={setForm} contas={contas} />}
+
+      <CampoValor
+        id="edit-valor"
+        label={ehParcela ? "Valor da parcela" : "Valor"}
+        valorCentavos={form.valorCentavos}
+        onChange={(valorCentavos) => setForm({ ...form, valorCentavos })}
+      />
+
+      {/* Aporte e resgate não têm categoria (Design §21.2) — o campo some em
+          vez de aparecer vazio. Um select em branco convidaria a preencher o
+          que a regra manda deixar nulo. */}
+      {!form.ehInvestimento && (
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="edit-categoria">Categoria</Label>
+        <Select
+          value={form.categoriaId}
+          onValueChange={(categoriaId) => setForm({ ...form, categoriaId })}
+        >
+          <SelectTrigger id="edit-categoria">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {/* Ativas + a categoria atual desta transação, mesmo inativa: sem
+                isso, editar só o valor de um lançamento antigo forçaria trocar
+                a categoria junto (Design §18.3). */}
+            {categorias
+              .filter((c) => c.ativa || c.id === transacao.categoriaId)
+              .map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.nome}
+                  {!c.ativa && <span className="ml-2 text-xs text-muted-foreground">(inativa)</span>}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
+      </div>
+      )}
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="edit-descricao">Descrição</Label>
+        <Input
+          id="edit-descricao"
+          required
+          value={form.descricao}
+          onChange={(e) => setForm({ ...form, descricao: e.target.value })}
+        />
+      </div>
+
+      {podePropagar && (
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="edit-propagar"
+            checked={form.propagarParaRestantes}
+            onCheckedChange={(v) => setForm({ ...form, propagarParaRestantes: v })}
+          />
+          <Label htmlFor="edit-propagar">Aplicar às parcelas restantes desta compra</Label>
+        </div>
+      )}
+
+      {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
+
+      <DialogFooter className="sm:justify-between">
+        <Button type="button" variant="destructive" onClick={() => setModo("confirmarExclusao")}>
+          Apagar
+        </Button>
+        <Button type="submit" disabled={carregando}>
+          {carregando ? "Salvando..." : "Salvar"}
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+export function DetalheTransacaoDialog({ transacao, contas, categorias, open, onOpenChange, onFechar }) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Detalhe da transação</DialogTitle>
+        </DialogHeader>
+        {transacao && (
+          <DetalheTransacaoConteudo
+            key={transacao.id}
+            transacao={transacao}
+            contas={contas}
+            categorias={categorias}
+            onSalvo={onFechar}
+            onApagado={onFechar}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

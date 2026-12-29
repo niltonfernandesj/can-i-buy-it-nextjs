@@ -1,11 +1,14 @@
 import { db } from "@/lib/db";
+import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { TransacoesClient } from "./transacoes-client";
+
+// Sem isto a página é gerada no build e o mês atual congela (Design §33.1).
+export const dynamic = "force-dynamic";
 
 export default async function TransacoesPage() {
   const [transacoesRaw, contas, categorias] = await Promise.all([
     db.transacao.findMany({
       include: { conta: true, contaInvestimento: true, categoria: true },
-      orderBy: { dataEfetiva: "desc" },
     }),
     db.conta.findMany({ orderBy: { criadoEm: "asc" } }),
     // TODAS as categorias, inclusive inativas: esta tela exibe e filtra
@@ -20,10 +23,18 @@ export default async function TransacoesPage() {
     valor: Number(t.valor),
   }));
 
+  const hoje = new Date();
+
   return (
-    <main className="mx-auto max-w-6xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Transações</h1>
-      <TransacoesClient transacoes={transacoes} contas={contas} categorias={categorias} />
-    </main>
+    <Conteiner>
+      <h1 className="sr-only max-md:hidden">Transações</h1>
+      <TransacoesClient
+        transacoes={transacoes}
+        contas={contas}
+        categorias={categorias}
+        mesAtual={hoje.getMonth() + 1}
+        anoAtual={hoje.getFullYear()}
+      />
+    </Conteiner>
   );
 }
