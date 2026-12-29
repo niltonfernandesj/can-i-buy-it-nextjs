@@ -146,7 +146,7 @@ export function SimularCompra({ cartoes, simulacao, parcelasNaJanela, onSimular,
           aberto ? "grid" : "hidden",
         )}
       >
-        <div className="flex min-w-0 flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5 max-md:col-span-2">
           <Label htmlFor="simCartao" className={CLASSE_ROTULO}>
             Cartão
           </Label>
@@ -168,7 +168,8 @@ export function SimularCompra({ cartoes, simulacao, parcelasNaJanela, onSimular,
           </Select>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-1.5">
+        {/* Linha inteira no celular: o iPhone escreve a data por extenso. */}
+        <div className="flex min-w-0 flex-col gap-1.5 max-md:col-span-2">
           <Label htmlFor="simData" className={CLASSE_ROTULO}>
             Data da compra
           </Label>

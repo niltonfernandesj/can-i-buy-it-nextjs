@@ -32,8 +32,12 @@ import {
 } from "@/lib/actions/valores-padrao";
 import { cn } from "@/lib/utils";
 
+// O iPhone escreve a data por extenso ("29 de dez. de 2026"), que não cabe em
+// meia largura de celular.
+const CLASSE_LINHA_NO_CELULAR = "max-md:col-span-2";
+
 // Com o `flex` do Input, o ícone do calendário não encosta à direita e sai
-// cortado no celular (149px de campo).
+// cortado em campo estreito.
 const CLASSE_CAMPO_DATA = cn(CLASSE_CAMPO, "block");
 // Nome longo termina em reticências em vez de ser cortado rente à seta.
 const CLASSE_CAMPO_SELECAO = cn(CLASSE_CAMPO, "gap-2 [&>span]:block [&>span]:truncate [&>svg]:flex-none");
@@ -55,9 +59,9 @@ function dataInicialConsolidacao(mes, ano) {
     : dataParaISO(new Date(ano, mes - 1, 1));
 }
 
-function Campo({ id, rotulo, children }) {
+function Campo({ id, rotulo, className, children }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label htmlFor={id} className={CLASSE_ROTULO}>
         {rotulo}
       </Label>
@@ -165,13 +169,13 @@ export function FormularioDespesa({
         <CampoValor
           id={idDe("valor")}
           label="Valor"
-          className="min-w-0 gap-1.5"
+          className={cn("min-w-0 gap-1.5", CLASSE_LINHA_NO_CELULAR)}
           classeCampo={CLASSE_CAMPO}
           classeRotulo={CLASSE_ROTULO}
           valorCentavos={valorCentavos}
           onChange={aoMudar(setValorCentavos)}
         />
-        <Campo id={idDe("data")} rotulo="Data">
+        <Campo id={idDe("data")} rotulo="Data" className={CLASSE_LINHA_NO_CELULAR}>
           <Input
             id={idDe("data")}
             type="date"
