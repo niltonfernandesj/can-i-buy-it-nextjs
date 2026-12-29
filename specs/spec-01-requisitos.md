@@ -1163,6 +1163,7 @@ Motivada pelo uso no celular. Medido a 390 px antes da mudança: a tabela pedia 
 - No celular e em janelas estreitas, uma **lista**: cor da categoria, descrição, indicadores, data, categoria, conta e valor, **sem rolagem lateral**. Em janelas largas, uma **tabela** com Data, Descrição, Categoria, Conta e Valor.
 - **Indicadores:** parcela ("5 de 10"), "Aporte" ou "Resgate" e "Estorno", com as regras do §3.3.
 - **Valor:** entrada com "+" e em verde; saída **sem sinal**, na cor do texto.
+- **Crédito ou débito:** um ícone antes do nome da conta diz a modalidade (§3.28).
 - Tocar em qualquer ponto abre o detalhe para editar ou apagar. **Os campos e as regras do detalhe não mudam**; no celular, ele abre a partir da base da tela.
 
 #### 3.26.3 Busca e filtros
@@ -1198,6 +1199,20 @@ Leva à Projeção a linguagem visual da Visão mensal (§3.25) e de Transaçõe
 - **Só no computador.** No celular sai: sem eixo de valores ele informava pouco e empurrava os meses para baixo. Uma versão com o mês mais apertado em destaque também foi vista em mock e recusada. Sem ele, a primeira tela mostra quase cinco meses, em vez de dois.
 - A perda aceita: no celular, comparar os 12 meses exige rolar a lista.
 - No computador, continua sendo só leitura: a barra mostra o valor do mês ao passar o cursor e não navega.
+
+### 3.28 Especificação — Símbolo de crédito e débito (M45)
+
+Em Transações não dava para saber se um lançamento foi no crédito ou no débito, e piorava com contas de mesmo nome nas duas modalidades ("Nubank" conta e "Nubank" cartão): a lista e o filtro as mostravam idênticas.
+
+- **Um símbolo para cada modalidade, igual no app inteiro:** cifrão num círculo para débito, cartão para crédito. A carteira deixa de significar débito e fica só no menu "Contas", que representa todas.
+- **Transações:** o ícone vem antes do nome da conta em todas as linhas e nas opções do filtro de conta. A etiqueta do filtro ativo diz por extenso: "Nubank (crédito)".
+- **Detalhe da transação, Contas e Nova transação:** o débito troca a carteira pelo cifrão.
+- **Valores padrão:** o ícone acompanha as palavras "Débito" e "Crédito", na lista e no campo Meio.
+- **Visão mensal:** cada um dos quatro blocos ganha um ícone antes do título: cifrão em Saídas no débito, cartão em Faturas, seta para baixo em Entradas e porquinho em Investimentos, os dois últimos iguais aos da Projeção. Os dois de saída usam a cor do "Já gasto" da legenda, porque os totais deles somam esse valor; Entradas é verde e Investimentos, azul. Nas demais telas o cifrão e o cartão ficam na cor do texto.
+- Leitores de tela recebem a modalidade por extenso onde só há ícone.
+- **Não muda onde só cabe uma modalidade** e o contexto já a diz: formulário de pagamento da Visão mensal, simulação da Projeção, e Aportar e Resgatar. O aviso de apagar conta também não muda.
+
+Vistos em mock e recusados: carteira, nota de dinheiro, a modalidade em texto, marcar só o crédito, separar o mês em grupos e, nos títulos da Visão mensal, os quatro ícones em cinza ou só os de saída em cinza.
 
 ---
 
@@ -1428,6 +1443,9 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Os filtros de conta e categoria valem para o mês exibido e para a busca; cada etiqueta ativa sai com um toque.
 - [ ] Com busca ou filtro ativo, a soma exibida é igual à soma dos lançamentos encontrados, separada em saídas e entradas.
 - [ ] Editar ou apagar um lançamento mantém o mês, a busca e os filtros em que se estava.
+- [ ] Em Transações, duas contas de mesmo nome, uma corrente e um cartão, são distinguíveis na lista, na tabela, no filtro e na etiqueta do filtro ativo.
+- [ ] Débito e crédito têm o mesmo ícone em Transações, no detalhe, em Contas, em Nova transação e em Valores padrão.
+- [ ] Os quatro blocos da Visão mensal têm ícone no título, com títulos e totais alinhados entre si.
 - [ ] A Projeção não rola para o lado em 390, 800 e 1280 px, e nenhum valor se separa do seu sinal ou de "R$".
 - [ ] Um mês sem investimento não exibe esse indicador; os nomes e valores completos chegam a leitores de tela.
 - [ ] No mobile, "Simular compra" começa recolhido e se recolhe ao simular; o resumo da compra e "Limpar" ficam visíveis.

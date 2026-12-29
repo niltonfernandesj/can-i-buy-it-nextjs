@@ -524,7 +524,7 @@ Motivação: o uso mais comum não é um lançamento isolado, é uma **sequênci
 
 **Comportamento em telas estreitas (Task 89).** Os botões precisam de `min-w-0`: como itens flex, o default `min-width: auto` os impede de encolher abaixo do próprio conteúdo, e com três rótulos o grupo transbordava a coluna à direita — já a partir de 390px de viewport, não só em telas pequenas. O rótulo fica num `<span>` truncável para degradar com reticências em vez de vazar. **Os ícones aparecem só a partir de `sm:` — e apenas neste toggle**, via a prop `ocultarIconeNoMobile`: medido que é o ícone, não o tamanho da fonte, que impede "Investimento" de caber em largura de celular — com ele o rótulo trunca em 320/360/375/390px mesmo a 11px; sem ele cabe inteiro a 12px a partir de 360px. O toggle de **Meio**, que usa o mesmo componente, **mantém os ícones em toda largura**: com dois rótulos curtos (Crédito/Débito) há espaço de sobra, verificado sem truncamento inclusive a 320px. A supressão é opt-in justamente para não penalizar quem não tem o problema. A 320px (iPhone SE de 1ª geração) o rótulo ainda trunca, com o layout íntegro — limite aceito, já que evitá-lo exigiria encurtar o texto do rótulo.
 
-**Meio — campo novo, mesmo padrão de toggle (Task 85):** Crédito/Débito, ícones `CreditCard`/`Wallet` (mesmos já usados em `TIPO_CONTA_ICONES`, `lib/contas.js`). Filtra os chips de Conta abaixo. A opção Crédito **some** (não fica só desabilitada) quando:
+**Meio — campo novo, mesmo padrão de toggle (Task 85):** Crédito/Débito, ícones `CreditCard`/`CircleDollarSign` (até o M45, `Wallet`; ver §35; mesmos já usados em `TIPO_CONTA_ICONES`, `lib/contas.js`). Filtra os chips de Conta abaixo. A opção Crédito **some** (não fica só desabilitada) quando:
 - ~~Tipo = Entrada — só existe entrada no débito.~~ **Revertido no M27:** entrada no crédito passa a ser um caso legítimo (estorno, Requisitos 3.11), e o toggle volta a oferecer as duas opções com Tipo = Entrada. Escolher Crédito filtra os chips de Conta pros cartões, como em qualquer outro Tipo.
 - Tipo = Investimento (Task 86) — aporte sempre parte da conta corrente. Aqui o Meio continua sendo forçado pra Débito ao trocar de Tipo.
 
@@ -2727,7 +2727,7 @@ Igual no computador e no celular, exceto pelas colunas do formulário. Ocupa a *
 └──────────────────────────────────────────────────────────────┘
 ```
 
-**Cabeçalho (revisado — M42), igual nos quatro blocos:** padding `10px 0`, alinhado pela linha de base, com **divisória de 1 `--border` embaixo**. Altura 43,4. `<h2>` "Saídas no débito", 16 px, peso 600. À direita, 13 px `--texto-secundario`, o total: `composicaoDebito.real` — resolvidas mais outras saídas, sem as pendentes. É o equivalente do `composicaoCredito.real` que Faturas usa (§32.10).
+**Cabeçalho (revisado — M42), igual nos quatro blocos:** padding `10px 0`, alinhado pela linha de base, com **divisória de 1 `--border` embaixo**. Altura 43,4. `<h2>` "Saídas no débito", 16 px, peso 600, com ícone antes do texto desde o M45 (§35.4). À direita, 13 px `--texto-secundario`, o total: `composicaoDebito.real` — resolvidas mais outras saídas, sem as pendentes. É o equivalente do `composicaoCredito.real` que Faturas usa (§32.10).
 
 **Subtítulo (novo — M42):** `<h3>` "3 a pagar · R$ 720,00" (igual no singular: "1 a pagar"), 14 px, peso normal, `--texto-secundario`, padding `14px 0 4px`, altura 37,6. Mesmo texto e cor de "N resolvidas", mas não é botão nem tem chevron. Só com pendentes.
 
@@ -3153,3 +3153,48 @@ O resumo da simulação acrescenta 61 ao bloco.
 ### 34.7 O que sai do código
 
 `DisponivelComDelta`, `Indicador` e `LinhaMes` na forma atual, os `Card` do shadcn nesta tela e a frase solta "Simulação: X de N parcelas…".
+
+## 35. Símbolo de crédito e débito (M45)
+
+Resolve a §3.28 dos Requisitos. Só apresentação: nenhuma consulta, cálculo ou schema muda.
+
+**Mock normativo:** o de Transações (§33), versão `1798569145-4029`, que acrescenta os ícones à lista, à tabela e aos filtros. Prevalece sobre a versão citada no §33 só nesse ponto. Para os títulos da Visão mensal, o do §32, versão `1798570030-9434`, com a mesma ressalva.
+
+### 35.1 Uma fonte só
+
+`TIPO_CONTA_ICONES.CONTA_CORRENTE` em `lib/contas.js` passa de `Wallet` para `CircleDollarSign`; `CARTAO_CREDITO` continua `CreditCard`. Contas e o detalhe da transação já leem dali. O mesmo módulo ganha:
+
+- `MODALIDADE_LABELS`: `{ CONTA_CORRENTE: "débito", CARTAO_CREDITO: "crédito" }`, para rótulos de leitor de tela e a etiqueta do filtro.
+- `MEIO_ICONES`: `{ DEBITO, CREDITO }`, apontando para os mesmos ícones, para Nova transação e Valores padrão, que trabalham com o meio e não com o tipo da conta. `Wallet` sai do Lançamento e continua só no menu.
+
+### 35.2 Transações
+
+| Onde | Ícone | Espaço até o nome |
+|---|---|---|
+| Lista (≤ 1000 px), linha de baixo | 14 | 5 |
+| Tabela, coluna Conta | 16 | 8 |
+| Opções do filtro, no celular e no computador | 16 | 8 |
+
+- Traço 1,8, na cor do texto ao lado, `aria-hidden`.
+- **Lista:** ícone e nome não se separam na quebra de linha. Um nome maior que a linha ainda quebra por dentro, sem sair do card.
+- **Tabela:** o nome longo termina em reticências; o ícone não encolhe.
+- **Altura das linhas não muda** (§33.6).
+- `aria-label` da linha: "..., Nubank, débito". Opções do filtro e etiqueta: "Nubank (débito)", inclusive em "Remover filtro".
+
+### 35.3 Demais telas
+
+- **Nova transação:** só a troca do ícone no botão Débito.
+- **Valores padrão:** na lista, ícone de 14 antes de "Débito" ou "Crédito", com 4 de espaço, sem se separar da palavra; no campo Meio, ícone de 14 nas opções e no valor escolhido, com 8 de espaço. O resto da tela fica como está: o redesenho dela não é deste marco.
+
+### 35.4 Títulos da Visão mensal
+
+`Bloco` recebe o ícone e a classe de cor. Ícone de **18**, traço 1,8, `aria-hidden`, dentro do `<h2>`, com 8 de espaço até o texto.
+
+| Bloco | Ícone | Cor |
+|---|---|---|
+| Saídas no débito | `TIPO_CONTA_ICONES.CONTA_CORRENTE` | `--barra-gasto` |
+| Faturas | `TIPO_CONTA_ICONES.CARTAO_CREDITO` | `--barra-gasto` |
+| Entradas | `ArrowDownCircle` | `--entrada` |
+| Investimentos | `PiggyBank` | `--investimento` |
+
+O ícone é **inline**, com `vertical-align: -3px`, e não item flex: como flex, ele desloca a linha de base do `<h2>` e, com ela, o total à direita. A altura do cabeçalho continua 43,4 e o total não sai do lugar.

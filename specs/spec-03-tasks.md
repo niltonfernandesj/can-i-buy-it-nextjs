@@ -2158,6 +2158,25 @@ Requisitos §3.27.2 e §3.27.3, Design §34.4 e §34.5.
 
 ---
 
+### M45 — Símbolo de crédito e débito
+
+**Status:** planejado. Requisitos §3.28, Design §35.
+
+---
+
+**Task 171. Ícone de crédito e débito nas contas e nos títulos da Visão mensal**
+
+`lib/contas.js`, `app/(protegido)/transacoes/` (`lista.jsx`, `filtros.jsx`), `lancamento-client.jsx`, `valores-padrao-client.jsx`, `components/visao-mensal/` (`bloco.jsx` e os quatro blocos). Requisitos §3.28, Design §35.
+
+- Trocar a carteira pelo cifrão na fonte única e ligar a ela Nova transação e Valores padrão.
+- Ícone na lista, na tabela e no filtro de conta de Transações; modalidade por extenso na etiqueta do filtro ativo e nos rótulos de leitor de tela.
+- Ícone colorido no título dos quatro blocos da Visão mensal (Design §35.4).
+- Nenhuma regra, consulta ou texto de exclusão muda.
+
+*(Checkpoint: com banco descartável e uma conta corrente e um cartão de mesmo nome: ícone certo em cada linha, a 390, 800 e 1280 px, com linhas de 55,2 e 44 como antes; filtrar por cada uma das duas traz só os lançamentos dela, com a etiqueta certa; nome longo com reticências na tabela e dentro do card na lista; `aria-label` com a modalidade. O mesmo ícone no detalhe, em Contas, em Nova transação e em Valores padrão, na lista e no campo Meio. Carteira só no menu. Na Visão mensal, os quatro ícones com a cor certa, cabeçalhos de 43,4 e totais na mesma posição. Screenshot só de Valores padrão, que não tem mock.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2206,3 +2225,4 @@ Requisitos §3.27.2 e §3.27.3, Design §34.4 e §34.5.
 | M42 | Ajustes de layout da Visão mensal após o M41: cabeçalho com título, total e divisória igual nos quatro blocos, subtítulo de contas a pagar em Saídas no débito, e data da compra com tag de parcela em Faturas (spec-01 §3.25, §3.25.3, §3.25.4) |
 | M43 | Escopo item 9 revisado — redesenho de Transações: um mês por vez com o seletor da Visão mensal, lista no celular e tabela no computador, busca em todos os meses, filtros por conta e categoria e soma do que foi encontrado (spec-01 §3.26). Substitui a tabela paginada dos M5 e M12 |
 | M44 | Escopo itens 13 e 14 revisados — redesenho da Projeção: cards de mês na linguagem visual do M41, valores abreviados no celular, gráfico só no computador e formulário de simulação recolhível no celular (spec-01 §3.27) |
+| M45 | Escopo itens 5 e 9 revisados — símbolo único de crédito e débito em Transações, no detalhe, em Contas, em Nova transação e em Valores padrão, e ícones nos títulos da Visão mensal (spec-01 §3.28) |
