@@ -603,7 +603,7 @@ Sem informações de conta/cartão no detalhamento diário no MVP. Sem limite ar
 **Tag de parcela no crédito (Task 84):** `DetalheDiario` (`components/visao-mensal/detalhe-diario.jsx`) já tem um ponto de extensão pra isso — o prop `renderTag`, usado hoje só em Entradas pra marcar resgate de investimento (`TagResgate`). O bloco Saídas no crédito passa a receber seu próprio `renderTag`, retornando a mesma tag pill já usada em `/transacoes` (`bg-muted rounded-full`, "X de Y") quando `t.numeroParcela` existe — mesmo componente/estilo, sem inventar um novo. Nenhuma mudança em `DetalheDiario` em si.
 
 #### 8.3.5 Regra visual — Saídas no crédito
-> **Revisado pelo M41 (§32.10).** O agrupamento passa a ser por cartão, e nas parcelas o número da parcela aparece no lugar da data.
+> **Revisado pelo M41 (§32.10).** O agrupamento passa a ser por cartão, e a tag da parcela fica entre a descrição e a data da compra.
 
 Continua filtrado pelo mês de referência da fatura (seção 6); agrupado pelo dia da compra original; uma compra de outro mês pode aparecer no período visualizado quando sua fatura pertence a esse mês de referência. A data original da compra deve ficar visível, para não parecer erro.
 
@@ -2531,7 +2531,7 @@ Resolve Requisitos §3.25. Revisa o §8.3 inteiro, a exibição do §13.5 e o la
 | 4. Entradas | §32.11 |
 | 5. Investimentos | §32.12 |
 
-**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798560264-736e`, com a paleta verde, o bloco Investimentos e os ajustes do M42 (cabeçalho com divisória; total e subtítulo em Saídas no débito); no restante, o layout é o mesmo da `1798546710-4ba5`, em cinza, sobre a qual as medidas abaixo foram tiradas. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
+**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798561533-43b8`, com a paleta verde, o bloco Investimentos e os ajustes do M42 (cabeçalho com divisória; total e subtítulo em Saídas no débito; data e tag nas parcelas); no restante, o layout é o mesmo da `1798546710-4ba5`, em cinza, sobre a qual as medidas abaixo foram tiradas. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
 
 Esta seção basta para reproduzir o layout sem abrir o mock. Todas as medidas são em px, com raiz de 16 px; as posições foram medidas no mock renderizado, não estimadas.
 
@@ -2740,7 +2740,8 @@ Igual no computador e no celular, exceto pelas colunas do formulário. Ocupa a *
 
 - Altura 33,6: padding `7px 0`, 10 de espaço, 14 px.
 - Ponto de 8×8 na cor da categoria (`CLASSE_COR_CATEGORIA`; cinza se não houver).
-- Descrição, seguida em 13 px `--muted-foreground` da data ("13/12") ou, se for parcela, de "5 de 10". Texto simples, **sem** a tag em pílula atual. Descrição longa quebra em mais linhas em vez de ser cortada.
+- Descrição, seguida em 13 px `--muted-foreground` da data ("13/12"). Descrição longa quebra em mais linhas em vez de ser cortada.
+- **Parcela (revisado — M42):** entre a descrição e a data, a tag "5 de 10": pílula em `--muted`, texto de 12 px `--muted-foreground`, padding `2px 8px`, margem de 2 à esquerda e cerca de 5 até a data (2 de margem mais um espaço de texto, para o leitor de tela não juntar "5 de 10" com "18/07"). É a mesma aparência da tag de Transações. Fica na linha do texto (`inline`), para não aumentar a altura de 33,6. Tag e data não se separam: se não couberem ao lado da descrição, descem juntas, e a linha vai a 53,2.
 - Valor à direita, peso normal; negativo em `--entrada`.
 - **Cuidado com a data.** `agruparPorDia` tira o dia de `toISOString().slice(0, 10)`, e não da hora local, porque há transações antigas gravadas à meia-noite UTC que apareceriam um dia antes (Task 81). Como o agrupamento sai, a regra precisa ir junto: uma função `formatarDiaMes` em `lib/datas.js`, com teste. `formatarDataCurta`, que usa a hora local e inclui o ano, não serve.
 
@@ -2878,7 +2879,7 @@ Igual no computador e no celular, exceto pela fonte da linha de previsto. Mesmo 
 | Estorno, ou total de cartão ou do bloco negativo | Valor com sinal, em `--entrada` | Regra do §8.3.17 |
 | Ordem dos cartões | Dia de vencimento, depois nome | **Nova** (hoje é alfabética). O mock está em ordem de vencimento |
 
-**Diferença para o §8.3.5:** ele pede a data original da compra sempre visível. Nas parcelas, o mock aprovado mostra o número da parcela **no lugar** da data. Vale o mock.
+**Data nas parcelas (revisado — M42):** é a da compra original (`dataCompra`), sempre visível, como pede o §8.3.5, com a tag da parcela antes dela (§32.6). O M41 mostrava o número da parcela no lugar da data; o usuário sentiu falta dela.
 
 **Medidas de referência** (px; altura do bloco com os dados do mock):
 

@@ -1071,7 +1071,7 @@ Reúne **tudo o que sai no débito** no mês, em três partes: contas a pagar, r
 **Serve para conferir**, não para agir: o usuário compara cada fatura do app com a do banco. Nenhuma fatura é marcada como paga.
 
 - **Uma linha por cartão** com lançamento no mês, com nome, vencimento ("vence em 10/12" ou, se já passou, "venceu em 10/12") e total. Ordem de vencimento.
-- Tocar na linha abre as compras daquela fatura, da mais antiga para a mais nova: cor da categoria, descrição, **data da compra** e valor. Numa **parcela**, "5 de 10" aparece no lugar da data. Mais de um cartão pode ficar aberto ao mesmo tempo.
+- Tocar na linha abre as compras daquela fatura, da mais antiga para a mais nova: cor da categoria, descrição, **data da compra** e valor. Numa **parcela**, a data é a da compra original, a mesma em todas as parcelas, e uma tag "5 de 10" vem antes dela **(revisado — M42)**. Mais de um cartão pode ficar aberto ao mesmo tempo.
 - O total no cabeçalho do bloco soma **só o que já foi lançado** — é a soma das linhas dos cartões.
 - Estornos seguem o §3.11: entram na lista do cartão, negativos e em verde, e o total já vem líquido.
 - No fim, separada por um tracejado, a linha **"Ainda previsto em gastos recorrentes"** mostra quanto das despesas padrão do crédito ainda deve entrar nas faturas do mês. É o antigo "Estimado restante", com o mesmo cálculo. Some quando não há mais nada a prever.
@@ -1351,7 +1351,7 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Resolvidas + outras saídas + total de Faturas é igual ao Já gasto do bloco principal.
 - [ ] Uma saída gerada pelo pagamento de uma conta aparece só entre as resolvidas, nunca entre as outras saídas.
 - [ ] Faturas mostra uma linha por cartão com lançamento no mês, em ordem de vencimento, e a soma delas é igual ao total do cabeçalho do bloco.
-- [ ] Tocar num cartão lista suas compras em ordem cronológica, com a data ou, nas parcelas, o número da parcela.
+- [ ] Tocar num cartão lista suas compras em ordem cronológica, com a data da compra e, nas parcelas, também a tag com o número da parcela (ex.: "5 de 10").
 - [ ] "Ainda previsto em gastos recorrentes" somado às contas a pagar do débito é igual ao Previsto do bloco principal, em mês não encerrado.
 - [ ] A linha de previsto não aparece quando não há mais nada a prever no crédito.
 - [ ] Não existe mais agrupamento por dia, alternância "Por dia / Por cartão" nem o bloco Saídas no crédito.

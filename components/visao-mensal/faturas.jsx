@@ -50,11 +50,8 @@ function Fatura({ fatura }) {
               key={t.id}
               cor={t.categoria?.cor}
               descricao={t.descricao}
-              detalhe={
-                t.numeroParcela
-                  ? `${t.numeroParcela} de ${t.totalParcelas}`
-                  : formatarDiaMes(t.dataCompra)
-              }
+              parcela={t.numeroParcela && `${t.numeroParcela} de ${t.totalParcelas}`}
+              detalhe={formatarDiaMes(t.dataCompra)}
               valor={valorComSinal(t)}
             />
           ))}
