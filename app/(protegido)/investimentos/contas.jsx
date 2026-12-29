@@ -3,8 +3,7 @@ import { formatarReais } from "@/lib/moeda";
 import { cn } from "@/lib/utils";
 import { Bloco, MensagemBloco } from "@/components/visao-mensal/bloco";
 import { CLASSE_BOTAO_CANCELAR } from "@/components/visao-mensal/formulario";
-import { DialogTrigger } from "@/components/ui/dialog";
-import { MovimentarConta } from "./movimentar-conta";
+import { Aportar } from "./movimentar-conta";
 import { RegistrarAtivo } from "./registrar-ativo";
 import { MenuDaConta } from "./menu-da-conta";
 
@@ -54,9 +53,7 @@ export function ContasDeInvestimento({ contas, contasCorrentes }) {
             <Saldo rotulo="Parado" valor={conta.emConta} className="text-entrada" />
           </div>
           <div className="flex gap-2 md:col-span-2 md:justify-end min-[1001px]:col-span-1">
-            <MovimentarConta operacao="aporte" conta={conta} contasCorrentes={contasCorrentes}>
-              <DialogTrigger className={CLASSE_ACAO}>Aportar</DialogTrigger>
-            </MovimentarConta>
+            <Aportar conta={conta} contasCorrentes={contasCorrentes} className={CLASSE_ACAO} />
             <RegistrarAtivo conta={conta} className={CLASSE_ACAO} />
             <MenuDaConta conta={conta} contasCorrentes={contasCorrentes} />
           </div>

@@ -2200,15 +2200,14 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 **Task 173. Menu da conta e formulários de investimento**
 
-`components/janela.jsx`, `app/(protegido)/transacoes/detalhe-transacao.jsx`, `app/(protegido)/investimentos/` (`movimentar-conta.jsx`, `registrar-ativo.jsx`, `menu-da-conta.jsx`, `liquidar-ativo.jsx`). Requisitos §3.29.2 e §3.29.4, Design §36.3 e §36.6.
+`components/janela.jsx`, `app/(protegido)/transacoes/detalhe-transacao.jsx`, `app/(protegido)/investimentos/` (`campos.jsx`, `usar-envio.js`, `movimentar-conta.jsx`, `registrar-ativo.jsx`, `menu-da-conta.jsx`). Requisitos §3.29.2 e §3.29.4, Design §36.3 e §36.6.
 
 - `components/janela.jsx`, usada também pelo detalhe da transação, que não muda de aparência.
 - Menu da conta na base da tela no celular e suspenso no computador.
-- Os cinco formulários na janela nova, com campos e botões de 44 e uma só versão dos botões de opção.
-- Valor recebido preenchido com o líquido.
+- Aportar, resgatar, registrar ativo e registrar movimento na janela nova, com campos e botões de 44 e uma só versão dos botões de opção. Encerrar posição muda na Task 174, com o detalhe que o abre.
 - Mesmas Server Actions, sem alteração.
 
-*(Checkpoint: menu com os dois ícones nas duas formas e foco de volta ao botão; detalhe da transação com a mesma posição e as mesmas medidas de antes. Nas três larguras, campos de 44 dentro da janela, data em linha inteira no celular e janela inteira alcançável por rolagem. Com registros criados pelo QA e conferidos no banco: aportar, resgatar, registrar ativo nas três estratégias, movimento de crédito e de débito, resgate parcial e total. Indexador e motivo acompanham a estratégia e a natureza; erro da ação aparece e os campos permanecem; reabrir começa limpo; data futura recusada. Screenshot de Registrar ativo a 390 px.)*
+*(Checkpoint: menu com os dois ícones nas duas formas e foco de volta ao botão; detalhe da transação com a mesma posição e as mesmas medidas de antes. Nas três larguras, campos de 44 dentro da janela, data em linha inteira no celular e janela inteira alcançável por rolagem. Com registros criados pelo QA e conferidos no banco: aportar, resgatar, registrar ativo nas três estratégias, movimento de crédito e de débito. Indexador e motivo acompanham a estratégia e a natureza; erro da ação aparece e os campos permanecem; reabrir começa limpo; data futura recusada. Screenshot de Registrar ativo a 390 px.)*
 
 ---
 
@@ -2217,6 +2216,7 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 `app/(protegido)/investimentos/` (`investimentos-client.jsx`, `liquidar-ativo.jsx`, `loading.jsx`). Requisitos §3.29.3, Design §36.1, §36.4, §36.5 e §36.8.
 
 - Agrupamento, grupos, cards e tabela; detalhe com a ação; "Disponível em conta" sai.
+- Formulário de encerrar posição, com o valor recebido preenchido com o líquido.
 - `loading.jsx` e remoção do código antigo.
 
 *(Checkpoint: medidas do Design §36.7 nas três larguras; página sem rolagem lateral, nada além da borda dos cards e nenhum controle abaixo de 44. Grupos por estratégia e por mercado, com somas iguais ao Investido e percentuais certos; "1 vencido" com o grupo fechado; vencida com Liquidar e as demais com Resgatar; aviso de índice no card, na linha e no detalhe; carteira vazia. Abrir pelo teclado, Voltar, Fechar e Esc, com o foco de volta à linha. Encerrar parcial e totalmente, conferindo o banco e a tela. `loading.jsx` com as alturas da tela pronta. Screenshot a 390, 800 e 1280 px.)*

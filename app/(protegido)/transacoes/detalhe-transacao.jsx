@@ -6,6 +6,7 @@ import { formatarDataCurta, formatarMesReferencia, hojeISO } from "@/lib/datas";
 import { TIPO_LABELS } from "@/lib/categorias";
 import { TIPO_CONTA_LABELS, TIPO_CONTA_ICONES } from "@/lib/contas";
 import { CampoValor } from "@/components/campo-valor";
+import { CLASSE_JANELA } from "@/components/janela";
 import {
   CLASSE_BOTAO_CANCELAR,
   CLASSE_BOTAO_PRINCIPAL,
@@ -353,17 +354,6 @@ function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onAp
     </form>
   );
 }
-
-// Preso à base no celular, centralizado no computador (Design §33.5). As
-// classes de animação desfazem as do DialogContent, que partem do centro.
-const CLASSE_JANELA = cn(
-  "max-h-[90dvh] gap-3.5 overflow-y-auto border-borda-campo bg-card px-5 pt-4 leading-[1.4]",
-  "rounded-b-none rounded-t-[24px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-b-none sm:rounded-t-[24px]",
-  "max-md:bottom-0 max-md:left-0 max-md:top-auto max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:border-x-0 max-md:border-b-0",
-  "max-md:data-[state=open]:slide-in-from-left-0 max-md:data-[state=open]:slide-in-from-bottom-full max-md:data-[state=open]:zoom-in-100",
-  "max-md:data-[state=closed]:slide-out-to-left-0 max-md:data-[state=closed]:slide-out-to-bottom-full max-md:data-[state=closed]:zoom-out-100",
-  "md:max-w-[480px] md:rounded-[24px] md:px-6 md:pb-6",
-);
 
 export function DetalheTransacaoDialog({
   transacao,

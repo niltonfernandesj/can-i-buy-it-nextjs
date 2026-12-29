@@ -1,74 +1,49 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
 import { ArrowUpFromLine, MoreHorizontal, Plus } from "lucide-react";
 import { registrarMovimento } from "@/lib/actions/investimentos";
-import { MovimentarConta } from "./movimentar-conta";
 import { formatarReais } from "@/lib/moeda";
 import { hojeISO } from "@/lib/datas";
 import { MOTIVOS_POR_NATUREZA, ROTULO_MOTIVO, ROTULO_NATUREZA } from "@/lib/ativos";
 import { cn } from "@/lib/utils";
-import { CampoValor } from "@/components/campo-valor";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { CLASSE_LINHA_MENU, Janela } from "@/components/janela";
+import { CLASSE_BOTAO_CANCELAR } from "@/components/visao-mensal/formulario";
+import { Dialog } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  CLASSE_GRADE,
+  CampoData,
+  CampoDinheiro,
+  CampoOpcoes,
+  CampoTexto,
+  Rodape,
+} from "./campos";
+import { FormularioMovimentar, tituloDaOperacao } from "./movimentar-conta";
+import { useEnvio } from "./usar-envio";
 
-const FORM_INICIAL = {
-  natureza: "CREDITO",
-  motivo: "CUPOM",
-  data: hojeISO(),
-  valorCentavos: 0,
-  descricao: "",
-};
+const ACOES = [
+  { modo: "resgate", rotulo: "Resgatar para a conta corrente", Icone: ArrowUpFromLine },
+  { modo: "movimento", rotulo: "Registrar movimento", Icone: Plus },
+];
 
-function Chips({ opcoes, valorAtual, onSelecionar }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {opcoes.map((opcao) => (
-        <button
-          key={opcao.valor}
-          type="button"
-          onClick={() => onSelecionar(opcao.valor)}
-          className={cn(
-            "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
-            valorAtual === opcao.valor
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-input bg-muted text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {opcao.rotulo}
-        </button>
-      ))}
-    </div>
-  );
-}
+const CLASSE_GATILHO = cn(CLASSE_BOTAO_CANCELAR, "w-11 flex-none place-items-center px-0");
 
-/**
- * O menu de mais ações da linha da conta. Guarda o que é raro: resgate
- * acontece no vencimento ou numa necessidade, e cupom e taxa duas vezes por
- * ano por posição — precisam ser acháveis, não rápidos (Requisitos §3.14.4).
- */
-export function MenuDaConta({ conta, contasCorrentes }) {
-  const router = useRouter();
-  const [aberto, setAberto] = useState(false);
-  const [resgateAberto, setResgateAberto] = useState(false);
-  const [form, setForm] = useState(FORM_INICIAL);
-  const [erro, setErro] = useState("");
-  const [carregando, setCarregando] = useState(false);
+function FormularioMovimento({ conta, onFechar }) {
+  const { erro, carregando, enviar } = useEnvio(onFechar);
+  const [form, setForm] = useState({
+    natureza: "CREDITO",
+    motivo: "CUPOM",
+    data: hojeISO(),
+    centavos: 0,
+    descricao: "",
+  });
+  const mudar = (campo) => (valor) => setForm((f) => ({ ...f, [campo]: valor }));
 
   // Trocar a natureza pode invalidar o motivo — cai no primeiro da natureza
   // nova em vez de deixar uma combinação que a action recusaria.
@@ -81,141 +56,170 @@ export function MenuDaConta({ conta, contasCorrentes }) {
     }));
   }
 
-  async function salvar(e) {
-    e.preventDefault();
-    setErro("");
-    setCarregando(true);
-
-    const resultado = await registrarMovimento({
-      contaId: conta.id,
-      natureza: form.natureza,
-      motivo: form.motivo,
-      data: form.data,
-      valor: form.valorCentavos / 100,
-      descricao: form.descricao,
-    });
-
-    setCarregando(false);
-    if (resultado?.error) {
-      setErro(resultado.error);
-      return;
-    }
-
-    setForm(FORM_INICIAL);
-    setAberto(false);
-    router.refresh();
+  function salvar(e) {
+    enviar(e, () =>
+      registrarMovimento({
+        contaId: conta.id,
+        natureza: form.natureza,
+        motivo: form.motivo,
+        data: form.data,
+        valor: form.centavos / 100,
+        descricao: form.descricao,
+      }),
+    );
   }
 
   return (
+    <form onSubmit={salvar} className="flex flex-col gap-3.5">
+      <div className={CLASSE_GRADE}>
+        <CampoOpcoes
+          rotulo="Natureza"
+          opcoes={Object.entries(ROTULO_NATUREZA)}
+          valor={form.natureza}
+          onMudar={selecionarNatureza}
+        />
+        {/* Restrito pela natureza: cupom só entra, taxa e corretagem só saem,
+            ajuste serve aos dois (Requisitos §3.13.3). */}
+        <CampoOpcoes
+          rotulo="Motivo"
+          opcoes={MOTIVOS_POR_NATUREZA[form.natureza].map((v) => [v, ROTULO_MOTIVO[v]])}
+          valor={form.motivo}
+          onMudar={mudar("motivo")}
+        />
+        <CampoDinheiro
+          id="movimento-valor"
+          rotulo="Valor"
+          dica={`Parado em ${conta.nome}: ${formatarReais(conta.emConta)}.`}
+          centavos={form.centavos}
+          onMudar={mudar("centavos")}
+        />
+        <CampoData
+          id="movimento-data"
+          rotulo="Data"
+          // Investimento não é agendamento (Requisitos §3.13.5). O `max` é
+          // conveniência: a autoridade é a Server Action.
+          max={hojeISO()}
+          value={form.data}
+          onMudar={mudar("data")}
+        />
+        <CampoTexto
+          id="movimento-descricao"
+          rotulo="Descrição (opcional)"
+          inteira
+          placeholder="Ex.: cupom 1º semestre"
+          value={form.descricao}
+          onMudar={mudar("descricao")}
+        />
+      </div>
+      <Rodape
+        erro={erro}
+        carregando={carregando}
+        rotulo="Registrar"
+        rotuloCarregando="Registrando..."
+        onVoltar={onFechar}
+      />
+    </form>
+  );
+}
+
+/**
+ * O menu de mais ações da conta. Guarda o que é raro: resgate acontece no
+ * vencimento ou numa necessidade, e cupom e taxa duas vezes por ano por posição
+ * — precisam ser acháveis, não rápidos (Requisitos §3.14.4).
+ *
+ * No celular o menu é uma janela da base, e a ação troca o conteúdo dela; no
+ * computador, um menu suspenso. Dois botões, escolhidos por classe (Design
+ * §36.3).
+ */
+export function MenuDaConta({ conta, contasCorrentes }) {
+  const [aberto, setAberto] = useState(false);
+  // Separado de `aberto` para o conteúdo não sumir durante a animação de saída.
+  const [modo, setModo] = useState("menu");
+  const gatilhos = [useRef(null), useRef(null)];
+
+  function abrir(novoModo) {
+    setModo(novoModo);
+    setAberto(true);
+  }
+  const fechar = () => setAberto(false);
+
+  const rotulo = `Mais ações em ${conta.nome}`;
+  const titulo = {
+    menu: conta.nome,
+    resgate: tituloDaOperacao("resgate", conta),
+    movimento: `Registrar movimento em ${conta.nome}`,
+  }[modo];
+
+  return (
     <>
-      {/* Aportar e Registrar ativo ficam visíveis na linha; aqui moram as
-          raras (Requisitos §3.14.4). */}
+      <button
+        ref={gatilhos[0]}
+        type="button"
+        aria-label={rotulo}
+        aria-haspopup="dialog"
+        onClick={() => abrir("menu")}
+        className={cn(CLASSE_GATILHO, "grid md:hidden")}
+      >
+        <MoreHorizontal aria-hidden="true" className="h-5 w-5" />
+      </button>
+
       <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button size="sm" variant="outline" aria-label={`Mais ações em ${conta.nome}`}>
-            <MoreHorizontal className="h-4 w-4" />
-          </Button>
+        <DropdownMenuTrigger
+          ref={gatilhos[1]}
+          aria-label={rotulo}
+          className={cn(CLASSE_GATILHO, "hidden md:grid")}
+        >
+          <MoreHorizontal aria-hidden="true" className="h-5 w-5" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onSelect={() => setResgateAberto(true)}>
-            <ArrowUpFromLine className="mr-2 h-3.5 w-3.5" />
-            Resgatar
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setAberto(true)}>
-            <Plus className="mr-2 h-3.5 w-3.5" />
-            Registrar movimento
-          </DropdownMenuItem>
+        <DropdownMenuContent align="end" className="rounded-[12px] border-borda-campo">
+          {ACOES.map((acao) => (
+            <DropdownMenuItem
+              key={acao.modo}
+              onSelect={() => abrir(acao.modo)}
+              className="min-h-11 gap-3 rounded-[8px] px-3 text-[14px]"
+            >
+              <acao.Icone aria-hidden="true" className="text-texto-secundario" />
+              {acao.rotulo}
+            </DropdownMenuItem>
+          ))}
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <MovimentarConta
-        operacao="resgate"
-        conta={conta}
-        contasCorrentes={contasCorrentes}
-        aberto={resgateAberto}
-        onAbertoMudou={setResgateAberto}
-      />
-
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Registrar movimento em {conta.nome}</DialogTitle>
-          </DialogHeader>
-
-          <form onSubmit={salvar} className="flex flex-col gap-4">
-            <p className="text-sm text-muted-foreground">
-              Saldo em conta: {formatarReais(conta.emConta)}
-            </p>
-
-            <div className="flex flex-col gap-2">
-              <Label>Natureza</Label>
-              <Chips
-                opcoes={Object.entries(ROTULO_NATUREZA).map(([valor, rotulo]) => ({ valor, rotulo }))}
-                valorAtual={form.natureza}
-                onSelecionar={selecionarNatureza}
-              />
+        <Janela
+          titulo={titulo}
+          // Um dos dois está oculto, e focá-lo não tem efeito.
+          aoDevolverFoco={() => gatilhos.forEach((g) => g.current?.focus())}
+        >
+          {modo === "menu" && (
+            <div>
+              {ACOES.map((acao) => (
+                <button
+                  key={acao.modo}
+                  type="button"
+                  onClick={() => setModo(acao.modo)}
+                  className={CLASSE_LINHA_MENU}
+                >
+                  <acao.Icone
+                    aria-hidden="true"
+                    strokeWidth={1.8}
+                    className="h-[18px] w-[18px] flex-none text-texto-secundario"
+                  />
+                  {acao.rotulo}
+                </button>
+              ))}
             </div>
-
-            <div className="flex flex-col gap-2">
-              <Label>Motivo</Label>
-              {/* Restrito pela natureza: cupom só entra, taxa e corretagem só
-                  saem, ajuste serve aos dois (Requisitos §3.13.3). */}
-              <Chips
-                opcoes={MOTIVOS_POR_NATUREZA[form.natureza].map((valor) => ({
-                  valor,
-                  rotulo: ROTULO_MOTIVO[valor],
-                }))}
-                valorAtual={form.motivo}
-                onSelecionar={(motivo) => setForm({ ...form, motivo })}
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor={`mov-data-${conta.id}`}>Data</Label>
-                <Input
-                  id={`mov-data-${conta.id}`}
-                  type="date"
-                  required
-                  // Investimento não é agendamento (Requisitos §3.13.5). O `max`
-                  // é conveniência: a autoridade é a Server Action.
-                  max={hojeISO()}
-                  value={form.data}
-                  onChange={(e) => setForm({ ...form, data: e.target.value })}
-                />
-              </div>
-              <CampoValor
-                id={`mov-valor-${conta.id}`}
-                label="Valor"
-                valorCentavos={form.valorCentavos}
-                onChange={(valorCentavos) => setForm({ ...form, valorCentavos })}
-              />
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Label htmlFor={`mov-descricao-${conta.id}`}>
-                Descrição <span className="font-normal text-muted-foreground">— opcional</span>
-              </Label>
-              <Input
-                id={`mov-descricao-${conta.id}`}
-                placeholder="Ex.: cupom 1º semestre"
-                value={form.descricao}
-                onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-              />
-            </div>
-
-            {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setAberto(false)} disabled={carregando}>
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={carregando}>
-                {carregando ? "Registrando..." : "Registrar"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
+          )}
+          {modo === "resgate" && (
+            <FormularioMovimentar
+              operacao="resgate"
+              conta={conta}
+              contasCorrentes={contasCorrentes}
+              onFechar={fechar}
+            />
+          )}
+          {modo === "movimento" && <FormularioMovimento conta={conta} onFechar={fechar} />}
+        </Janela>
       </Dialog>
     </>
   );

@@ -3272,7 +3272,7 @@ Resolve a §3.29 dos Requisitos. Usa a base visual, os tokens e as regras gerais
 |---|---|
 | Aportar | Valor, Data, Sai de, Descrição (opcional) |
 | Resgatar | Valor (com "Parado em X: R$ …"), Data, Vai para, Descrição (opcional) |
-| Registrar movimento | Natureza, Motivo, Valor, Data, Descrição (opcional) |
+| Registrar movimento | Natureza, Motivo, Valor (com o parado), Data, Descrição (opcional) |
 | Registrar ativo | Estratégia, Emissor, Produto, Indexador, Taxa, Defasagem (só inflação), Valor aplicado (com o parado), Data de aquisição, Vencimento |
 | Encerrar posição | Data, Valor recebido, Saldo remanescente |
 

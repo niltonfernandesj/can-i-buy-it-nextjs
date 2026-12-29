@@ -1,22 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { aportar, resgatar } from "@/lib/actions/investimentos";
 import { formatarReais } from "@/lib/moeda";
 import { hojeISO } from "@/lib/datas";
-import { cn } from "@/lib/utils";
-import { CampoValor } from "@/components/campo-valor";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Janela } from "@/components/janela";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  CLASSE_GRADE,
+  CampoData,
+  CampoDinheiro,
+  CampoSelecao,
+  CampoTexto,
+  Rodape,
+} from "./campos";
+import { useEnvio } from "./usar-envio";
 
 /**
  * Aporte e resgate são a mesma operação em sentidos opostos — mesmos campos,
@@ -27,151 +25,107 @@ const OPERACOES = {
   aporte: {
     acao: aportar,
     titulo: (conta) => `Aportar em ${conta.nome}`,
-    rotuloConta: "Conta de origem",
+    rotuloConta: "Sai de",
     submeter: "Aportar",
     submetendo: "Aportando...",
   },
   resgate: {
     acao: resgatar,
     titulo: (conta) => `Resgatar de ${conta.nome}`,
-    rotuloConta: "Conta de destino",
+    rotuloConta: "Vai para",
     submeter: "Resgatar",
     submetendo: "Resgatando...",
   },
 };
 
-function Chips({ opcoes, valorAtual, onSelecionar }) {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {opcoes.map((opcao) => (
-        <button
-          key={opcao.valor}
-          type="button"
-          onClick={() => onSelecionar(opcao.valor)}
-          className={cn(
-            "rounded-full border px-3 py-1.5 text-sm font-medium transition-colors",
-            valorAtual === opcao.valor
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-input bg-muted text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {opcao.rotulo}
-        </button>
-      ))}
-    </div>
-  );
-}
+export const tituloDaOperacao = (operacao, conta) => OPERACOES[operacao].titulo(conta);
 
-export function MovimentarConta({ operacao, conta, contasCorrentes, aberto, onAbertoMudou, children }) {
+export function FormularioMovimentar({ operacao, conta, contasCorrentes, onFechar }) {
   const config = OPERACOES[operacao];
-  const router = useRouter();
-  const [interno, setInterno] = useState(false);
-  const controlado = aberto !== undefined;
-  const estaAberto = controlado ? aberto : interno;
-  const mudar = controlado ? onAbertoMudou : setInterno;
-
+  const { erro, carregando, enviar } = useEnvio(onFechar);
   const [form, setForm] = useState({
     contaCorrenteId: contasCorrentes[0]?.id ?? "",
     data: hojeISO(),
-    valorCentavos: 0,
+    centavos: 0,
     descricao: "",
   });
-  const [erro, setErro] = useState("");
-  const [carregando, setCarregando] = useState(false);
+  const mudar = (campo) => (valor) => setForm((f) => ({ ...f, [campo]: valor }));
 
-  async function salvar(e) {
-    e.preventDefault();
-    setErro("");
-    setCarregando(true);
-
-    const resultado = await config.acao({
-      contaInvestimentoId: conta.id,
-      contaCorrenteId: form.contaCorrenteId,
-      valor: form.valorCentavos / 100,
-      data: form.data,
-      descricao: form.descricao,
-    });
-
-    setCarregando(false);
-
-    if (resultado?.error) {
-      setErro(resultado.error);
-      return;
-    }
-
-    setForm((f) => ({ ...f, valorCentavos: 0, descricao: "" }));
-    mudar(false);
-    router.refresh();
+  function salvar(e) {
+    enviar(e, () =>
+      config.acao({
+        contaInvestimentoId: conta.id,
+        contaCorrenteId: form.contaCorrenteId,
+        valor: form.centavos / 100,
+        data: form.data,
+        descricao: form.descricao,
+      }),
+    );
   }
 
   return (
-    <Dialog open={estaAberto} onOpenChange={mudar}>
-      {children}
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{config.titulo(conta)}</DialogTitle>
-        </DialogHeader>
+    <form onSubmit={salvar} className="flex flex-col gap-3.5">
+      <div className={CLASSE_GRADE}>
+        <CampoDinheiro
+          id={`${operacao}-valor`}
+          rotulo="Valor"
+          dica={
+            operacao === "resgate" && `Parado em ${conta.nome}: ${formatarReais(conta.emConta)}.`
+          }
+          centavos={form.centavos}
+          onMudar={mudar("centavos")}
+        />
+        <CampoData
+          id={`${operacao}-data`}
+          rotulo="Data"
+          // Investimento não é agendamento (Requisitos §3.13.5). O `max` é
+          // conveniência: a autoridade é a Server Action.
+          max={hojeISO()}
+          value={form.data}
+          onMudar={mudar("data")}
+        />
+        <CampoSelecao
+          id={`${operacao}-conta`}
+          rotulo={config.rotuloConta}
+          inteira
+          opcoes={contasCorrentes.map((c) => [c.id, c.nome])}
+          valor={form.contaCorrenteId}
+          onMudar={mudar("contaCorrenteId")}
+        />
+        <CampoTexto
+          id={`${operacao}-descricao`}
+          rotulo="Descrição (opcional)"
+          inteira
+          placeholder={config.titulo(conta)}
+          value={form.descricao}
+          onMudar={mudar("descricao")}
+        />
+      </div>
+      <Rodape
+        erro={erro}
+        carregando={carregando}
+        rotulo={config.submeter}
+        rotuloCarregando={config.submetendo}
+        onVoltar={onFechar}
+      />
+    </form>
+  );
+}
 
-        <form onSubmit={salvar} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
-            <Label>{config.rotuloConta}</Label>
-            <Chips
-              opcoes={contasCorrentes.map((c) => ({ valor: c.id, rotulo: c.nome }))}
-              valorAtual={form.contaCorrenteId}
-              onSelecionar={(contaCorrenteId) => setForm({ ...form, contaCorrenteId })}
-            />
-          </div>
+export function Aportar({ conta, contasCorrentes, className }) {
+  const [aberto, setAberto] = useState(false);
 
-          <CampoValor
-            id={`${operacao}-valor`}
-            label="Valor"
-            valorCentavos={form.valorCentavos}
-            onChange={(valorCentavos) => setForm({ ...form, valorCentavos })}
-          />
-
-          {operacao === "resgate" && (
-            <p className="text-xs text-muted-foreground">
-              Parado em {conta.nome}: {formatarReais(conta.emConta)}. Só o que está em conta pode
-              ser resgatado — uma posição aplicada precisa ser liquidada antes.
-            </p>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor={`${operacao}-data`}>Data</Label>
-            <Input
-              id={`${operacao}-data`}
-              type="date"
-              required
-              // Investimento não é agendamento (Requisitos §3.13.5). O `max`
-              // é conveniência: a autoridade é a Server Action.
-              max={hojeISO()}
-              value={form.data}
-              onChange={(e) => setForm({ ...form, data: e.target.value })}
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <Label htmlFor={`${operacao}-descricao`}>Descrição (opcional)</Label>
-            <Input
-              id={`${operacao}-descricao`}
-              value={form.descricao}
-              onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-              placeholder={config.titulo(conta)}
-            />
-          </div>
-
-          {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => mudar(false)} disabled={carregando}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={carregando}>
-              {carregando ? config.submetendo : config.submeter}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+  return (
+    <Dialog open={aberto} onOpenChange={setAberto}>
+      <DialogTrigger className={className}>Aportar</DialogTrigger>
+      <Janela titulo={tituloDaOperacao("aporte", conta)}>
+        <FormularioMovimentar
+          operacao="aporte"
+          conta={conta}
+          contasCorrentes={contasCorrentes}
+          onFechar={() => setAberto(false)}
+        />
+      </Janela>
     </Dialog>
   );
 }
