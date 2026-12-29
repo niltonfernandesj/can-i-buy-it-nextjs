@@ -1887,15 +1887,23 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 ---
 
-**Task 155. Fonte Geist e tokens do redesenho**
+**Task 155. Fonte Geist, paleta verde e tokens do redesenho**
 
-`app/globals.css` e `tailwind.config.js`. Design §32.1.
+`app/globals.css`, `tailwind.config.js`, `app/layout.jsx`, `app/manifest.js`, `scripts/gera-icones.mjs`, os ícones de `public/` e os 13 arquivos com `text-destructive`. Design §16.1, §19.2 e §32.1.
 
 - `body` passa a usar a Geist, que hoje é carregada e nunca aplicada (o CSS declara Arial).
-- Tokens novos do §32.1, com o mapeamento no Tailwind. Nenhum token existente muda.
-- **Atinge o app inteiro.** É task separada para que uma quebra de layout em outra tela apareça aqui, e não misturada ao redesenho.
+- **Os neutros cinza viram verde-escuros**, com os valores da tabela do §16.1. As cores com significado não mudam.
+- Tokens novos do §32.1, com o mapeamento no Tailwind.
+- Cor da barra do navegador e da abertura do app instalado acompanham.
+- **Ícone com fundo em degradê verde, luz de cima**, no lugar da cor lisa. Cores e método no Design §19.2.
+- `text-destructive` vira `text-texto-alerta` em todo o app, inclusive nos `hover:` das lixeiras. `--destructive` e o botão de excluir não mudam. **Não** confundir com `text-destructive-foreground`, que fica.
+- **Atinge o app inteiro.** É task separada para que uma quebra em outra tela apareça aqui, e não misturada ao redesenho.
 
-*(Checkpoint: `getComputedStyle(document.body).fontFamily` começa pela Geist. Nas outras telas — Transações, Projeção, Investimentos, Lançamento, Contas, Categorias, Valores padrão —, a 1280 e 390 px, nada transborda: medir `scrollWidth > clientWidth` no documento **e** em cada contêiner `overflow-x-auto`, comparando com o estado anterior à troca. Atenção à tabela de Investimentos e aos indicadores da Projeção no celular, que já trabalham no limite da largura.)*
+*(Checkpoint — fonte: `getComputedStyle(document.body).fontFamily` começa pela Geist. Nas 10 telas — Login, Visão mensal, Transações, Projeção, Investimentos, Lançamento, Contas, Categorias, Valores padrão e Usuários —, a 1280 e 390 px, nada transborda: medir `scrollWidth > clientWidth` no documento **e** em cada contêiner `overflow-x-auto`, comparando com o estado anterior à troca. Atenção à tabela de Investimentos e aos indicadores da Projeção no celular, que já trabalham no limite da largura.*
+
+*Cores: `grep` não acha mais `#131316`, `#1B1B1F`, `#232328`, `#2E2E34`, `#32323A`, `#8C8C96`, `#F4F4F5` nem `#DEDEE1` em `app/`, `components/`, `lib/` e `scripts/`. Restam `#A1A1AA` só em `--categoria-cinza` e nos `--chart-*`, sem uso. Nenhum `text-destructive` além do `-foreground`, e `.text-texto-alerta` existe no CSS compilado. Nas 10 telas, varrer os textos visíveis e calcular o contraste contra o fundo efetivo: nenhum abaixo de 4,5, fora os desabilitados. Conferir também com uma janela, um menu e uma lista de seleção abertos, e com uma mensagem de erro na tela. Realce de cursor visível nos botões `outline`, `secondary` e `ghost`. `/manifest.webmanifest` e a meta `theme-color` com `#060C09`.*
+
+*Ícones: nos três PNGs, a coluna da esquerda vai de `#224635` no topo a `#08110C` na base, passando por `#13291F` a 45% da altura (tolerância de 2 níveis); alfa 255 em todos os pixels; recorte igual ao de antes no log do script. Os dois vãos entre os braços e o corpo mostram o degradê, e os olhos continuam pretos. Screenshot do ícone e de Transações, Projeção e Investimentos, porque a paleta só foi vista pelo usuário na Visão mensal.)*
 
 ---
 
@@ -2048,4 +2056,4 @@ Componente do bloco principal, `lib/consolidacao.js`, `page.jsx`, `visao-mensal-
 | M38 | Escopo item 6.1 revisado — ação da posição revelada por hover, com pista permanente, e rótulo dependente do vencimento (spec-01 §3.21) |
 | M39 | Correção — o IPCA+ passa a acumular em janelas do dia 15, com o índice defasado por título e pro rata por dias úteis (spec-01 §3.23) |
 | M40 | Escopo item 6.1 revisado — defasagem M0 corrigida e projeção ANBIMA do IPCA como quarta fonte externa, com degradação silenciosa e ícone de atenção na ausência do índice (spec-01 §3.24). Revoga a exceção da janela da compra criada na Task 146 |
-| M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição, aportes), Saídas no débito com contas a pagar e última conta usada, Faturas por cartão e Entradas com ajuste do mês (spec-01 §3.25). Substitui os três cards e os quatro blocos recolhidos |
+| M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição, aportes), Saídas no débito com contas a pagar e última conta usada, Faturas por cartão e Entradas com ajuste do mês (spec-01 §3.25). Substitui os três cards e os quatro blocos recolhidos. A Task 155 também troca a fonte e a paleta do app inteiro (spec-01 §4) |

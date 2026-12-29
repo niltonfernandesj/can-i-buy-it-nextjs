@@ -1260,16 +1260,25 @@ O tema escuro é **único**: não há alternância nem leitura de `prefers-color
 
 `color-scheme` **não sobrepõe cor definida pelo autor** — afeta só o interior dos widgets do navegador e o canvas default. Verificado: `body`, superfície de card, fundo e borda de `Input` e cor de texto ficam idênticos antes e depois. Como não há `<select>` nativo na aplicação (todos são Radix), o principal ponto de risco dessa declaração não se aplica aqui.
 
-Paleta base:
+Paleta base (**verde-escura a partir da Task 155**; a segunda coluna é a original, em cinza):
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--background` | `#131316` | Fundo da aplicação |
-| `--card`, `--popover` | `#1B1B1F` | Superfícies elevadas |
-| `--muted`, `--secondary`, `--accent` | `#232328` | Superfícies rebaixadas, hover |
-| `--foreground` | `#F4F4F5` | Texto principal |
-| `--muted-foreground` | `#85858F` | Texto secundário |
-| `--border`, `--input` | `#2E2E34` | Bordas e campos |
+| Token | Até a Task 154 | Task 155 | Uso |
+|---|---|---|---|
+| `--background` | `#131316` | `#060C09` | Fundo da aplicação |
+| `--card`, `--popover` | `#1B1B1F` | `#0D1812` | Superfícies elevadas |
+| `--muted`, `--secondary`, `--accent` | `#232328` | `#16261E` | Superfícies rebaixadas, hover |
+| `--foreground` e os `-foreground` de card, popover, secondary, accent e destructive | `#F4F4F5` | `#F1F6F3` | Texto principal |
+| `--muted-foreground`, `--ring`, `--estimado` | `#8C8C96` | `#8BA398` | Texto apagado, foco dos componentes base, valores estimados |
+| `--border`, `--input` | `#2E2E34` | `#1F3429` | Bordas e campos |
+| `--primary` | `#F4F4F5` | `#F1F6F3` | Botão primário (fundo claro) |
+| `--primary-foreground` | `#1B1B1F` | `#0D1812` | Texto do botão primário |
+| `--primary-hover` | `#DEDEE1` | `#D9E3DD` | Hover do botão primário |
+| `--controle-hover` | `#32323A` | `#24392E` | Realce de cursor sobre um controle |
+| `--esqueleto` | `rgba(244, 244, 245, 0.14)` | `rgba(241, 246, 243, 0.14)` | Carregamento |
+
+Escolha do usuário, vista no mock da Visão mensal. **Só os neutros mudam.** As cores com significado (entrada, investimento, débito, crédito, régua do disponível, categorias, `--periodo-fg`) ficam como estão, inclusive `--categoria-cinza`, que é a cor de uma categoria e não uma superfície. Os `--sidebar-*` repetem os neutros e acompanham; os `--chart-*` não têm uso e ficam como estão.
+
+**Contrastes medidos** (antes → depois): texto apagado sobre card 5,16 → 6,74; borda sobre card 1,27 → 1,37; card sobre fundo 1,08 → 1,09; `--controle-hover` sobre `--muted` 1,23 → 1,28. Todas as cores de categoria e de dinheiro ganham contraste sobre o card.
 
 Régua do percentual do disponível (§14.4, M28) — cinco degraus do verde ao vermelho:
 
@@ -1282,8 +1291,6 @@ Régua do percentual do disponível (§14.4, M28) — cinco degraus do verde ao 
 | `--disponivel-critico` | `#F43F5E` | Abaixo de 5% (**valor novo**) |
 
 Quatro repetem hexadecimais já presentes na paleta, mas com nome próprio: a régua não é categoria nem meio de pagamento, e o alias deixa uma recalibragem futura tocar num lugar só.
-| `--primary` | `#F4F4F5` | Botão primário (fundo claro) |
-| `--primary-foreground` | `#1B1B1F` | Texto do botão primário |
 
 **Cores semânticas** — hoje cravadas como classes literais do Tailwind e por isso invisíveis ao sistema de temas. Passam a ser tokens:
 
@@ -1295,13 +1302,13 @@ Quatro repetem hexadecimais já presentes na paleta, mas com nome próprio: a r�
 | `--saida-credito` | `#FB7185` | `text-rose-600` |
 | `--periodo-bg` / `--periodo-fg` | `#262640` / `#A5B4FC` | `bg-indigo-50` / `text-indigo-600` |
 
-A família `-400` substitui a `-600` porque os tons `-600` do Tailwind foram calibrados para contrastar com branco; sobre `#131316` eles ficam escuros demais.
+A família `-400` substitui a `-600` porque os tons `-600` do Tailwind foram calibrados para contrastar com branco; sobre um fundo quase preto eles ficam escuros demais.
 
 **Token novo, exigido pelas seções 13–14:**
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--estimado` | `#85858F` | Texto e traço de valores estimados |
+| `--estimado` | `#8BA398` (até a Task 154, `#8C8C96`) | Texto e traço de valores estimados |
 
 ### 16.2 Distinção visual entre real e estimado
 
@@ -1504,7 +1511,7 @@ O backfill é uma correspondência direta entre o valor do enum e o nome semeado
 
 ### 18.4 Paleta de cores
 
-Decisão do usuário: paleta fixa, não seletor livre. Cor arbitrária sobre `--background` (`#131316`) produz combinações ilegíveis, e o M15 justamente trouxe todas as cores da aplicação para o sistema de tokens — um hexadecimal livre por categoria abriria de novo o buraco que aquele marco fechou.
+Decisão do usuário: paleta fixa, não seletor livre. Cor arbitrária sobre `--background` produz combinações ilegíveis, e o M15 justamente trouxe todas as cores da aplicação para o sistema de tokens — um hexadecimal livre por categoria abriria de novo o buraco que aquele marco fechou.
 
 A paleta reaproveita os tokens semânticos que já existem (`--entrada`, `--investimento`, `--saida-debito`, `--saida-credito`) e acrescenta o que faltar para chegar a cerca de dez opções distinguíveis entre si, todas na família `-400` do Tailwind — a mesma escolha do §16.1, calibrada para contrastar com fundo escuro. Cada cor entra como token `--categoria-<slug>`, e é o `<slug>` que vai para o banco.
 
@@ -1774,7 +1781,22 @@ O uso é **só em iPhone**. Todo navegador no iOS — inclusive o Chrome — é 
 
 `app/manifest.js` (rota de metadados do Next 14, que serve `/manifest.webmanifest`), com `name: "Pode Comprá?"`, `short_name: "Pó Comprá?"`, `start_url`, `display: "standalone"`, `background_color` e `theme_color` alinhados aos tokens do tema escuro (§16.1), mais os `icons` de 192 e 512.
 
-**Os ícones vêm de uma arte única** (`icone-fonte.png`, na raiz), processada por `scripts/gera-icones.mjs`: troca do fundo quase preto original pelo `#1B1B1F` dos cards, recorte centrado no conteúdo (as cédulas puxam o eixo à esquerda, então centralizar pela imagem entortaria o personagem) elevando a ocupação de 70,7% para 80%, e redução por halving sucessivo — reduzir de 1108 para 180 num passo só serrilha a linha do contorno. O script fica versionado para que os PNGs não sejam binários sem procedência.
+**Os ícones vêm de uma arte única** (`icone-fonte.png`, na raiz), processada por `scripts/gera-icones.mjs`: troca do fundo quase preto original pelo `#1B1B1F` dos cards (degradê verde a partir da Task 155, abaixo), recorte centrado no conteúdo (as cédulas puxam o eixo à esquerda, então centralizar pela imagem entortaria o personagem) elevando a ocupação de 70,7% para 80%, e redução por halving sucessivo — reduzir de 1108 para 180 num passo só serrilha a linha do contorno. O script fica versionado para que os PNGs não sejam binários sem procedência.
+
+**Fundo com luz de cima (Task 155).** Escolha do usuário entre quatro opções: em vez de uma cor lisa, um degradê vertical, do topo à base do ícone, com interpolação linear entre as paradas:
+
+| Altura | Cor |
+|---|---|
+| 0% | `#224635` |
+| 45% | `#13291F` |
+| 100% | `#08110C` |
+
+O recorte (1108 px a partir de x 38, y 75) e a redução por halving não mudam. O que muda no script é que trocar uma cor por outra deixa de servir: é preciso **separar o personagem do fundo** e compor sobre o degradê.
+
+- **Fundo** é a região a até 10 níveis da cor dos cantos **conectada à borda**, mais os **dois vãos fechados entre os braços e o corpo** (no recorte, por volta de 320,667 e de 925,677; o segundo tem só ~108 px e é fácil de esquecer). Olhos e boca não entram: buscar por cor em vez de por conexão arriscaria furá-los.
+- **Borda**: até 4 px do fundo, a opacidade vai de 0 a 1 entre 10 e 24 níveis de distância, e a cor antiga é descontada do pixel. Sem isso sobra um halo escuro sobre a parte clara do degradê.
+- **Ruído de ±0,5 nível** no degradê antes de arredondar, contra faixas visíveis em tons tão escuros.
+- Alfa final 255 em todos os pixels, como antes.
 
 **`apple-mobile-web-app-status-bar-style` fica em `black`, não `black-translucent`.** O translúcido faz o conteúdo passar por baixo da barra de status, o que exige o tratamento de área segura da §19.4 — trocar antes disso colocaria o cabeçalho sob o relógio. Reavaliar na Task 96.
 
@@ -2508,7 +2530,7 @@ Resolve Requisitos §3.25. Revisa o §8.3 inteiro, a exibição do §13.5 e o la
 | 3. Faturas | §32.10 |
 | 4. Entradas | §32.11 |
 
-**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798546710-4ba5`. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
+**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798554820-45d2`, com a paleta verde; o layout é o mesmo da `1798546710-4ba5`, em cinza, sobre a qual as medidas abaixo foram tiradas. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
 
 Esta seção basta para reproduzir o layout sem abrir o mock. Todas as medidas são em px, com raiz de 16 px; as posições foram medidas no mock renderizado, não estimadas.
 
@@ -2520,12 +2542,12 @@ Esta seção basta para reproduzir o layout sem abrir o mock. Todas as medidas s
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--texto-secundario` | `#A1A1AA` | Rótulos, legendas, contadores, meses vizinhos |
-| `--texto-alerta` | `#FDA4AF` | Frase de déficit, erro do formulário, "Apagar lançamento" |
-| `--realce` | `#2E2E34` | Mês selecionado na faixa, botão Cancelar |
-| `--realce-hover` | `#3F3F46` | Hover do Cancelar |
-| `--borda-campo` | `#3F3F46` | Borda dos campos e da grade de meses |
-| `--circulo-pendente` | `#71717A` | Contorno do círculo pendente |
+| `--texto-secundario` | `#A5B8AE` | Rótulos, legendas, contadores, meses vizinhos |
+| `--texto-alerta` | `#FDA4AF` | Frase de déficit, "Apagar lançamento" e **todo texto de erro ou valor negativo do app** (ver abaixo) |
+| `--realce` | `#1F3429` | Mês selecionado na faixa, botão Cancelar |
+| `--realce-hover` | `#314C3F` | Hover do Cancelar |
+| `--borda-campo` | `#314C3F` | Borda dos campos e da grade de meses |
+| `--circulo-pendente` | `#678376` | Contorno do círculo pendente |
 | `--foco` | `#A5B4FC` | Contorno de foco e "Ir para o mês atual" |
 | `--barra-gasto` | `#FB7185` | Já gasto, e traço da hachura de Previsto |
 | `--barra-previsto-fundo` | `#4A2B33` | Fundo da hachura de Previsto |
@@ -2534,7 +2556,19 @@ Esta seção basta para reproduzir o layout sem abrir o mock. Todas as medidas s
 
 Vários repetem valores já existentes e ganham nome próprio pela razão do §14.4: uma recalibragem futura toca num lugar só.
 
-**Tokens que já existem e servem sem mudança:** `--background` `#131316`, `--card` `#1B1B1F`, `--foreground` `#F4F4F5`, `--muted` `#232328` (hover de ícones e meses, fundo da grade), `--border` `#2E2E34` (divisórias), `--muted-foreground` `#8C8C96` (data da conta paga, chevron), `--primary` / `--primary-foreground` / `--primary-hover`.
+**Tokens que já existem e são usados aqui:** `--background`, `--card`, `--foreground`, `--muted` (hover de ícones e meses, fundo da grade), `--border` (divisórias), `--muted-foreground` (data da conta paga, chevron), `--primary`, `--primary-foreground` e `--primary-hover`. **Os valores passam aos da paleta verde do §16.1.**
+
+**A troca de paleta vale para o app inteiro.** Auditoria do código em 29/12/2026: nenhuma tela usa cinza do Tailwind nem hexadecimal solto, então as 10 telas, as janelas, os menus, a navegação e o gráfico da Projeção acompanham os tokens. Ficam **fora** deles, e precisam de mudança própria:
+
+| Onde | O que muda |
+|---|---|
+| `app/layout.jsx` (`themeColor`) e `app/manifest.js` (`background_color`, `theme_color`) | `#131316` → `#060C09`. Metadado não lê variável de CSS |
+| `scripts/gera-icones.mjs` e os 3 PNGs de `public/` | Fundo do ícone: do `#1B1B1F` liso para o degradê verde do §19.2 |
+| `text-destructive` em 21 linhas de 13 arquivos | Passa a `--texto-alerta`. `#C82222` como texto tem contraste 3,21 sobre o card (era 3,03), abaixo do mínimo de 4,5 (§16.3); `#FDA4AF` tem 9,60 |
+
+**`--destructive` não muda de valor**: é o fundo do botão de excluir, com texto claro por cima, e clareá-lo quebraria esse par. Continua também na barra negativa da Projeção, que é forma e não texto (mínimo de 3:1).
+
+**Não acompanham a paleta, por não serem desenhados pelo app:** o interior dos calendários nativos e das barras de rolagem (`color-scheme: dark`) e a página 404 padrão do Next. Já não seguiam a paleta cinza. A pílula roxa do seletor de período continua roxa até a Task 157 removê-la.
 
 **Hachura de Previsto:** `repeating-linear-gradient(135deg, var(--barra-gasto) 0 3px, var(--barra-previsto-fundo) 3px 7px)`. A mesma na barra e no quadradinho da legenda.
 
