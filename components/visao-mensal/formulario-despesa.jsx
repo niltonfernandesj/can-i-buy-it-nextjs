@@ -14,31 +14,29 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CampoValor } from "@/components/campo-valor";
-import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
+import {
+  CLASSE_BOTAO_CANCELAR,
+  CLASSE_BOTAO_ESQUERDA,
+  CLASSE_BOTAO_PRINCIPAL,
+  CLASSE_BOTOES,
+  CLASSE_CAMPO,
+  CLASSE_ERRO,
+  CLASSE_FORMULARIO,
+  CLASSE_GRADE,
+  CLASSE_NOTA,
+  CLASSE_ROTULO,
+} from "@/components/visao-mensal/formulario";
 import {
   consolidarDespesaPadrao,
   removerConsolidacaoDespesaPadrao,
 } from "@/lib/actions/valores-padrao";
 import { cn } from "@/lib/utils";
 
-// Os quatro campos têm a mesma aparência, embora venham de três componentes
-// com padrões diferentes (Design §32.6). `md:text-base` anula o `md:text-sm`
-// do Input.
-const CLASSE_CAMPO = cn(
-  "h-11 min-w-0 rounded-[12px] border-borda-campo bg-background px-3 py-0 text-base font-medium shadow-none md:text-base",
-  "focus:ring-0 focus-visible:ring-0",
-  CLASSE_FOCO,
-);
 // Com o `flex` do Input, o ícone do calendário não encosta à direita e sai
 // cortado no celular (149px de campo).
 const CLASSE_CAMPO_DATA = cn(CLASSE_CAMPO, "block");
 // Nome longo termina em reticências em vez de ser cortado rente à seta.
 const CLASSE_CAMPO_SELECAO = cn(CLASSE_CAMPO, "gap-2 [&>span]:block [&>span]:truncate [&>svg]:flex-none");
-const CLASSE_ROTULO = "text-[13px] font-normal leading-[1.4] text-texto-secundario";
-const CLASSE_BOTAO = cn(
-  "h-11 rounded-[12px] px-4 text-[14px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-40",
-  CLASSE_FOCO,
-);
 
 function dataParaISO(data) {
   const ano = data.getFullYear();
@@ -162,8 +160,8 @@ export function FormularioDespesa({
   const idDe = (campo) => `despesa-padrao-${campo}-${item.id}`;
 
   return (
-    <div className="flex flex-col gap-3.5 pb-4 pt-1.5">
-      <div className="grid grid-cols-2 gap-3 min-[1001px]:grid-cols-4">
+    <div className={CLASSE_FORMULARIO}>
+      <div className={CLASSE_GRADE}>
         <CampoValor
           id={idDe("valor")}
           label="Valor"
@@ -213,27 +211,23 @@ export function FormularioDespesa({
       </div>
 
       {valorCentavos === 0 && (
-        <p className="text-[13px] text-texto-secundario">
+        <p className={CLASSE_NOTA}>
           Com R$ 0,00, a conta fica resolvida sem criar lançamento.
         </p>
       )}
       {erro && (
-        <p role="alert" className="text-[14px] text-texto-alerta">
+        <p role="alert" className={CLASSE_ERRO}>
           {erro}
         </p>
       )}
 
-      {/* No celular os três botões não cabem numa linha: "Apagar" fica acima. */}
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className={CLASSE_BOTOES}>
         {resolvido && (
           <button
             type="button"
             onClick={apagarOuDesfazer}
             disabled={carregando}
-            className={cn(
-              "h-11 basis-full rounded-[10px] text-left text-[14px] text-texto-alerta transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-40 md:mr-auto md:basis-auto md:px-1",
-              CLASSE_FOCO,
-            )}
+            className={cn(CLASSE_BOTAO_ESQUERDA, "text-texto-alerta")}
           >
             {confirmando
               ? "Confirmar: voltar a pendente"
@@ -246,7 +240,7 @@ export function FormularioDespesa({
           type="button"
           onClick={onFechar}
           disabled={carregando}
-          className={cn(CLASSE_BOTAO, "bg-realce hover:bg-realce-hover")}
+          className={CLASSE_BOTAO_CANCELAR}
         >
           Cancelar
         </button>
@@ -254,10 +248,7 @@ export function FormularioDespesa({
           type="button"
           onClick={salvar}
           disabled={carregando}
-          className={cn(
-            CLASSE_BOTAO,
-            "bg-primary text-primary-foreground hover:bg-primary-hover",
-          )}
+          className={CLASSE_BOTAO_PRINCIPAL}
         >
           {carregando ? "Salvando…" : resolvido ? "Salvar" : "Marcar como paga"}
         </button>

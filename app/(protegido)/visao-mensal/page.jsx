@@ -20,11 +20,8 @@ function somarInvestimentos(investimentos) {
 }
 
 // Decimal do Prisma não é serializável para um Client Component.
-function paraNumero(grupos) {
-  return grupos.map((grupo) => ({
-    ...grupo,
-    transacoes: grupo.transacoes.map((t) => ({ ...t, valor: Number(t.valor) })),
-  }));
+function comValorNumerico(transacoes) {
+  return transacoes.map((t) => ({ ...t, valor: Number(t.valor) }));
 }
 
 export default async function VisaoMensalPage({ searchParams }) {
@@ -135,7 +132,7 @@ export default async function VisaoMensalPage({ searchParams }) {
   const mesEncerrado = !debitoAindaEstimavel(mes, ano, new Date());
 
   const faturas = montarFaturas({
-    transacoes: saidasCredito.map((t) => ({ ...t, valor: Number(t.valor) })),
+    transacoes: comValorNumerico(saidasCredito),
     mes,
     ano,
     hoje: new Date(),
@@ -146,8 +143,8 @@ export default async function VisaoMensalPage({ searchParams }) {
       <VisaoMensalClient
         mes={mes}
         ano={ano}
-        entradas={paraNumero(entradas)}
-        saidasDebito={saidasDebito.map((t) => ({ ...t, valor: Number(t.valor) }))}
+        entradas={comValorNumerico(entradas)}
+        saidasDebito={comValorNumerico(saidasDebito)}
         faturas={faturas}
         investimentos={investimentos.map((i) => ({ ...i, total: Number(i.total) }))}
         itensReceitaPadrao={itensReceitaPadrao}
