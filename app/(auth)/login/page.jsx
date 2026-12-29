@@ -74,7 +74,7 @@ export default function LoginPage() {
                 onChange={(e) => setSenha(e.target.value)}
               />
             </div>
-            {erro && <p className="text-sm text-destructive">{erro}</p>}
+            {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
             <Button type="submit" disabled={carregando}>
               {carregando ? "Entrando..." : "Entrar"}
             </Button>

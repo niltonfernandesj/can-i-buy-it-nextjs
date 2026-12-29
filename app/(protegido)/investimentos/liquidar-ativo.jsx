@@ -140,7 +140,7 @@ export function LiquidarAtivo({ ativo, vencido, aberto: abertoExterno, onAbertoM
             </span>
           </div>
 
-          {erro && <p className="text-sm text-destructive">{erro}</p>}
+          {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setAberto(false)} disabled={carregando}>

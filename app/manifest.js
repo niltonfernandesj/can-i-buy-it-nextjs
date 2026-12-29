@@ -12,8 +12,8 @@ export default function manifest() {
     description: "Controle de finanças da família",
     start_url: "/visao-mensal",
     display: "standalone",
-    background_color: "#131316", // --background
-    theme_color: "#131316",
+    background_color: "#060C09", // --background
+    theme_color: "#060C09",
     lang: "pt-BR",
     // O iPhone ignora esta lista e usa o apple-touch-icon declarado no layout
     // (Design §19.1); ela existe para o padrão e para os demais navegadores.

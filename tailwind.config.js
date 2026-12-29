@@ -84,6 +84,23 @@ module.exports = {
   			'alerta-borda': 'var(--alerta-borda)',
   			atencao: 'var(--atencao)',
   			estimado: 'var(--estimado)',
+  			// Redesenho da Visão mensal (Design §32.1). 'texto-alerta' é o vermelho
+  			// para texto em todo o app; 'destructive' fica para fundo de botão.
+  			'texto-secundario': 'var(--texto-secundario)',
+  			'texto-alerta': 'var(--texto-alerta)',
+  			realce: {
+  				DEFAULT: 'var(--realce)',
+  				hover: 'var(--realce-hover)'
+  			},
+  			'borda-campo': 'var(--borda-campo)',
+  			'circulo-pendente': 'var(--circulo-pendente)',
+  			foco: 'var(--foco)',
+  			barra: {
+  				gasto: 'var(--barra-gasto)',
+  				'previsto-fundo': 'var(--barra-previsto-fundo)',
+  				investido: 'var(--barra-investido)',
+  				livre: 'var(--barra-livre)'
+  			},
   			// Régua do percentual do disponível (Design §14.4). O componente usa
   			// um mapa literal de classe, não `text-disponivel-${faixa}` — nome
   			// montado em runtime é descartado pelo JIT (mesma regra de §18.4).

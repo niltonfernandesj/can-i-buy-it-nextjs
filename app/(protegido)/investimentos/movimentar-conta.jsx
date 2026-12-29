@@ -160,7 +160,7 @@ export function MovimentarConta({ operacao, conta, contasCorrentes, aberto, onAb
             />
           </div>
 
-          {erro && <p className="text-sm text-destructive">{erro}</p>}
+          {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => mudar(false)} disabled={carregando}>

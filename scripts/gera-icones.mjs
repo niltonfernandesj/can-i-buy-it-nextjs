@@ -8,9 +8,10 @@
 //   npm install playwright --no-save && node scripts/gera-icones.mjs
 //
 // O que faz, e por quê:
-//   1. Troca o fundo quase preto do original pelo #1B1B1F dos cards do app —
-//      medido uniforme (variação de 1-2 níveis), então a substituição é segura.
-//      A faixa de transição evita halo no antisserrilhado do contorno.
+//   1. Separa o personagem do fundo quase preto do original e o compõe sobre
+//      um degradê vertical, luz de cima (Task 155). Fundo é o que está
+//      CONECTADO à borda, mais os vãos entre os braços e o corpo — nunca
+//      "toda cor parecida", que furaria os olhos.
 //   2. Recorta centrado NO CONTEÚDO, não na imagem: as cédulas puxam o eixo
 //      para a esquerda, e centralizar pela imagem deixaria o personagem torto.
 //      Alvo de 80% de ocupação, contra os 70,7% do original — presença
@@ -44,36 +45,69 @@ const resultado = await page.evaluate(async (s) => {
     const i = (y*W+x)*4; return [d[i], d[i+1], d[i+2]];
   });
   const velho = [0,1,2].map(k => Math.round(cantos.reduce((a,c) => a + c[k], 0) / 4));
-  const novo = [0x1B, 0x1B, 0x1F]; // #1B1B1F, cor dos cards do app
 
-  // Substituição com faixa de transição: pixel claramente de fundo vira a cor
-  // nova; pixel claramente do desenho fica intacto; no meio (antisserrilhado
-  // da borda do contorno) mistura proporcionalmente, para não criar halo.
-  const DENTRO = 10, FORA = 24;
-  for (let i = 0; i < d.length; i += 4) {
-    const dist = Math.max(
-      Math.abs(d[i] - velho[0]),
-      Math.abs(d[i+1] - velho[1]),
-      Math.abs(d[i+2] - velho[2])
+  // Distância de cada pixel à cor do fundo original (maior canal).
+  const DENTRO = 10, FORA = 24, BORDA = 4;
+  const dist = new Uint8Array(W * H);
+  for (let p = 0; p < W * H; p++) {
+    dist[p] = Math.max(
+      Math.abs(d[p*4] - velho[0]), Math.abs(d[p*4+1] - velho[1]), Math.abs(d[p*4+2] - velho[2])
     );
-    if (dist <= DENTRO) {
-      d[i] = novo[0]; d[i+1] = novo[1]; d[i+2] = novo[2];
-    } else if (dist < FORA) {
-      const t = (dist - DENTRO) / (FORA - DENTRO); // 0 = fundo, 1 = desenho
-      d[i]   = Math.round(novo[0] * (1-t) + d[i]   * t);
-      d[i+1] = Math.round(novo[1] * (1-t) + d[i+1] * t);
-      d[i+2] = Math.round(novo[2] * (1-t) + d[i+2] * t);
+  }
+
+  // Fundo por conexão: a partir do canto e de um ponto dentro de cada vão
+  // fechado entre braço e corpo (coordenadas da arte-fonte).
+  const fundo = new Uint8Array(W * H);
+  const areas = [[4, 4], [358, 742], [963, 752]].map(([x, y]) => {
+    const pilha = [y * W + x];
+    let area = 0;
+    while (pilha.length) {
+      const p = pilha.pop();
+      if (fundo[p] || dist[p] > DENTRO) continue;
+      fundo[p] = 1;
+      area++;
+      const px = p % W;
+      if (px > 0) pilha.push(p - 1);
+      if (px < W - 1) pilha.push(p + 1);
+      if (p >= W) pilha.push(p - W);
+      if (p < W * (H - 1)) pilha.push(p + W);
     }
-    d[i+3] = 255; // opaco por garantia: iOS pinta branco sob qualquer alfa
+    return area;
+  });
+  if (areas.some((a) => a === 0)) throw new Error(`semente fora do fundo: ${areas}`);
+
+  // Só a borda (até BORDA px do fundo) é semitransparente; o miolo fica intacto.
+  const perto = new Uint8Array(W * H);
+  for (let p = 0; p < W * H; p++) {
+    if (!fundo[p]) continue;
+    const px = p % W, py = (p - px) / W;
+    for (let v = Math.max(0, py - BORDA); v <= Math.min(H - 1, py + BORDA); v++) {
+      for (let u = Math.max(0, px - BORDA); u <= Math.min(W - 1, px + BORDA); u++) perto[v * W + u] = 1;
+    }
+  }
+
+  // Alfa do personagem, descontando a cor antiga dos pixels misturados: sem
+  // isso sobra um halo escuro sobre a parte clara do degradê.
+  for (let p = 0; p < W * H; p++) {
+    const i = p * 4;
+    let t = 1;
+    if (fundo[p]) t = 0;
+    else if (perto[p] && dist[p] < FORA) t = Math.max(0, (dist[p] - DENTRO) / (FORA - DENTRO));
+    if (t > 0 && t < 1) {
+      for (let k = 0; k < 3; k++) {
+        d[i+k] = Math.max(0, Math.min(255, Math.round((d[i+k] - (1 - t) * velho[k]) / t)));
+      }
+    }
+    d[i+3] = Math.round(255 * t);
   }
   bctx.putImageData(dados, 0, 0);
 
-  // Bbox do conteúdo, recalculada sobre o fundo novo.
+  // Bbox do conteúdo.
   let minX = W, minY = H, maxX = 0, maxY = 0;
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = (y*W+x)*4;
-      if (Math.abs(d[i]-novo[0]) > 18 || Math.abs(d[i+1]-novo[1]) > 18 || Math.abs(d[i+2]-novo[2]) > 18) {
+      if (d[i+3] > 0 && dist[y*W+x] > 18) {
         if (x<minX) minX=x; if (x>maxX) maxX=x;
         if (y<minY) minY=y; if (y>maxY) maxY=y;
       }
@@ -94,8 +128,26 @@ const resultado = await page.evaluate(async (s) => {
   const cortado = document.createElement("canvas");
   cortado.width = lado; cortado.height = lado;
   const cctx = cortado.getContext("2d");
-  cctx.fillStyle = `rgb(${novo[0]},${novo[1]},${novo[2]})`;
-  cctx.fillRect(0, 0, lado, lado);
+
+  // Degradê vertical (Design §19.2). O ruído de ±0,5 nível antes de arredondar
+  // evita faixas visíveis em tons tão escuros; a sequência é fixa para que o
+  // script gere sempre os mesmos arquivos.
+  const PARADAS = [[0, [0x22, 0x46, 0x35]], [0.45, [0x13, 0x29, 0x1F]], [1, [0x08, 0x11, 0x0C]]];
+  let semente = 155;
+  const ruido = () => ((semente = (semente * 48271) % 2147483647) / 2147483647) - 0.5;
+  const luz = cctx.createImageData(lado, lado);
+  for (let y = 0; y < lado; y++) {
+    const v = y / (lado - 1);
+    const n = v <= PARADAS[1][0] ? 0 : 1;
+    const [v0, c0] = PARADAS[n], [v1, c1] = PARADAS[n + 1];
+    const u = (v - v0) / (v1 - v0);
+    for (let x = 0; x < lado; x++) {
+      const i = (y * lado + x) * 4, r = ruido();
+      for (let k = 0; k < 3; k++) luz.data[i+k] = Math.round(c0[k] + (c1[k] - c0[k]) * u + r);
+      luz.data[i+3] = 255; // opaco: iOS pinta branco sob qualquer alfa
+    }
+  }
+  cctx.putImageData(luz, 0, 0);
   cctx.drawImage(base, x0, y0, lado, lado, 0, 0, lado, lado);
 
   // Redução progressiva pela metade: reduzir 1108 -> 180 num passo só
@@ -119,7 +171,7 @@ const resultado = await page.evaluate(async (s) => {
   }
 
   return {
-    velho, novo,
+    velho, areas,
     bbox: { minX, minY, maxX, maxY },
     recorte: { x0, y0, lado },
     ocupacaoAntes: (Math.max(maxX-minX, maxY-minY) / W * 100).toFixed(1),
@@ -138,7 +190,7 @@ salvar("apple-touch-icon.png", resultado.png180);
 salvar("icon-192.png", resultado.png192);
 salvar("icon-512.png", resultado.png512);
 
-console.log("fundo trocado:", `rgb(${resultado.velho})`, "->", `rgb(${resultado.novo})`);
+console.log("fundo original:", `rgb(${resultado.velho})`, "áreas (externo, vãos):", resultado.areas.join(", "));
 console.log("recorte:", JSON.stringify(resultado.recorte));
 console.log(`ocupação do conteúdo: ${resultado.ocupacaoAntes}% -> ${resultado.ocupacaoDepois}%`);
 console.log("gerados: public/apple-touch-icon.png (180), icon-192.png, icon-512.png");

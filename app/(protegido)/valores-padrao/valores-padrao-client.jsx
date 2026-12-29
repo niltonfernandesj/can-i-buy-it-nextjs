@@ -112,7 +112,7 @@ function FormularioInline({ tipo, valorInicial, categorias, onCancelar, onSalvar
           </div>
         )}
       </div>
-      {erro && <p className="text-sm text-destructive">{erro}</p>}
+      {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" size="sm" onClick={onCancelar}>
           Cancelar
@@ -150,7 +150,7 @@ function LinhaValorPadrao({ item, ehDespesa, onEditar, onApagar }) {
           onClick={() => onApagar(item)}
           aria-label={`Apagar ${item.descricao}`}
           title="Apagar"
-          className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive"
+          className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-texto-alerta"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>

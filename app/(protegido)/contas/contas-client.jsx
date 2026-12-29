@@ -107,7 +107,7 @@ function FormularioContaInline({ tipo, contaInicial, onCancelar, onSalvar }) {
         ehCartao={tipo === "CARTAO_CREDITO"}
         bloqueada={bloqueada}
       />
-      {erro && <p className="text-sm text-destructive">{erro}</p>}
+      {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" size="sm" onClick={onCancelar}>
           Cancelar
@@ -150,7 +150,7 @@ function LinhaConta({ conta, ehCartao, onEditar, onApagar }) {
           onClick={() => onApagar(conta)}
           aria-label={`Apagar ${conta.nome}`}
           title="Apagar"
-          className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive"
+          className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-texto-alerta"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>

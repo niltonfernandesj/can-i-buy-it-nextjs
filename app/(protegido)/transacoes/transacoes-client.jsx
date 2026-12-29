@@ -503,7 +503,7 @@ function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onAp
         </div>
       )}
 
-      {erro && <p className="text-sm text-destructive">{erro}</p>}
+      {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
 
       <DialogFooter className="sm:justify-between">
         <Button type="button" variant="destructive" onClick={() => setModo("confirmarExclusao")}>

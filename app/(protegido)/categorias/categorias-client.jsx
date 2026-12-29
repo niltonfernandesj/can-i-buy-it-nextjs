@@ -82,7 +82,7 @@ function FormularioCategoriaInline({ categoriaInicial, onCancelar, onSalvar }) {
         <SeletorCor valor={form.cor} onSelecionar={(cor) => setForm({ ...form, cor })} />
       </div>
 
-      {erro && <p className="text-sm text-destructive">{erro}</p>}
+      {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
 
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" size="sm" onClick={onCancelar}>
@@ -142,7 +142,7 @@ function LinhaCategoria({ categoria, onEditar, onAlternarAtiva, onApagar }) {
           onClick={() => onApagar(categoria)}
           aria-label={`Apagar ${categoria.nome}`}
           title="Apagar"
-          className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive"
+          className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-texto-alerta"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>

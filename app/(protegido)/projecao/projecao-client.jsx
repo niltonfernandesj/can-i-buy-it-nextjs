@@ -172,6 +172,10 @@ function GraficoDisponivel({ meses }) {
             )}
             <XAxis
               dataKey="mesAbrev"
+              // Sem isto o Recharts esconde meses no celular: com a Geist, um
+              // pouco mais larga, a folga entre os nomes fica abaixo da mínima
+              // dele, embora os 12 caibam (18px em faixas de 22px a 390px).
+              interval={0}
               tick={{ fill: "var(--muted-foreground)", fontSize: isDesktop ? 11 : 10 }}
               axisLine={false}
               tickLine={false}
@@ -257,14 +261,14 @@ function DisponivelComDelta({ disponivel, disponivelSimulado, simulado, entradas
       </p>
       <p className="flex items-baseline gap-2 text-xl font-semibold tabular-nums md:justify-end">
         {!simulado ? (
-          <span className={cn(disponivel < 0 && "text-destructive")}>
+          <span className={cn(disponivel < 0 && "text-texto-alerta")}>
             {formatarReais(disponivel)}
           </span>
         ) : (
           <span>
-            <span className={cn(disponivel < 0 && "text-destructive")}>{formatarReais(disponivel)}</span>
+            <span className={cn(disponivel < 0 && "text-texto-alerta")}>{formatarReais(disponivel)}</span>
             {" → "}
-            <span className={cn(disponivelSimulado < 0 && "text-destructive")}>
+            <span className={cn(disponivelSimulado < 0 && "text-texto-alerta")}>
               {formatarReais(disponivelSimulado)}
             </span>
           </span>

@@ -361,7 +361,7 @@ export function LancamentoClient({ contas, categorias }) {
             </div>
           </div>
 
-          {erro && <p className="text-sm text-destructive">{erro}</p>}
+          {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
           {sucesso && <p className="text-sm text-entrada">{sucesso}</p>}
 
           <Button type="submit" disabled={carregando}>

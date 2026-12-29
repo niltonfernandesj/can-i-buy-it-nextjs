@@ -58,7 +58,7 @@ function NovoUsuarioDialog({ aberto, onOpenChange, onCriado }) {
           <DialogTitle>Novo usuário</DialogTitle>
         </DialogHeader>
 
-        <div className="flex items-start gap-2 rounded-md border border-alerta-borda bg-alerta-fundo p-3 text-sm text-destructive">
+        <div className="flex items-start gap-2 rounded-md border border-alerta-borda bg-alerta-fundo p-3 text-sm text-texto-alerta">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <p>
             Qualquer usuário criado aqui passa a enxergar e editar{" "}
@@ -93,7 +93,7 @@ function NovoUsuarioDialog({ aberto, onOpenChange, onCriado }) {
               onChange={(e) => setSenha(e.target.value)}
             />
           </div>
-          {erro && <p className="text-sm text-destructive">{erro}</p>}
+          {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
           <DialogFooter>
             <Button type="submit" disabled={carregando}>
               {carregando ? "Criando..." : "Criar usuário"}
@@ -150,7 +150,7 @@ function EditarUsuarioConteudo({ usuario, onCancelar, onEditado }) {
             onChange={(e) => setSenha(e.target.value)}
           />
         </div>
-        {erro && <p className="text-sm text-destructive">{erro}</p>}
+        {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onCancelar}>
             Cancelar

@@ -31,7 +31,7 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: "#131316",
+  themeColor: "#060C09",
   // Sem viewport-fit=cover, env(safe-area-inset-*) devolve zero e o
   // tratamento de área segura abaixo não teria efeito algum (Design §19.4).
   viewportFit: "cover",

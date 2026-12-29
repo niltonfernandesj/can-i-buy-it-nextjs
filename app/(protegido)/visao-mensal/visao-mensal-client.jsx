@@ -528,7 +528,7 @@ function LinhaItemDespesaPadrao({
           </div>
         </div>
 
-        {erro && <p className="text-sm text-destructive">{erro}</p>}
+        {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
 
         <div className="flex items-center justify-between gap-2">
           {resolvido ? (
@@ -536,7 +536,7 @@ function LinhaItemDespesaPadrao({
               type="button"
               onClick={apagarOuDesfazer}
               disabled={carregando}
-              className="text-xs text-destructive underline underline-offset-2 hover:text-foreground"
+              className="text-xs text-texto-alerta underline underline-offset-2 hover:text-foreground"
             >
               {item.resolvidoSemPagar ? "Desfazer" : "Apagar lançamento"}
             </button>

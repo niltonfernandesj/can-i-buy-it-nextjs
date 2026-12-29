@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 @layer utilities {
@@ -23,39 +23,41 @@ body {
        escuro e o calendário abre branco. Design §16.1. */
     color-scheme: dark;
 
-    --background: #131316;
-    --foreground: #F4F4F5;
-    --card: #1B1B1F;
-    --card-foreground: #F4F4F5;
-    --popover: #1B1B1F;
-    --popover-foreground: #F4F4F5;
-    --primary: #F4F4F5;
-    --primary-foreground: #1B1B1F;
-    --secondary: #232328;
-    --secondary-foreground: #F4F4F5;
-    --muted: #232328;
-    --muted-foreground: #8C8C96;
-    --accent: #232328;
-    --accent-foreground: #F4F4F5;
+    /* Neutros verde-escuros (Task 155, Design §16.1). As cores com significado,
+       mais abaixo, não acompanham a paleta. */
+    --background: #060C09;
+    --foreground: #F1F6F3;
+    --card: #0D1812;
+    --card-foreground: #F1F6F3;
+    --popover: #0D1812;
+    --popover-foreground: #F1F6F3;
+    --primary: #F1F6F3;
+    --primary-foreground: #0D1812;
+    --secondary: #16261E;
+    --secondary-foreground: #F1F6F3;
+    --muted: #16261E;
+    --muted-foreground: #8BA398;
+    --accent: #16261E;
+    --accent-foreground: #F1F6F3;
     --destructive: #C82222;
-    --destructive-foreground: #F4F4F5;
-    --border: #2E2E34;
-    --input: #2E2E34;
-    --ring: #8C8C96;
+    --destructive-foreground: #F1F6F3;
+    --border: #1F3429;
+    --input: #1F3429;
+    --ring: #8BA398;
     --chart-1: #E4E4E7;
     --chart-2: #A1A1AA;
     --chart-3: #71717A;
     --chart-4: #52525B;
     --chart-5: #3F3F46;
     --radius: 0.5rem;
-    --sidebar: #131316;
-    --sidebar-foreground: #F4F4F5;
-    --sidebar-primary: #F4F4F5;
-    --sidebar-primary-foreground: #1B1B1F;
-    --sidebar-accent: #232328;
-    --sidebar-accent-foreground: #F4F4F5;
-    --sidebar-border: #2E2E34;
-    --sidebar-ring: #8C8C96;
+    --sidebar: #060C09;
+    --sidebar-foreground: #F1F6F3;
+    --sidebar-primary: #F1F6F3;
+    --sidebar-primary-foreground: #0D1812;
+    --sidebar-accent: #16261E;
+    --sidebar-accent-foreground: #F1F6F3;
+    --sidebar-border: #1F3429;
+    --sidebar-ring: #8BA398;
 
     /* Cores semânticas (spec-02 §16.1) — antes classes literais do Tailwind
        (text-emerald-600 etc.), agora tokens do tema, substituídas na Task 54. */
@@ -65,7 +67,7 @@ body {
     --saida-credito: #FB7185;
     --periodo-bg: #262640;
     --periodo-fg: #A5B4FC;
-    --estimado: #8C8C96;
+    --estimado: #8BA398;
 
     /* Tons translúcidos, escritos como rgba literal (Task 139).
        O modificador /NN do Tailwind NÃO funciona neste projeto: os tokens
@@ -80,20 +82,20 @@ body {
     --superficie-sutil: rgba(255, 255, 255, 0.025);
 
     /* Estados de cursor sobre um controle. `--muted` e `--accent` têm o MESMO
-       valor neste tema (#232328), então `hover:bg-accent` sobre `bg-muted` não
+       valor neste tema (#16261E), então `hover:bg-accent` sobre `bg-muted` não
        muda nada — armadilha que a Task 139 encontrou. Estes existem para o
        realce ser de fato visível. */
-    --controle-hover: #32323A;
+    --controle-hover: #24392E;
     --vencido-hover: #FF8FA0;
 
     /* Estados de cursor dos componentes base. Mesma razão dos de cima: o
        shadcn usa `hover:bg-primary/90` e similares, que aqui não geram CSS —
        todo botão primário do app ficava sem realce nenhum. */
-    --primary-hover: #DEDEE1;
+    --primary-hover: #D9E3DD;
     --destructive-hover: #A81C1C;
     --linha-hover: rgba(255, 255, 255, 0.045);
     --periodo-hover: #313152;
-    --esqueleto: rgba(244, 244, 245, 0.14);
+    --esqueleto: rgba(241, 246, 243, 0.14);
     --alerta-fundo: rgba(200, 34, 34, 0.08);
     --alerta-borda: rgba(200, 34, 34, 0.35);
 
@@ -104,6 +106,23 @@ body {
        Os --alerta-* acima são VERMELHOS e significam erro; dado incompleto
        não é erro, e reusá-los diria a coisa errada com a cor. */
     --atencao: #FBBF24;
+
+    /* Redesenho da Visão mensal (M41, Design §32.1). Vários repetem valores já
+       presentes e ganham nome próprio pela mesma razão da régua abaixo.
+       --texto-alerta serve ao app inteiro: é o vermelho para TEXTO (erro, valor
+       negativo). --destructive é fundo de botão e, como texto, fica em 3,2:1
+       sobre o card, abaixo do mínimo de 4,5:1. */
+    --texto-secundario: #A5B8AE;
+    --texto-alerta: #FDA4AF;
+    --realce: #1F3429;
+    --realce-hover: #314C3F;
+    --borda-campo: #314C3F;
+    --circulo-pendente: #678376;
+    --foco: #A5B4FC;
+    --barra-gasto: #FB7185;
+    --barra-previsto-fundo: #4A2B33;
+    --barra-investido: #60A5FA;
+    --barra-livre: #4ADE80;
 
     /* Régua do percentual do disponível na Projeção (Design §14.4). Quatro
        repetem hexadecimais já presentes na paleta, mas ganham nome próprio: a
