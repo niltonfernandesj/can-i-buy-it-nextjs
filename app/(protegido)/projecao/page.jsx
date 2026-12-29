@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { comporMes } from "@/lib/projecao";
+import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { ProjecaoClient } from "./projecao-client";
 
@@ -23,18 +24,17 @@ function janela12Meses(hoje) {
 
 export default async function ProjecaoPage() {
   const hoje = new Date();
+  await lancarReceitasPendentes(hoje); // antes das consultas (Design §38.3)
   const pares = janela12Meses(hoje);
 
   const janelaOr = pares.map(({ mesReferencia, anoReferencia }) => ({ mesReferencia, anoReferencia }));
 
-  const [transacoes, valoresPadrao, consolidacoesReceita, consolidacoesDespesa, cartoes] =
-    await Promise.all([
-      db.transacao.findMany({ where: { OR: janelaOr }, include: { conta: true } }),
-      db.valorPadrao.findMany(),
-      db.consolidacaoReceitaPadrao.findMany({ where: { OR: janelaOr } }),
-      db.consolidacaoDespesaPadrao.findMany({ where: { OR: janelaOr } }),
-      db.conta.findMany({ where: { tipo: "CARTAO_CREDITO" } }),
-    ]);
+  const [transacoes, valoresPadrao, consolidacoes, cartoes] = await Promise.all([
+    db.transacao.findMany({ where: { OR: janelaOr }, include: { conta: true } }),
+    db.valorPadrao.findMany(),
+    db.consolidacaoValorPadrao.findMany({ where: { OR: janelaOr } }),
+    db.conta.findMany({ where: { tipo: "CARTAO_CREDITO" } }),
+  ]);
 
   const meses = pares.map(({ mesReferencia, anoReferencia }) =>
     comporMes({
@@ -42,8 +42,7 @@ export default async function ProjecaoPage() {
       anoReferencia,
       transacoes,
       valoresPadrao,
-      consolidacoesReceita,
-      consolidacoesDespesa,
+      consolidacoes,
       cartoes,
       hoje,
     })

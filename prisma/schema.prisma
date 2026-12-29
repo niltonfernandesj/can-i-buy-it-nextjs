@@ -117,6 +117,9 @@ model Conta {
   // como já acontece com contaInvestimentoId em Transacao.
   ativos     Ativo[]                 @relation("AtivosDaConta")
   movimentos MovimentoInvestimento[] @relation("MovimentosDaConta")
+
+  // Receitas padrão que caem nesta conta (M48) — só CONTA_CORRENTE.
+  valoresPadrao ValorPadrao[]
 }
 
 model Transacao {
@@ -156,7 +159,7 @@ model Transacao {
 
   criadoEm DateTime @default(now())
 
-  consolidacaoDespesa ConsolidacaoDespesaPadrao?
+  consolidacao ConsolidacaoValorPadrao?
 
   @@index([usuarioId])
   @@index([contaId])
@@ -174,25 +177,33 @@ model ValorPadrao {
   valor       Decimal // sempre positivo; sinal é dado pelo `tipo`
   tipo        TipoTransacao // ENTRADA (receita padrão) | SAIDA (despesa padrão)
   meio        MeioPagamento? // obrigatório quando tipo = SAIDA; null quando ENTRADA
-  // Anulável: obrigatória quando tipo = SAIDA, null quando ENTRADA — a regra
-  // é da aplicação, não do banco (pré-preenche a consolidação de despesa, Task 79).
+  // Obrigatória pela aplicação, não pelo banco: há receitas anteriores ao M48
+  // sem ela. Vai para o lançamento que o item gera.
   categoriaId String?
   categoria   Categoria?     @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
 
   criadoEm DateTime @default(now())
 
+  // Só ENTRADA (M48, Design §38.1): o que o lançamento automático precisa saber.
+  // Null em despesa e em receita cadastrada antes do M48 e ainda não completada.
+  contaId   String?
+  conta     Conta?  @relation(fields: [contaId], references: [id], onDelete: Restrict)
+  diaDoMes  Int? // 1-31; nos meses mais curtos, o último dia
+  mesInicio Int? // 1-12
+  anoInicio Int?
+  mesFim    Int? // 1-12; null = sem fim
+  anoFim    Int?
+
+  consolidacoes        ConsolidacaoValorPadrao[]
   consolidacoesReceita ConsolidacaoReceitaPadrao[]
-  consolidacoesDespesa ConsolidacaoDespesaPadrao[]
 
   @@index([usuarioId])
   @@index([categoriaId])
+  @@index([contaId])
 }
 
-// Ajuste pontual de um item de receita padrão pra um mês específico
-// (spec-01 §3.8, spec-02 §13.5) — substitui ValorPadrao.valor só naquele
-// mês, sem tocar no item nem nos demais meses. Renomeado de
-// ConsolidacaoValorPadrao na Task 76, quando ConsolidacaoDespesaPadrao
-// (Task 78) tornou o nome genérico ambíguo.
+// FORA DE USO desde o M48: nada mais lê nem grava aqui. Sai na Task 179, num
+// deploy separado, porque a migration roda com a versão anterior ainda no ar.
 model ConsolidacaoReceitaPadrao {
   id            String      @id @default(cuid())
   valorPadraoId String
@@ -208,10 +219,13 @@ model ConsolidacaoReceitaPadrao {
   @@index([mesReferencia, anoReferencia])
 }
 
-// Marca que um item de despesa padrão no débito foi resolvido num mês
-// (spec-01 §3.9, spec-02 §13.6). Diferente da consolidação de receita, esta
-// gera um lançamento real — daí o vínculo com Transacao.
-model ConsolidacaoDespesaPadrao {
+// Marca que um valor padrão foi resolvido num mês e aponta para o lançamento
+// que ele gerou: a despesa no débito quando é paga (spec-01 §3.9), a receita
+// quando o app é aberto no mês ou o mês é ajustado (spec-01 §3.31).
+//
+// O @@map guarda o nome antigo da tabela: renomeá-la derrubaria a versão no ar
+// durante o deploy (Design §38.1).
+model ConsolidacaoValorPadrao {
   id            String      @id @default(cuid())
   valorPadraoId String
   valorPadrao   ValorPadrao @relation(fields: [valorPadraoId], references: [id])
@@ -219,8 +233,8 @@ model ConsolidacaoDespesaPadrao {
   mesReferencia Int // 1-12
   anoReferencia Int
 
-  // null = consolidado por R$ 0 ("não precisei pagar neste mês"), sem
-  // lançamento. Quando presente, o valor vem da própria transação — sem
+  // null = resolvido sem lançamento: a despesa que não precisou ser paga (R$ 0)
+  // ou a receita não recebida. Quando presente, o valor vem da própria transação — sem
   // coluna `valor` aqui, pra não existir duas fontes de verdade.
   transacaoId String?    @unique
   transacao   Transacao? @relation(fields: [transacaoId], references: [id], onDelete: Cascade)
@@ -229,6 +243,7 @@ model ConsolidacaoDespesaPadrao {
 
   @@unique([valorPadraoId, mesReferencia, anoReferencia])
   @@index([mesReferencia, anoReferencia])
+  @@map("ConsolidacaoDespesaPadrao")
 }
 
 // Uma posição de renda fixa dentro de uma conta de investimento (M29,

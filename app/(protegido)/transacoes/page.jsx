@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { TransacoesClient } from "./transacoes-client";
 
@@ -6,6 +7,9 @@ import { TransacoesClient } from "./transacoes-client";
 export const dynamic = "force-dynamic";
 
 export default async function TransacoesPage() {
+  const hoje = new Date();
+  await lancarReceitasPendentes(hoje); // antes das consultas (Design §38.3)
+
   const [transacoesRaw, contas, categorias] = await Promise.all([
     db.transacao.findMany({
       include: { conta: true, contaInvestimento: true, categoria: true },
@@ -22,8 +26,6 @@ export default async function TransacoesPage() {
     ...t,
     valor: Number(t.valor),
   }));
-
-  const hoje = new Date();
 
   return (
     <Conteiner>

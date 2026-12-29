@@ -6,6 +6,8 @@ import {
 } from "@/lib/consolidacao";
 import { comporMes, debitoAindaEstimavel } from "@/lib/projecao";
 import { db } from "@/lib/db";
+import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
+import { montarReceitasDoMes } from "@/lib/receita-padrao";
 import { montarFaturas } from "@/lib/faturas-mes";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { VisaoMensalClient } from "./visao-mensal-client";
@@ -28,6 +30,9 @@ export default async function VisaoMensalPage({ searchParams }) {
   const mes = Number.isInteger(mesParam) && mesParam >= 1 && mesParam <= 12 ? mesParam : atual.mes;
   const ano = Number.isInteger(anoParam) && anoParam >= 2000 && anoParam <= 2100 ? anoParam : atual.ano;
 
+  const hoje = new Date();
+  await lancarReceitasPendentes(hoje); // antes das consultas (Design §38.3)
+
   const [
     entradas,
     saidasDebito,
@@ -35,8 +40,7 @@ export default async function VisaoMensalPage({ searchParams }) {
     investimentos,
     transacoesDoMes,
     valoresPadrao,
-    consolidacoesReceita,
-    consolidacoesDespesa,
+    consolidacoes,
     ultimosPagamentos,
     cartoes,
     contasCorrentes,
@@ -51,11 +55,10 @@ export default async function VisaoMensalPage({ searchParams }) {
       include: { conta: true, categoria: true },
     }),
     db.valorPadrao.findMany({ orderBy: { criadoEm: "asc" } }),
-    db.consolidacaoReceitaPadrao.findMany({ where: { mesReferencia: mes, anoReferencia: ano } }),
-    db.consolidacaoDespesaPadrao.findMany({ where: { mesReferencia: mes, anoReferencia: ano } }),
+    db.consolidacaoValorPadrao.findMany({ where: { mesReferencia: mes, anoReferencia: ano } }),
     // Última conta usada em cada despesa padrão (Design §32.6): o mês de
     // referência mais recente em que ela foi paga. R$ 0,00 não teve conta.
-    db.consolidacaoDespesaPadrao.findMany({
+    db.consolidacaoValorPadrao.findMany({
       where: { transacaoId: { not: null } },
       orderBy: [{ anoReferencia: "desc" }, { mesReferencia: "desc" }],
       distinct: ["valorPadraoId"],
@@ -75,28 +78,23 @@ export default async function VisaoMensalPage({ searchParams }) {
     anoReferencia: ano,
     transacoes: transacoesDoMes,
     valoresPadrao,
-    consolidacoesReceita,
-    consolidacoesDespesa,
+    consolidacoes,
     cartoes,
-    hoje: new Date(),
+    hoje,
   });
 
   const totalInvestimentos = investimentos.reduce((soma, i) => soma + Number(i.valor), 0);
 
-  // Só a Visão mensal precisa do detalhe por item (Design §13.5) — a
-  // Projeção consome só composicao.entradas.total, que comporMes já resolve.
-  const itensReceitaPadrao = valoresPadrao
-    .filter((v) => v.tipo === "ENTRADA")
-    .map((item) => {
-      const consolidacao = consolidacoesReceita.find((c) => c.valorPadraoId === item.id);
-      return {
-        id: item.id,
-        descricao: item.descricao,
-        valorPadrao: Number(item.valor),
-        valor: Number(consolidacao ? consolidacao.valor : item.valor),
-        consolidado: Boolean(consolidacao),
-      };
-    });
+  // Só a Visão mensal precisa do detalhe por item (Design §38.5) — a Projeção
+  // consome só composicao.entradas.total, que comporMes já resolve.
+  const itensReceitaPadrao = montarReceitasDoMes({
+    valoresPadrao,
+    consolidacoes,
+    transacoes: transacoesDoMes,
+    mes,
+    ano,
+    hoje,
+  });
 
   // Checklist de despesas padrão no débito (Requisitos 3.9, Design §13.6) —
   // mesmo espírito de itensReceitaPadrao, com o estado adicional de "resolvido
@@ -105,7 +103,7 @@ export default async function VisaoMensalPage({ searchParams }) {
   const itensDespesaPadraoDebito = valoresPadrao
     .filter((v) => v.tipo === "SAIDA" && v.meio === "DEBITO")
     .map((item) => {
-      const registro = consolidacoesDespesa.find((c) => c.valorPadraoId === item.id);
+      const registro = consolidacoes.find((c) => c.valorPadraoId === item.id);
       const transacao = registro?.transacaoId
         ? transacoesDoMes.find((t) => t.id === registro.transacaoId)
         : null;
@@ -125,13 +123,13 @@ export default async function VisaoMensalPage({ searchParams }) {
       };
     });
 
-  const mesEncerrado = !debitoAindaEstimavel(mes, ano, new Date());
+  const mesEncerrado = !debitoAindaEstimavel(mes, ano, hoje);
 
   const faturas = montarFaturas({
     transacoes: comValorNumerico(saidasCredito),
     mes,
     ano,
-    hoje: new Date(),
+    hoje,
   });
 
   return (
