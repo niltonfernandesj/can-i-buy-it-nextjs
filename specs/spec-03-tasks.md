@@ -2059,6 +2059,8 @@ Ajustes pedidos pelo usuário depois de ver o M41 pronto, avaliados no mesmo moc
 
 **Task 165. Data da compra e tag de parcela em Faturas**
 
+✅ **Concluída** — commit `01a8fe5`
+
 `components/visao-mensal/linha-lancamento.jsx` e `faturas.jsx`. Requisitos §3.25.4, Design §32.6 e §32.10.
 
 - Toda compra mostra a data da compra. Na parcela, é a da compra original, com a tag "5 de 10" antes dela.
