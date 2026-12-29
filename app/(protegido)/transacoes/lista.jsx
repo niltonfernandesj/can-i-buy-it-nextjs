@@ -58,7 +58,7 @@ function Linha({ transacao: t, onAbrir }) {
         data,
         ...local,
       ].join(", ")}
-      onClick={() => onAbrir(t)}
+      onClick={(e) => onAbrir(t, e.currentTarget)}
       className={cn(
         "group -mx-2.5 block w-[calc(100%+20px)] rounded-xl px-2.5 py-2 text-left text-[15px] leading-[1.4] hover:bg-muted",
         CLASSE_FOCO,

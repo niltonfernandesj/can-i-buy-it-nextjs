@@ -18,7 +18,11 @@ export function TransacoesClient({ transacoes, contas, categorias, mesAtual, ano
   const [busca, setBusca] = useState("");
   const [filtros, setFiltros] = useState(SEM_FILTRO);
   const [verProximos, setVerProximos] = useState(false);
+  // Separado de `detalheAberto` para o conteúdo não sumir antes de a janela
+  // terminar de fechar.
   const [transacaoSelecionada, setTransacaoSelecionada] = useState(null);
+  const [detalheAberto, setDetalheAberto] = useState(false);
+  const abridorRef = useRef(null);
 
   // A chave muda só no arrasto, para repetir o deslize; pelas setas a lista
   // troca sem animação, como na Visão mensal.
@@ -93,8 +97,14 @@ export function TransacoesClient({ transacoes, contas, categorias, mesAtual, ano
   if (buscando) mensagemVazia = `Nada encontrado para “${busca.trim()}”.`;
   else if (filtrando) mensagemVazia = `Nenhum lançamento com esses filtros em ${nomeMes}.`;
 
+  function abrirDetalhe(transacao, linha) {
+    abridorRef.current = linha;
+    setTransacaoSelecionada(transacao);
+    setDetalheAberto(true);
+  }
+
   function aposMudanca() {
-    setTransacaoSelecionada(null);
+    setDetalheAberto(false);
     router.refresh();
   }
 
@@ -141,7 +151,7 @@ export function TransacoesClient({ transacoes, contas, categorias, mesAtual, ano
               encontradas={encontradas}
               mostrarSoma={buscando || filtrando}
               mensagemVazia={mensagemVazia}
-              onAbrir={setTransacaoSelecionada}
+              onAbrir={abrirDetalhe}
             />
           </div>
         </div>
@@ -153,9 +163,10 @@ export function TransacoesClient({ transacoes, contas, categorias, mesAtual, ano
         transacao={transacaoSelecionada}
         contas={contas}
         categorias={categorias}
-        open={!!transacaoSelecionada}
-        onOpenChange={(open) => !open && setTransacaoSelecionada(null)}
+        open={detalheAberto}
+        onOpenChange={setDetalheAberto}
         onFechar={aposMudanca}
+        abridorRef={abridorRef}
       />
     </>
   );

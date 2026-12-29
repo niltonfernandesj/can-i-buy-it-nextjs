@@ -6,6 +6,15 @@ import { formatarDataCurta, formatarMesReferencia, hojeISO } from "@/lib/datas";
 import { TIPO_LABELS } from "@/lib/categorias";
 import { TIPO_CONTA_LABELS, TIPO_CONTA_ICONES } from "@/lib/contas";
 import { CampoValor } from "@/components/campo-valor";
+import {
+  CLASSE_BOTAO_CANCELAR,
+  CLASSE_BOTAO_PRINCIPAL,
+  CLASSE_CAMPO,
+  CLASSE_ERRO,
+  CLASSE_NOTA,
+  CLASSE_ROTULO,
+} from "@/components/visao-mensal/formulario";
+import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +26,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+
+const CLASSE_BOTAO_DESTRUTIVO = cn("h-11 rounded-[12px] px-4 text-[14px] font-semibold", CLASSE_FOCO);
 
 function paraISO(data) {
   const d = new Date(data);
@@ -35,10 +47,10 @@ function CamposCompletos({ form, setForm, contas }) {
 
   return (
     <>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="edit-tipo">Tipo</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="edit-tipo" className={CLASSE_ROTULO}>Tipo</Label>
         <Select value={form.tipo} onValueChange={(tipo) => setForm({ ...form, tipo })}>
-          <SelectTrigger id="edit-tipo">
+          <SelectTrigger id="edit-tipo" className={CLASSE_CAMPO}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -51,10 +63,10 @@ function CamposCompletos({ form, setForm, contas }) {
         </Select>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="edit-conta">Conta</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="edit-conta" className={CLASSE_ROTULO}>Conta</Label>
         <Select value={form.contaId} onValueChange={(contaId) => setForm({ ...form, contaId })}>
-          <SelectTrigger id="edit-conta">
+          <SelectTrigger id="edit-conta" className={CLASSE_CAMPO}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -76,11 +88,13 @@ function CamposCompletos({ form, setForm, contas }) {
         </Select>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="edit-data">Data</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="edit-data" className={CLASSE_ROTULO}>Data</Label>
         <Input
           id="edit-data"
           type="date"
+          // Em `flex`, o ícone do calendário sai cortado.
+          className={cn(CLASSE_CAMPO, "block")}
           required
           // Condicional: um aporte não pode ir para o futuro (Requisitos
           // §3.13.5), mas uma saída comum agendada é legítima e a Projeção
@@ -97,13 +111,13 @@ function CamposCompletos({ form, setForm, contas }) {
           fica, condicionado ao que a transação **já é**, para dar como
           corrigir a corretora de um aporte existente. */}
       {ehContaCorrente && form.ehInvestimento && (
-        <div className="flex flex-col gap-2 rounded-md border p-4">
-          <Label htmlFor="edit-contaInvestimentoId">Conta de investimento</Label>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="edit-contaInvestimentoId" className={CLASSE_ROTULO}>Conta de investimento</Label>
           <Select
             value={form.contaInvestimentoId}
             onValueChange={(v) => setForm({ ...form, contaInvestimentoId: v })}
           >
-            <SelectTrigger id="edit-contaInvestimentoId">
+            <SelectTrigger id="edit-contaInvestimentoId" className={CLASSE_CAMPO}>
               <SelectValue placeholder="Selecione" />
             </SelectTrigger>
             <SelectContent>
@@ -136,26 +150,43 @@ function ConfirmarExclusao({ transacao, ehParcela, ehLinhaBloqueada, onVoltar, o
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">
+    <div className="flex flex-col gap-3.5">
+      <p className={CLASSE_NOTA}>
         {ehParcela &&
           `Esta é a parcela ${transacao.numeroParcela} de ${transacao.totalParcelas}. Apagar só esta parcela, ou também as parcelas restantes desta compra?`}
         {!ehLinhaBloqueada && "Esta ação não pode ser desfeita."}
       </p>
 
-      <DialogFooter>
-        <Button type="button" variant="outline" onClick={onVoltar} disabled={carregando}>
+      {/* No celular os três botões não cabem numa linha: empilhados, com
+          "Voltar" por último. */}
+      <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
+        <button
+          type="button"
+          onClick={onVoltar}
+          disabled={carregando}
+          className={CLASSE_BOTAO_CANCELAR}
+        >
           Voltar
-        </Button>
+        </button>
         {ehLinhaBloqueada && (
-          <Button variant="destructive" onClick={() => apagar(true)} disabled={carregando}>
+          <Button
+            variant="destructive"
+            className={CLASSE_BOTAO_DESTRUTIVO}
+            onClick={() => apagar(true)}
+            disabled={carregando}
+          >
             Apagar esta e as restantes
           </Button>
         )}
-        <Button variant="destructive" onClick={() => apagar(false)} disabled={carregando}>
+        <Button
+          variant="destructive"
+          className={CLASSE_BOTAO_DESTRUTIVO}
+          onClick={() => apagar(false)}
+          disabled={carregando}
+        >
           {ehLinhaBloqueada ? "Apagar só esta" : "Apagar"}
         </Button>
-      </DialogFooter>
+      </div>
     </div>
   );
 }
@@ -225,14 +256,14 @@ function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onAp
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <p className="text-sm text-muted-foreground">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+      <p className={CLASSE_NOTA}>
         Data do lançamento: {formatarDataCurta(transacao.dataCompra)} · Mês de referência:{" "}
         {formatarMesReferencia(transacao.mesReferencia, transacao.anoReferencia)}
       </p>
 
       {ehParcela && (
-        <p className="text-sm text-muted-foreground">
+        <p className={CLASSE_NOTA}>
           Parcela {transacao.numeroParcela} de {transacao.totalParcelas} — conta, data e tipo não
           são editáveis numa parcela.
         </p>
@@ -243,6 +274,9 @@ function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onAp
       <CampoValor
         id="edit-valor"
         label={ehParcela ? "Valor da parcela" : "Valor"}
+        className="gap-1.5"
+        classeCampo={CLASSE_CAMPO}
+        classeRotulo={CLASSE_ROTULO}
         valorCentavos={form.valorCentavos}
         onChange={(valorCentavos) => setForm({ ...form, valorCentavos })}
       />
@@ -251,13 +285,13 @@ function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onAp
           vez de aparecer vazio. Um select em branco convidaria a preencher o
           que a regra manda deixar nulo. */}
       {!form.ehInvestimento && (
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="edit-categoria">Categoria</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="edit-categoria" className={CLASSE_ROTULO}>Categoria</Label>
         <Select
           value={form.categoriaId}
           onValueChange={(categoriaId) => setForm({ ...form, categoriaId })}
         >
-          <SelectTrigger id="edit-categoria">
+          <SelectTrigger id="edit-categoria" className={CLASSE_CAMPO}>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -277,10 +311,11 @@ function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onAp
       </div>
       )}
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="edit-descricao">Descrição</Label>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="edit-descricao" className={CLASSE_ROTULO}>Descrição</Label>
         <Input
           id="edit-descricao"
+          className={CLASSE_CAMPO}
           required
           value={form.descricao}
           onChange={(e) => setForm({ ...form, descricao: e.target.value })}
@@ -288,37 +323,71 @@ function DetalheTransacaoConteudo({ transacao, contas, categorias, onSalvo, onAp
       </div>
 
       {podePropagar && (
-        <div className="flex items-center gap-2">
+        <div className="flex min-h-11 items-center gap-2.5">
           <Checkbox
             id="edit-propagar"
             checked={form.propagarParaRestantes}
             onCheckedChange={(v) => setForm({ ...form, propagarParaRestantes: v })}
           />
-          <Label htmlFor="edit-propagar">Aplicar às parcelas restantes desta compra</Label>
+          <Label htmlFor="edit-propagar" className="text-[14px] font-normal leading-[1.4]">Aplicar às parcelas restantes desta compra</Label>
         </div>
       )}
 
-      {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
+      {erro && <p className={CLASSE_ERRO}>{erro}</p>}
 
-      <DialogFooter className="sm:justify-between">
-        <Button type="button" variant="destructive" onClick={() => setModo("confirmarExclusao")}>
+      <div className="flex justify-between gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => setModo("confirmarExclusao")}
+          className={cn(
+            "h-11 rounded-[10px] px-1 text-[14px] text-texto-alerta transition-colors hover:text-foreground",
+            CLASSE_FOCO,
+          )}
+        >
           Apagar
-        </Button>
-        <Button type="submit" disabled={carregando}>
+        </button>
+        <button type="submit" disabled={carregando} className={CLASSE_BOTAO_PRINCIPAL}>
           {carregando ? "Salvando..." : "Salvar"}
-        </Button>
-      </DialogFooter>
+        </button>
+      </div>
     </form>
   );
 }
 
-export function DetalheTransacaoDialog({ transacao, contas, categorias, open, onOpenChange, onFechar }) {
+// Preso à base no celular, centralizado no computador (Design §33.5). As
+// classes de animação desfazem as do DialogContent, que partem do centro.
+const CLASSE_JANELA = cn(
+  "max-h-[90dvh] gap-3.5 overflow-y-auto border-borda-campo bg-card px-5 pt-4 leading-[1.4]",
+  "rounded-b-none rounded-t-[24px] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:rounded-b-none sm:rounded-t-[24px]",
+  "max-md:bottom-0 max-md:left-0 max-md:top-auto max-md:max-w-none max-md:translate-x-0 max-md:translate-y-0 max-md:border-x-0 max-md:border-b-0",
+  "max-md:data-[state=open]:slide-in-from-left-0 max-md:data-[state=open]:slide-in-from-bottom-full max-md:data-[state=open]:zoom-in-100",
+  "max-md:data-[state=closed]:slide-out-to-left-0 max-md:data-[state=closed]:slide-out-to-bottom-full max-md:data-[state=closed]:zoom-out-100",
+  "md:max-w-[480px] md:rounded-[24px] md:px-6 md:pb-6",
+);
+
+export function DetalheTransacaoDialog({
+  transacao,
+  contas,
+  categorias,
+  open,
+  onOpenChange,
+  onFechar,
+  abridorRef,
+}) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Detalhe da transação</DialogTitle>
-        </DialogHeader>
+      <DialogContent
+        aria-describedby={undefined}
+        className={CLASSE_JANELA}
+        // Sem um Trigger do Radix, o foco se perderia ao fechar.
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          abridorRef.current?.focus();
+        }}
+      >
+        <DialogTitle className="flex min-h-9 items-center text-[18px] leading-[1.4] tracking-normal">
+          Detalhe da transação
+        </DialogTitle>
         {transacao && (
           <DetalheTransacaoConteudo
             key={transacao.id}
