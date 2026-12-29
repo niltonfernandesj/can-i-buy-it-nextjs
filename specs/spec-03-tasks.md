@@ -2073,9 +2073,9 @@ O valor do Disponível também mudou neste marco (46 a 60 px no computador, peso
 
 ---
 
-### M43 — Redesenho de Transações
+### M43 — Redesenho de Transações ✅
 
-**Status:** em andamento. Requisitos §3.26, Design §33.
+**Status:** ✅ **concluído.** Requisitos §3.26, Design §33.
 
 Lista legível no celular, um mês por vez, com a busca em todos os meses. Mock na versão `1798562978-bb7a`. Vale a mesma regra do M41: layout se prova por medida, contra o Design §33.6, em 1280, 800 e 390 px.
 
@@ -2111,6 +2111,8 @@ Lista legível no celular, um mês por vez, com a busca em todos os meses. Mock 
 ---
 
 **Task 168. Detalhe da transação**
+
+✅ **Concluída** — commit `bffd38c`
 
 `app/(protegido)/transacoes/detalhe-transacao.jsx`. Requisitos §3.26.2, Design §33.5.
 
