@@ -17,11 +17,19 @@ export const CLASSE_LINHA = cn(
 
 // O cabeçalho é igual em todos: título, total e divisória. Dentro do bloco, a
 // divisória separa tipos de informação, nunca itens iguais.
-export function Bloco({ titulo, total, children }) {
+export function Bloco({ titulo, Icone, corIcone, total, children }) {
   return (
     <section aria-label={titulo} className="rounded-[20px] bg-card px-5 py-2 leading-[1.4]">
       <div className="flex items-baseline justify-between gap-3 border-b py-2.5">
-        <h2 className="text-[16px] font-semibold leading-[1.4]">{titulo}</h2>
+        <h2 className="text-[16px] font-semibold leading-[1.4]">
+          {/* Inline: como item flex, deslocaria a linha de base e o total. */}
+          <Icone
+            aria-hidden="true"
+            strokeWidth={1.8}
+            className={cn("mr-2 inline h-[18px] w-[18px] align-[-3px]", corIcone)}
+          />
+          {titulo}
+        </h2>
         {/* Negativo é estorno: a favor do usuário, em verde (Design §8.3.17). */}
         <span
           className={cn(

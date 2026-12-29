@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil } from "lucide-react";
+import { ArrowDownCircle, Pencil } from "lucide-react";
 import {
   Bloco,
   CLASSE_LINHA,
@@ -21,7 +21,7 @@ export function Entradas({ mes, ano, total, receitas, outrasEntradas }) {
   const [verOutras, setVerOutras] = useState(false);
 
   return (
-    <Bloco titulo="Entradas" total={total}>
+    <Bloco titulo="Entradas" Icone={ArrowDownCircle} corIcone="text-entrada" total={total}>
       {receitas.map((item) => {
         const aberta = formularioId === item.id;
         return (

@@ -10,6 +10,7 @@ import {
 } from "@/components/visao-mensal/bloco";
 import { FormularioDespesa } from "@/components/visao-mensal/formulario-despesa";
 import { LinhaLancamento } from "@/components/visao-mensal/linha-lancamento";
+import { TIPO_CONTA_ICONES } from "@/lib/contas";
 import { formatarDiaMes } from "@/lib/datas";
 import { formatarReais } from "@/lib/moeda";
 import { cn } from "@/lib/utils";
@@ -107,7 +108,7 @@ export function SaidasDebito({
   );
 
   return (
-    <Bloco titulo="Saídas no débito" total={total}>
+    <Bloco titulo="Saídas no débito" Icone={TIPO_CONTA_ICONES.CONTA_CORRENTE} corIcone="text-barra-gasto" total={total}>
       {pendentes.length > 0 && (
         <h3 className="pb-1 pt-3.5 text-[14px] leading-[1.4] tabular-nums text-texto-secundario">
           {mesEncerrado

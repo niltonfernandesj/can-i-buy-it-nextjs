@@ -1,3 +1,4 @@
+import { PiggyBank } from "lucide-react";
 import { Bloco, MensagemBloco } from "@/components/visao-mensal/bloco";
 import { formatarDiaMes } from "@/lib/datas";
 import { formatarReais } from "@/lib/moeda";
@@ -6,7 +7,7 @@ import { formatarReais } from "@/lib/moeda";
 // consulta: os aportes ficam sempre à mostra, e a linha não é um botão.
 export function Investimentos({ total, aportes }) {
   return (
-    <Bloco titulo="Investimentos" total={total}>
+    <Bloco titulo="Investimentos" Icone={PiggyBank} corIcone="text-investimento" total={total}>
       {aportes.map((aporte) => (
         <div
           key={aporte.id}

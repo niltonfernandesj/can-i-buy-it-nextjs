@@ -8,7 +8,9 @@ import {
   editarValorPadrao,
   apagarValorPadrao,
 } from "@/lib/actions/valores-padrao";
+import { MEIO_ICONES } from "@/lib/contas";
 import { formatarReais } from "@/lib/moeda";
+import { cn } from "@/lib/utils";
 import { CampoValor } from "@/components/campo-valor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +25,20 @@ import {
 } from "@/components/ui/select";
 
 const MEIO_LABELS = { CREDITO: "Crédito", DEBITO: "Débito" };
+
+function Meio({ meio, className }) {
+  const Icone = MEIO_ICONES[meio];
+  return (
+    <span className="whitespace-nowrap">
+      <Icone
+        aria-hidden="true"
+        strokeWidth={1.8}
+        className={cn("inline h-3.5 w-3.5 align-[-2px]", className)}
+      />
+      {MEIO_LABELS[meio]}
+    </span>
+  );
+}
 
 const FORM_INICIAL = { descricao: "", valorCentavos: 0, meio: "DEBITO", categoriaId: "" };
 
@@ -84,8 +100,12 @@ function FormularioInline({ tipo, valorInicial, categorias, onCancelar, onSalvar
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="DEBITO">Débito</SelectItem>
-                <SelectItem value="CREDITO">Crédito</SelectItem>
+                <SelectItem value="DEBITO">
+                  <Meio meio="DEBITO" className="mr-2" />
+                </SelectItem>
+                <SelectItem value="CREDITO">
+                  <Meio meio="CREDITO" className="mr-2" />
+                </SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -132,7 +152,13 @@ function LinhaValorPadrao({ item, ehDespesa, onEditar, onApagar }) {
         <p className="text-sm font-medium">{item.descricao}</p>
         <p className="text-xs text-muted-foreground">
           {formatarReais(item.valor)}
-          {ehDespesa && ` · ${MEIO_LABELS[item.meio]} · ${item.categoria?.nome ?? "—"}`}
+          {ehDespesa && (
+            <>
+              {" · "}
+              <Meio meio={item.meio} className="mr-1" />
+              {` · ${item.categoria?.nome ?? "—"}`}
+            </>
+          )}
         </p>
       </div>
       <div className="flex items-center gap-1">

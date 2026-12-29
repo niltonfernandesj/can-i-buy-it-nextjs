@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Bloco, CLASSE_LINHA, MensagemBloco, Seta } from "@/components/visao-mensal/bloco";
 import { LinhaLancamento } from "@/components/visao-mensal/linha-lancamento";
+import { TIPO_CONTA_ICONES } from "@/lib/contas";
 import { formatarDiaMes } from "@/lib/datas";
 import { valorComSinal } from "@/lib/estorno";
 import { formatarReais } from "@/lib/moeda";
@@ -69,7 +70,7 @@ export function Faturas({ faturas, composicaoCredito }) {
   const previsto = emCentavos(composicaoCredito.estimado);
 
   return (
-    <Bloco titulo="Faturas" total={total}>
+    <Bloco titulo="Faturas" Icone={TIPO_CONTA_ICONES.CARTAO_CREDITO} corIcone="text-barra-gasto" total={total}>
       {faturas.map((fatura) => (
         <Fatura key={fatura.contaId} fatura={fatura} />
       ))}

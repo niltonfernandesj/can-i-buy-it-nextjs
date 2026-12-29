@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ListFilter, Search, X } from "lucide-react";
+import { IconeConta } from "@/components/icone-conta";
 import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import { CLASSE_BOTAO_PRINCIPAL, CLASSE_CAMPO } from "@/components/visao-mensal/formulario";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { MODALIDADE_LABELS } from "@/lib/contas";
 import { cn } from "@/lib/utils";
 
 // Card só no computador; no celular os controles ficam sobre o fundo.
@@ -63,6 +65,11 @@ function CampoBusca({ busca, onBusca }) {
   );
 }
 
+// Só as contas têm modalidade; categoria usa os mesmos controles sem ela.
+function nomeCompleto({ nome, modalidade }) {
+  return modalidade ? `${nome} (${modalidade})` : nome;
+}
+
 function CampoFiltro({ rotulo, rotuloTodas, opcoes, valor, onMudar }) {
   return (
     <div className="hidden min-w-0 md:block md:flex-[1_1_150px]">
@@ -74,7 +81,9 @@ function CampoFiltro({ rotulo, rotuloTodas, opcoes, valor, onMudar }) {
           <SelectItem value={TODAS}>{rotuloTodas}</SelectItem>
           {opcoes.map((o) => (
             <SelectItem key={o.id} value={o.id}>
+              {o.modalidade && <IconeConta tipo={o.tipo} />}
               {o.nome}
+              {o.modalidade && <span className="sr-only"> ({o.modalidade})</span>}
               {o.ativa === false && (
                 <span className="ml-2 text-xs text-muted-foreground">(inativa)</span>
               )}
@@ -98,6 +107,7 @@ function Opcoes({ titulo, opcoes, valor, onMudar }) {
               key={o.id}
               type="button"
               aria-pressed={escolhida}
+              aria-label={`${nomeCompleto(o)}${o.ativa === false ? " (inativa)" : ""}`}
               onClick={() => onMudar(escolhida ? null : o.id)}
               className={cn(
                 "min-h-11 max-w-full rounded-full border px-3.5 text-[14px] leading-[1.4] [overflow-wrap:anywhere]",
@@ -107,6 +117,7 @@ function Opcoes({ titulo, opcoes, valor, onMudar }) {
                   : "border-borda-campo hover:bg-realce",
               )}
             >
+              {o.modalidade && <IconeConta tipo={o.tipo} />}
               {o.nome}
               {o.ativa === false && " (inativa)"}
             </button>
@@ -172,12 +183,14 @@ export function Filtros({
 }) {
   // Conta de investimento nunca é a conta principal de um lançamento: o
   // filtro por ela daria sempre vazio.
-  const contasFiltraveis = contas.filter((c) => c.tipo !== "CONTA_INVESTIMENTO");
+  const contasFiltraveis = contas
+    .filter((c) => c.tipo !== "CONTA_INVESTIMENTO")
+    .map((c) => ({ ...c, modalidade: MODALIDADE_LABELS[c.tipo] }));
   const mudarConta = (contaId) => onFiltros({ ...filtros, contaId });
   const mudarCategoria = (categoriaId) => onFiltros({ ...filtros, categoriaId });
 
   const etiquetas = [
-    { item: contas.find((c) => c.id === filtros.contaId), tirar: () => mudarConta(null) },
+    { item: contasFiltraveis.find((c) => c.id === filtros.contaId), tirar: () => mudarConta(null) },
     {
       item: categorias.find((c) => c.id === filtros.categoriaId),
       tirar: () => mudarCategoria(null),
@@ -233,14 +246,14 @@ export function Filtros({
             <button
               key={item.id}
               type="button"
-              aria-label={`Remover filtro ${item.nome}`}
+              aria-label={`Remover filtro ${nomeCompleto(item)}`}
               onClick={tirar}
               className={cn(
                 "flex min-h-9 max-w-full items-center gap-1.5 rounded-full bg-realce pl-3.5 pr-2.5 text-[14px] leading-[1.4] hover:bg-realce-hover",
                 CLASSE_FOCO,
               )}
             >
-              <span className="truncate">{item.nome}</span>
+              <span className="truncate">{nomeCompleto(item)}</span>
               <X aria-hidden="true" className="h-4 w-4 flex-none" strokeWidth={1.8} />
             </button>
           ))}

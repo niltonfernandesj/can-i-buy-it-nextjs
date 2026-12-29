@@ -6,10 +6,9 @@ import {
   ArrowUpCircle,
   ChevronLeft,
   ChevronRight,
-  CreditCard,
-  Wallet,
 } from "lucide-react";
 import { criarTransacao, criarTransacaoParcelada } from "@/lib/actions/transacoes";
+import { MEIO_ICONES } from "@/lib/contas";
 import { formatarReais } from "@/lib/moeda";
 import { cn } from "@/lib/utils";
 import { CampoValor } from "@/components/campo-valor";
@@ -37,8 +36,8 @@ const TIPOS = [
 ];
 
 const MEIOS = [
-  { valor: "CREDITO", rotulo: "Crédito", Icone: CreditCard },
-  { valor: "DEBITO", rotulo: "Débito", Icone: Wallet },
+  { valor: "CREDITO", rotulo: "Crédito", Icone: MEIO_ICONES.CREDITO },
+  { valor: "DEBITO", rotulo: "Débito", Icone: MEIO_ICONES.DEBITO },
 ];
 
 // Toggle de um clique — Tipo e Meio só têm 2 opções, não justificam um

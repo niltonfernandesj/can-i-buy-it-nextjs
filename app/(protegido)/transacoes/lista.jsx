@@ -1,5 +1,7 @@
 import { CLASSE_FOCO, CLASSE_LINHA } from "@/components/visao-mensal/bloco";
+import { IconeConta } from "@/components/icone-conta";
 import { MarcadorCor } from "@/components/marcador-categoria";
+import { MODALIDADE_LABELS } from "@/lib/contas";
 import { formatarDiaMes } from "@/lib/datas";
 import { ehEstorno } from "@/lib/estorno";
 import { somarPorTipo } from "@/lib/lista-transacoes";
@@ -46,7 +48,6 @@ function Linha({ transacao: t, onAbrir }) {
     "whitespace-nowrap font-medium tabular-nums",
     ehEntrada ? "text-entrada" : "text-foreground",
   );
-  const local = [t.categoria?.nome, t.conta.nome].filter(Boolean);
 
   return (
     <button
@@ -56,8 +57,12 @@ function Linha({ transacao: t, onAbrir }) {
         ...tags,
         `${ehEntrada ? "entrada" : "saída"} de ${formatarReais(t.valor)}`,
         data,
-        ...local,
-      ].join(", ")}
+        t.categoria?.nome,
+        t.conta.nome,
+        MODALIDADE_LABELS[t.conta.tipo],
+      ]
+        .filter(Boolean)
+        .join(", ")}
       onClick={(e) => onAbrir(t, e.currentTarget)}
       className={cn(
         "group -mx-2.5 block w-[calc(100%+20px)] rounded-xl px-2.5 py-2 text-left text-[15px] leading-[1.4] hover:bg-muted",
@@ -71,7 +76,12 @@ function Linha({ transacao: t, onAbrir }) {
             <Descricao texto={t.descricao} tags={tags} />
           </span>
           <span className="block text-[13px] text-muted-foreground">
-            {[data, ...local].join(" · ")}
+            {[data, t.categoria?.nome].filter(Boolean).join(" · ")}
+            {" · "}
+            <span className="inline-block max-w-full">
+              <IconeConta tipo={t.conta.tipo} className="mr-[5px] h-3.5 w-3.5 align-[-2px]" />
+              {t.conta.nome}
+            </span>
           </span>
         </span>
         <span className={classeValor}>{valor}</span>
@@ -92,7 +102,10 @@ function Linha({ transacao: t, onAbrir }) {
             <span className="pl-4">—</span>
           )}
         </span>
-        <span className="truncate text-texto-secundario">{t.conta.nome}</span>
+        <span className="truncate text-texto-secundario">
+          <IconeConta tipo={t.conta.tipo} />
+          {t.conta.nome}
+        </span>
         <span className={cn(classeValor, "text-right")}>{valor}</span>
       </span>
     </button>
