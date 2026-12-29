@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, TrendingUp, TrendingDown, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, TrendingUp, TrendingDown, Pencil, Trash2 } from "lucide-react";
 import {
   criarValorPadrao,
   editarValorPadrao,
   apagarValorPadrao,
 } from "@/lib/actions/valores-padrao";
 import { MEIO_ICONES } from "@/lib/contas";
+import { formatarMesCurto } from "@/lib/datas";
 import { formatarReais } from "@/lib/moeda";
+import { estaCompleta, indiceDoFim, indiceDoMes, mesDoIndice } from "@/lib/receita-padrao";
 import { cn } from "@/lib/utils";
 import { CampoValor } from "@/components/campo-valor";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { CamposReceita, listarMeses } from "./campos-receita";
 
 const MEIO_LABELS = { CREDITO: "Crédito", DEBITO: "Débito" };
 
@@ -40,10 +43,41 @@ function Meio({ meio, className }) {
   );
 }
 
-const FORM_INICIAL = { descricao: "", valorCentavos: 0, meio: "DEBITO", categoriaId: "" };
+// Contas e mês atual, que só os itens de receita usam.
+const ContextoReceita = createContext(null);
 
-function FormularioInline({ tipo, valorInicial, categorias, onCancelar, onSalvar }) {
-  const [form, setForm] = useState(valorInicial ?? FORM_INICIAL);
+// Valores do formulário a partir do item, ou os de um item novo.
+function formInicial(item, { contasCorrentes, atual }) {
+  return {
+    descricao: item?.descricao ?? "",
+    valorCentavos: Math.round((item?.valor ?? 0) * 100),
+    meio: item?.meio ?? "DEBITO",
+    categoriaId: item?.categoriaId ?? "",
+    contaId: item?.contaId ?? (contasCorrentes.length === 1 ? contasCorrentes[0].id : ""),
+    diaDoMes: item?.diaDoMes ?? "",
+    inicio: item?.mesInicio ? indiceDoMes(item.mesInicio, item.anoInicio) : atual,
+    fim: item?.mesFim ? indiceDoMes(item.mesFim, item.anoFim) : null,
+    atualizarMesAtual: false,
+  };
+}
+
+function dadosDaReceita(form) {
+  const inicio = mesDoIndice(form.inicio);
+  const fim = form.fim === null ? null : mesDoIndice(form.fim);
+  return {
+    contaId: form.contaId,
+    diaDoMes: form.diaDoMes,
+    mesInicio: inicio.mes,
+    anoInicio: inicio.ano,
+    mesFim: fim?.mes ?? null,
+    anoFim: fim?.ano ?? null,
+    atualizarMesAtual: form.atualizarMesAtual,
+  };
+}
+
+function FormularioInline({ tipo, item, categorias, onCancelar, onSalvar }) {
+  const contexto = useContext(ContextoReceita);
+  const [form, setForm] = useState(() => formInicial(item, contexto));
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const ehDespesa = tipo === "SAIDA";
@@ -58,7 +92,8 @@ function FormularioInline({ tipo, valorInicial, categorias, onCancelar, onSalvar
       valor: form.valorCentavos / 100,
       tipo,
       meio: ehDespesa ? form.meio : null,
-      categoriaId: ehDespesa ? form.categoriaId : null,
+      categoriaId: form.categoriaId,
+      ...(!ehDespesa && dadosDaReceita(form)),
     });
 
     setCarregando(false);
@@ -110,28 +145,27 @@ function FormularioInline({ tipo, valorInicial, categorias, onCancelar, onSalvar
             </Select>
           </div>
         )}
-        {ehDespesa && (
-          <div className="flex flex-col gap-2 sm:w-40">
-            <Label htmlFor={`categoria-${tipo}`}>Categoria</Label>
-            <Select
-              value={form.categoriaId}
-              onValueChange={(categoriaId) => setForm({ ...form, categoriaId })}
-            >
-              <SelectTrigger id={`categoria-${tipo}`}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {categorias.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.nome}
-                    {!c.ativa && <span className="ml-2 text-xs text-muted-foreground">(inativa)</span>}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+        <div className="flex flex-col gap-2 sm:w-40">
+          <Label htmlFor={`categoria-${tipo}`}>Categoria</Label>
+          <Select
+            value={form.categoriaId}
+            onValueChange={(categoriaId) => setForm({ ...form, categoriaId })}
+          >
+            <SelectTrigger id={`categoria-${tipo}`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {categorias.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.nome}
+                  {!c.ativa && <span className="ml-2 text-xs text-muted-foreground">(inativa)</span>}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
+      {!ehDespesa && <CamposReceita form={form} setForm={setForm} item={item} {...contexto} />}
       {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="outline" size="sm" onClick={onCancelar}>
@@ -145,7 +179,28 @@ function FormularioInline({ tipo, valorInicial, categorias, onCancelar, onSalvar
   );
 }
 
+// "dia 5 · Itaú · a partir de mar/27 · até dez/27" (Design §38.6).
+function DetalheReceita({ item }) {
+  const { atual } = useContext(ContextoReceita);
+  if (!estaCompleta(item)) {
+    return <span className="text-atencao">Falta informar conta e dia</span>;
+  }
+
+  const partes = [`dia ${item.diaDoMes}`, item.conta.nome];
+  if (indiceDoMes(item.mesInicio, item.anoInicio) > atual) {
+    partes.push(`a partir de ${formatarMesCurto(item.mesInicio, item.anoInicio)}`);
+  }
+  if (item.mesFim) partes.push(`até ${formatarMesCurto(item.mesFim, item.anoFim)}`);
+  return partes.join(" · ");
+}
+
 function LinhaValorPadrao({ item, ehDespesa, onEditar, onApagar }) {
+  const { atual } = useContext(ContextoReceita);
+  // Com mês lançado, a lixeira encerra (spec-01 §3.31.3); já encerrada, não há
+  // o que ela faça.
+  const encerra = item.lancamentos.jaComecou;
+  const acao = encerra ? "Encerrar" : "Apagar";
+
   return (
     <div className="flex items-center justify-between border-t border-dashed py-3 first:border-t-0 first:pt-0">
       <div>
@@ -157,6 +212,12 @@ function LinhaValorPadrao({ item, ehDespesa, onEditar, onApagar }) {
               {" · "}
               <Meio meio={item.meio} className="mr-1" />
               {` · ${item.categoria?.nome ?? "—"}`}
+            </>
+          )}
+          {!ehDespesa && (
+            <>
+              {" · "}
+              <DetalheReceita item={item} />
             </>
           )}
         </p>
@@ -171,15 +232,17 @@ function LinhaValorPadrao({ item, ehDespesa, onEditar, onApagar }) {
         >
           <Pencil className="h-3.5 w-3.5" />
         </button>
-        <button
-          type="button"
-          onClick={() => onApagar(item)}
-          aria-label={`Apagar ${item.descricao}`}
-          title="Apagar"
-          className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-texto-alerta"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
+        {!(encerra && indiceDoFim(item) <= atual) && (
+          <button
+            type="button"
+            onClick={() => onApagar(item)}
+            aria-label={`${acao} ${item.descricao}`}
+            title={acao}
+            className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-texto-alerta"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
     </div>
   );
@@ -202,6 +265,36 @@ function ListaValoresPadrao({
   onEditarSalvar,
 }) {
   const ehDespesa = tipo === "SAIDA";
+  const { atual } = useContext(ContextoReceita);
+  const [verEncerradas, setVerEncerradas] = useState(false);
+
+  // Só receita tem fim; nas despesas a lista de encerradas é sempre vazia.
+  const encerradas = itens.filter((item) => indiceDoFim(item) < atual);
+  const emVigor = itens.filter((item) => indiceDoFim(item) >= atual);
+
+  const linha = (item) =>
+    editandoId === item.id ? (
+      <FormularioInline
+        key={item.id}
+        tipo={tipo}
+        item={item}
+        // A categoria já gravada entra na lista mesmo se inativa, pra
+        // que editar só o valor não force trocar a categoria junto.
+        categorias={
+          item.categoria && !item.categoria.ativa ? [...categorias, item.categoria] : categorias
+        }
+        onCancelar={onCancelarEdicao}
+        onSalvar={(dados) => onEditarSalvar(item.id, dados)}
+      />
+    ) : (
+      <LinhaValorPadrao
+        key={item.id}
+        item={item}
+        ehDespesa={ehDespesa}
+        onEditar={onEditar}
+        onApagar={onApagar}
+      />
+    );
 
   return (
     <Card>
@@ -236,36 +329,28 @@ function ListaValoresPadrao({
             />
           )}
 
-          {itens.map((item) =>
-            editandoId === item.id ? (
-              <FormularioInline
-                key={item.id}
-                tipo={tipo}
-                // A categoria já gravada entra na lista mesmo se inativa, pra
-                // que editar só o valor não force trocar a categoria junto.
-                categorias={
-                  item.categoria && !item.categoria.ativa
-                    ? [...categorias, item.categoria]
-                    : categorias
-                }
-                valorInicial={{
-                  descricao: item.descricao,
-                  valorCentavos: Math.round(item.valor * 100),
-                  meio: item.meio ?? "DEBITO",
-                  categoriaId: item.categoriaId ?? "",
+          {emVigor.map(linha)}
+
+          {encerradas.length > 0 && (
+            <div className="border-t border-dashed pt-3 first:border-t-0 first:pt-0">
+              <button
+                type="button"
+                aria-expanded={verEncerradas}
+                onClick={() => {
+                  // Recolher não pode deixar um formulário aberto escondido.
+                  if (encerradas.some((item) => item.id === editandoId)) onCancelarEdicao();
+                  setVerEncerradas(!verEncerradas);
                 }}
-                onCancelar={onCancelarEdicao}
-                onSalvar={(dados) => onEditarSalvar(item.id, dados)}
-              />
-            ) : (
-              <LinhaValorPadrao
-                key={item.id}
-                item={item}
-                ehDespesa={ehDespesa}
-                onEditar={onEditar}
-                onApagar={onApagar}
-              />
-            )
+                className="flex w-full items-center justify-between rounded text-sm text-muted-foreground hover:text-foreground"
+              >
+                Encerradas ({encerradas.length})
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn("h-4 w-4 transition-transform", verEncerradas && "rotate-180")}
+                />
+              </button>
+              {verEncerradas && <div className="flex flex-col pt-3">{encerradas.map(linha)}</div>}
+            </div>
           )}
         </div>
       </CardContent>
@@ -273,10 +358,29 @@ function ListaValoresPadrao({
   );
 }
 
-export function ValoresPadraoClient({ valoresPadrao, categorias }) {
+// O que a lixeira vai fazer, dito antes (spec-01 §3.31.3).
+function textoDaConfirmacao({ descricao, lancamentos: { jaComecou, futuros } }) {
+  const avisoFuturos =
+    futuros.length > 0 ? ` Lançamentos futuros que serão apagados: ${listarMeses(futuros)}.` : "";
+  return jaComecou
+    ? `Encerrar "${descricao}"? Os próximos meses deixam de contar com ela. Os lançamentos já feitos continuam.${avisoFuturos}`
+    : `Apagar "${descricao}"?${avisoFuturos}`;
+}
+
+export function ValoresPadraoClient({
+  valoresPadrao,
+  categorias,
+  contasCorrentes,
+  mesAtual,
+  anoAtual,
+}) {
   const router = useRouter();
   const [editandoId, setEditandoId] = useState(null);
   const [adicionandoTipo, setAdicionandoTipo] = useState(null);
+
+  // O Next reaproveita por 30 s a versão guardada de uma tela visitada há pouco,
+  // e o mês pode ter sido lançado nesse meio-tempo, ao abrir a Visão mensal.
+  useEffect(() => router.refresh(), [router]);
 
   const receitas = valoresPadrao.filter((v) => v.tipo === "ENTRADA");
   const despesas = valoresPadrao.filter((v) => v.tipo === "SAIDA");
@@ -300,7 +404,7 @@ export function ValoresPadraoClient({ valoresPadrao, categorias }) {
   }
 
   async function handleApagar(item) {
-    if (!window.confirm(`Apagar "${item.descricao}"?`)) {
+    if (!window.confirm(textoDaConfirmacao(item))) {
       return;
     }
 
@@ -314,41 +418,45 @@ export function ValoresPadraoClient({ valoresPadrao, categorias }) {
     router.refresh();
   }
 
-  return (
-    <div className="flex flex-col gap-6">
-      <ListaValoresPadrao
-        titulo="Receitas padrão"
-        Icone={TrendingUp}
-        tipo="ENTRADA"
-        itens={receitas}
-        categorias={categorias}
-        editandoId={editandoId}
-        adicionando={adicionandoTipo === "ENTRADA"}
-        onEditar={setEditandoId}
-        onCancelarEdicao={() => setEditandoId(null)}
-        onApagar={handleApagar}
-        onIniciarAdicao={() => setAdicionandoTipo("ENTRADA")}
-        onCancelarAdicao={() => setAdicionandoTipo(null)}
-        onCriar={handleCriar}
-        onEditarSalvar={handleEditarSalvar}
-      />
+  const contexto = { contasCorrentes, mesAtual, anoAtual, atual: indiceDoMes(mesAtual, anoAtual) };
 
-      <ListaValoresPadrao
-        titulo="Despesas padrão"
-        Icone={TrendingDown}
-        tipo="SAIDA"
-        itens={despesas}
-        categorias={categorias}
-        editandoId={editandoId}
-        adicionando={adicionandoTipo === "SAIDA"}
-        onEditar={setEditandoId}
-        onCancelarEdicao={() => setEditandoId(null)}
-        onApagar={handleApagar}
-        onIniciarAdicao={() => setAdicionandoTipo("SAIDA")}
-        onCancelarAdicao={() => setAdicionandoTipo(null)}
-        onCriar={handleCriar}
-        onEditarSalvar={handleEditarSalvar}
-      />
-    </div>
+  return (
+    <ContextoReceita.Provider value={contexto}>
+      <div className="flex flex-col gap-6">
+        <ListaValoresPadrao
+          titulo="Receitas padrão"
+          Icone={TrendingUp}
+          tipo="ENTRADA"
+          itens={receitas}
+          categorias={categorias}
+          editandoId={editandoId}
+          adicionando={adicionandoTipo === "ENTRADA"}
+          onEditar={setEditandoId}
+          onCancelarEdicao={() => setEditandoId(null)}
+          onApagar={handleApagar}
+          onIniciarAdicao={() => setAdicionandoTipo("ENTRADA")}
+          onCancelarAdicao={() => setAdicionandoTipo(null)}
+          onCriar={handleCriar}
+          onEditarSalvar={handleEditarSalvar}
+        />
+
+        <ListaValoresPadrao
+          titulo="Despesas padrão"
+          Icone={TrendingDown}
+          tipo="SAIDA"
+          itens={despesas}
+          categorias={categorias}
+          editandoId={editandoId}
+          adicionando={adicionandoTipo === "SAIDA"}
+          onEditar={setEditandoId}
+          onCancelarEdicao={() => setEditandoId(null)}
+          onApagar={handleApagar}
+          onIniciarAdicao={() => setAdicionandoTipo("SAIDA")}
+          onCancelarAdicao={() => setAdicionandoTipo(null)}
+          onCriar={handleCriar}
+          onEditarSalvar={handleEditarSalvar}
+        />
+      </div>
+    </ContextoReceita.Provider>
   );
 }
