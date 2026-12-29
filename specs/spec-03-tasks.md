@@ -2032,11 +2032,13 @@ Componente novo em `components/visao-mensal/`, `lib/consolidacao.js`, `page.jsx`
 
 ---
 
-### M42 — Ajustes de layout da Visão mensal
+### M42 — Ajustes de layout da Visão mensal ✅
 
-**Status:** em andamento. Requisitos §3.25, §3.25.3, §3.25.4, Design §32.6, §32.9 a §32.12.
+**Status:** ✅ **concluído.** Requisitos §3.25, §3.25.3, §3.25.4, Design §32.6, §32.9 a §32.12.
 
 Ajustes pedidos pelo usuário depois de ver o M41 pronto, avaliados no mesmo mock (versão `1798561533-43b8`). Vale a mesma regra do M41: layout se prova por medida, contra as tabelas do Design, em 1280, 800 e 390 px.
+
+O valor do Disponível também mudou neste marco (46 a 60 px no computador, peso 700), sem task própria, a pedido do usuário: commit `ace0a6a`.
 
 ---
 

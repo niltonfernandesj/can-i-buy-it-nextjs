@@ -2608,7 +2608,7 @@ A largura máxima sobe de `max-w-4xl` (896) para **1120**. Os blocos atuais que 
 │ ‹  Outubro  Novembro  [Dezembro 2026]  Janeiro  Fevereiro › │▦│   faixa, 52
 │                                                        (28)  │
 │ Disponível                                                   │
-│ R$ 3.809,90                                                  │   72px
+│ R$ 3.809,90                                                  │   60px
 │ de R$ 11.140,00 que entram no mês                            │
 │                                                        (28)  │
 │ ██████████████ ▨▨▨ ███ ▓▓▓▓▓▓▓▓▓                             │   barra, 28
@@ -2638,7 +2638,7 @@ A largura máxima sobe de `max-w-4xl` (896) para **1120**. Os blocos atuais que 
 **3. Disponível**
 
 - `<h1>` "Disponível": 16 px, peso **400**, `--texto-secundario`. É o título da tela para leitores de tela no computador.
-- Valor: `clamp(44px, 6vw, 72px)`, peso 600, `line-height: 1.1`, `letter-spacing: -0.035em`, sempre `--foreground`.
+- Valor **(revisado — M42)**: `clamp(46px, 5vw, 60px)`, peso 700, `line-height: 1.1`, `letter-spacing: -0.035em`, sempre `--foreground`. O mock ainda mostra o peso 600; vale o 700, nas duas larguras.
 - Frase: 15 px, 6 abaixo do valor. `--texto-secundario`; em déficit, `--texto-alerta`.
 - Valor e frase ficam num contêiner `aria-live="polite"`, para a troca de mês ser anunciada.
 
@@ -2808,11 +2808,11 @@ Medidas do mock renderizado, em px (x / y / largura / altura). São os números 
 | Elemento | 1280 | 800 | 390 |
 |---|---|---|---|
 | Bloco principal: x / largura | 262,9 / 978,7 | 248 / 528 | 20 / 350 |
-| Bloco principal: altura | 412,2 | 423,4 | 287,9 |
+| Bloco principal: altura | 399 | 421,2 | 287,9 |
 | Faixa: largura / altura | 906,7 / 52 | 480 / 52 | — |
 | Meses visíveis | 5 | 3 | — |
 | Mês exibido / vizinho: largura | 177,3 / 139,1 | 121,9 / 96,5 | — |
-| Valor do Disponível: tamanho da fonte | 72 | 48 | 46 |
+| Valor do Disponível: tamanho da fonte | 60 | 46 | 46 |
 | Barra: largura / altura | 906,7 / 28 | 480 / 28 | 350 / 16 |
 | Legenda: colunas | 4 | 3 | 2 |
 | "Saídas no débito": x / largura | 262,9 / 978,7 | 248 / 528 | 20 / 350 |
