@@ -2249,6 +2249,54 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
+### M48 — Receita padrão vira lançamento
+
+**Status:** em andamento. Requisitos §3.31, Design §38.
+
+**Deploy em duas partes:** as Tasks 176 a 178 sobem juntas; a 179, num push posterior.
+
+---
+
+**Task 176. Schema, rotina de lançamento e composição do mês**
+
+`prisma/schema.prisma` e migration, `lib/receita-padrao.js`, `lib/lancar-receitas.js`, `lib/projecao.js`, `lib/consolidacao.js`, `lib/actions/valores-padrao.js` (só o nome do model), `page.jsx` de Visão mensal, Transações e Projeção. Requisitos §3.31.2, Design §38.1 a §38.4.
+
+- Colunas novas, `ConsolidacaoValorPadrao`, regras puras com testes, rotina nas três páginas e `comporMes` com um só conjunto de consolidações.
+
+*(Checkpoint: testes de `mesesALancar` (início passado, atual e futuro; com e sem fim; virada de ano; mês com registro; incompleta), de `valeNoMes`, de `dataDoLancamento` (31 em fevereiro, comum e bissexto) e de `comporMes` (previsão, lançada, não recebida, fora da vigência, incompleta em mês passado e futuro, uma receita até fevereiro e outra desde março), com os testes de despesa intactos. Em banco descartável, com receitas completadas direto no banco: cada uma das três páginas lança; abrir de novo não duplica; 10 aberturas simultâneas geram um lançamento por mês; meses atrasados preenchidos; mês com registro pulado; total de Entradas idêntico antes e depois; falha da rotina não derruba a página. Pagar, zerar e apagar despesa padrão como antes. Migration aplicada sobre dados existentes sem alterar nenhuma linha.)*
+
+---
+
+**Task 177. Ajustar um mês, na Visão mensal e em Transações**
+
+`app/(protegido)/visao-mensal/page.jsx`, `components/visao-mensal/entradas.jsx`, `components/visao-mensal/formulario-receita.jsx`, `lib/actions/valores-padrao.js`, `lib/actions/transacoes.js`, `app/(protegido)/transacoes/` (`page.jsx`, `detalhe-transacao.jsx`). Requisitos §3.31.4, Design §38.5.
+
+- As quatro situações da linha, com a ação à esquerda de cada uma, e o rótulo no detalhe da transação.
+
+*(Checkpoint: a 1280, 800 e 390 px, linhas nas medidas do Design §32.11. Conferido no banco: ajustar mês futuro cria registro e lançamento, e a chegada do mês não cria outro; "Voltar à previsão" apaga os dois; "Não recebi" mantém o registro, e reabrir o app não lança; valor novo em "não recebida" recria. Os mesmos efeitos ao apagar por Transações. Lançamento nunca aparece duas vezes; movido de mês, aparece no destino e não duplica. Apagar um lançamento comum e uma parcela como antes.)*
+
+---
+
+**Task 178. Cadastro de receita padrão com conta, dia, categoria e vigência**
+
+`app/(protegido)/valores-padrao/` (`page.jsx`, `valores-padrao-client.jsx`), `lib/actions/valores-padrao.js`, `lib/actions/contas.js`. Requisitos §3.31.1, §3.31.3 e §3.31.5, Design §38.6.
+
+- Campos novos, "Definir até quando vale", aviso nas incompletas, "Encerradas", opção de atualizar o mês atual, confirmações e mensagens de exclusão.
+
+*(Checkpoint: com registros criados pelo QA e conferidos no banco: receita nova com início atual, passado e futuro; sem fim e com fim; completar uma antiga. Aumento em março, com a antiga até fevereiro e a nova desde março, somando uma vez por mês na Projeção. Mudar o valor com a opção desmarcada não altera nenhum lançamento, e marcada altera só o do mês atual. Definir o fim apaga só lançamentos futuros posteriores. Lixeira encerra com meses lançados e apaga sem eles; reabrir uma encerrada. Conta de cartão, dia 0 e 32 e fim antes do início recusados pela ação. Conta e categoria em uso não são apagadas. Despesas inalteradas. A 390 px, campos dentro do card.)*
+
+---
+
+**Task 179. Remover a tabela de ajustes de receita**
+
+`prisma/schema.prisma` e migration. Design §38.1.
+
+- `DROP TABLE "ConsolidacaoReceitaPadrao"`. Só depois de as Tasks 176 a 178 estarem no ar, e **depois de conferir se há linhas em produção**: havendo ajustes, o usuário decide antes.
+
+*(Checkpoint: nenhuma referência ao model no código; migration aplicada em banco descartável; lint, testes e build.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2300,3 +2348,4 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 | M45 | Escopo itens 5 e 9 revisados — símbolo único de crédito e débito em Transações, no detalhe, em Contas, em Nova transação e em Valores padrão, e ícones nos títulos da Visão mensal (spec-01 §3.28) |
 | M46 | Escopo item 6.1 revisado — redesenho de Investimentos: patrimônio com barra, contas e carteira na linguagem visual do M41, detalhe da posição e formulários com a aparência da edição de transação (spec-01 §3.29) |
 | M47 | Requisitos não funcionais — uso instalado no iPhone (spec-01 §4), complementando o M26: puxar para atualizar e atualização ao voltar para o app (spec-01 §3.30) |
+| M48 | Escopo item 12 revisado — receita padrão vira lançamento no mês atual e fica como previsão nos futuros, com conta, dia, categoria, início e fim opcional, no mesmo mecanismo das despesas padrão (spec-01 §3.31). Revoga a limitação de reescrever meses passados, aceita na §3.5, e substitui o ajuste do §3.8 |

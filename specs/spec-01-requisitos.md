@@ -169,6 +169,8 @@ Esta seção descrevia a funcionalidade de transação recorrente (saída no dé
 - Os valores são **informados pelo usuário**. O sistema não os calcula a partir do histórico de lançamentos.
 - Valores padrão **não geram transações**: não aparecem na tela de Transações, não podem ser editados como lançamento e não possuem data.
 
+> **Receitas padrão revisadas pelo M48 (§3.31)**, que prevalece: até o mês atual elas são lançamentos, e só os meses futuros são previsão. As regras de despesa não mudam.
+
 As duas listas **não seguem a mesma regra** — receita padrão é um lançamento perpétuo, despesa padrão é uma estimativa com teto.
 
 **Receitas padrão — valor cheio, sempre:**
@@ -176,7 +178,7 @@ As duas listas **não seguem a mesma regra** — receita padrão é um lançamen
 - Uma receita padrão entra **integralmente em todo mês**, sem teto e sem ser consumida por nada. Ela não é uma estimativa: é a renda mensal do usuário, declarada uma vez e válida indefinidamente.
 - **Entradas reais somam por cima**, sem descontar. Uma receita pontual (bônus, 13º, freelance) é um ganho adicional àquele mês, não parte da renda padrão.
 - **Consequência operacional:** a mesma renda não deve existir nos dois lugares. Ao adotar receitas padrão, o usuário deixa de lançar entradas recorrentes para aquela renda — do contrário, os meses em que ambas existirem contarão o valor duas vezes.
-- **Limitação aceita:** como uma receita padrão não tem vigência, alterar seu valor muda também os meses já passados. Para um app de uso pessoal com foco no futuro, isso é preferível à complexidade de versionar o valor no tempo.
+- ~~**Limitação aceita:** alterar o valor de uma receita padrão muda também os meses já passados.~~ **Resolvida pelo M48 (§3.31):** o uso mostrou que reescrever o passado a cada mudança de salário é um problema real.
 
 **As duas despesas padrão não seguem mais a mesma regra** (revisado — Task 78): **crédito continua sendo um teto consumido pelo real**; **débito passa a ser uma previsão fixa por item**, resolvida individualmente via consolidação (seção 3.9). A divergência não é arbitrária — ela acompanha como o dinheiro sai em cada meio: no crédito os gastos pingam ao longo do mês, difusos, e a fatura fecha num total só (um teto que o real vai comendo descreve isso bem); no débito, as despesas padrão são contas nominais que se paga uma a uma (aluguel, internet, mercado), e o que o usuário quer saber é *quais já pagou*, não *quanto sobrou de um teto agregado*.
 
@@ -222,6 +224,8 @@ Em ambos os meios, a composição de despesas de cada mês degrada naturalmente 
 - O sistema **não emite veredito** ("pode comprar" / "não pode") nem aplica reserva mínima — apenas apresenta os números recalculados, deixando a conclusão com o usuário.
 
 ### 3.8 Especificação — Consolidação mensal de receita padrão
+
+> **Revisada pelo M48 (§3.31).** Ajustar um mês passa a criar o lançamento daquele mês, em vez de guardar um valor substituto.
 
 Resolve uma limitação da seção 3.5: como receita padrão é sempre o valor cheio em todo mês, não havia como representar um mês com renda **menor** que o padrão sem editar o item pra todos os meses (passados e futuros), e uma renda **maior** exigia calcular a diferença manualmente pra lançar como entrada real — pouco intuitivo.
 
@@ -1107,6 +1111,7 @@ Mesma lógica do débito: o que é esperado fica à mostra, o resto fica recolhi
 - **Receitas padrão sempre visíveis**, uma por linha, na ordem de cadastro, com o valor que vale naquele mês.
 - **Ajuste do mês (§3.8).** Tocar na linha, marcada por um lápis, abre um campo **"Valor neste mês"**, com a nota "Vale só para este mês. O valor padrão não muda." O campo **começa zerado**, para o usuário digitar o valor novo direto, e "Salvar" só habilita com valor maior que zero — as duas regras já valem hoje.
 - Uma receita com ajuste mostra **"ajustada"** ao lado do nome, e o formulário oferece **"Usar padrão (R$ 6.200,00)"**, que remove o ajuste.
+- **Revisado pelo M48 (§3.31.4):** o lápis passa a criar ou alterar o lançamento do mês; "ajustada" e "Usar padrão" saem.
 - As demais entradas ficam atrás de **"1 outra entrada · R$ 640,00"**, recolhida, em ordem de data e só para consulta. Some se não houver nenhuma.
 - **Resgates de investimento** ficam entre as outras entradas, identificados pelo texto "resgate de investimento" (§3.1, sem mudança na regra). Estornos não aparecem aqui (§3.11).
 
@@ -1270,6 +1275,76 @@ Instalado na tela inicial do iPhone, o app não tem o "puxar para atualizar" do 
 
 Vistos em mock e recusados: ícone giratório e o indicador descendo por cima do conteúdo.
 
+### 3.31 Especificação — Receita padrão vira lançamento (M48)
+
+Hoje uma receita padrão é uma regra sem data que vale para todos os meses. Quando o salário muda, os meses passados mudam junto; apagá-la a tira do passado, e cadastrar uma nova a coloca em meses em que ela não existia.
+
+| Mês | O que a receita padrão é |
+|---|---|
+| Passados e atual | Um **lançamento** real, com data, conta e categoria |
+| Futuros | **Previsão**, pelo valor cadastrado, ou lançamento, se o mês foi ajustado |
+
+É o mesmo mecanismo das despesas padrão no débito (§3.9). Muda quem dispara: a despesa vira lançamento quando o usuário paga, e a receita, quando o app é aberto no mês.
+
+**Fluxo ilustrado, aprovado pelo usuário:** https://claude.ai/artifact/2yBW2xmWCd7KiUeWzie65n (versão `1798583919-7d52`). Onde ele mostra "encerrada", vale hoje "vale até".
+
+#### 3.31.1 O cadastro
+
+Receita padrão ganha:
+
+- **Conta** — só contas correntes. Obrigatória.
+- **Dia do mês** — de 1 a 31; nos meses mais curtos, o último dia. Obrigatório.
+- **Categoria** — todo lançamento tem uma. Obrigatória.
+- **A partir de** (mês e ano) — vem com o mês atual. Pode ser futuro, para um salário que ainda vai começar, ou passado, e então os meses desde lá são lançados. Só é editável enquanto não houver mês lançado.
+- **Vale até** (mês e ano) — **opcional**. O padrão é não ter fim.
+
+Uma conta corrente ou categoria usada por uma receita padrão não pode ser apagada.
+
+#### 3.31.2 O lançamento automático
+
+- Na primeira vez que alguém abre a Visão mensal, Transações ou a Projeção num mês novo, o app cria o lançamento de cada receita padrão que vale naquele mês. O salário entra já no dia 1º, com a data do dia cadastrado, como hoje já entra no total.
+- Meses em que ninguém abriu o app são preenchidos na volta.
+- **Cada mês é lançado uma única vez**, mesmo com duas pessoas abrindo juntas ou se a data do lançamento for mudada para outro mês.
+- Criado, é um lançamento comum: aparece em Transações, na busca e nos filtros, e pode ser editado.
+
+#### 3.31.3 Mudar, prever um aumento e encerrar
+
+- **Mudar** o cadastro vale para os meses ainda não lançados. O que já foi lançado não muda.
+- Se o mês atual já foi lançado, o formulário oferece **"Atualizar também o lançamento de dezembro (R$ 6.200,00)"**, **desmarcado**.
+- **Aumento combinado para março:** a receita atual ganha "Vale até" fevereiro, e uma nova é cadastrada "A partir de" março.
+- **Encerrar** é preencher "Vale até". O ícone de lixeira faz isso com o mês atual, avisando: "Os próximos meses deixam de contar com ela. Os lançamentos já feitos continuam." Uma receita sem nenhum mês lançado é apagada de fato.
+- Lançamentos de **meses futuros** posteriores ao "Vale até" são apagados ao salvar, e o formulário avisa antes. Os do mês atual e dos passados ficam.
+- Receitas cujo fim já passou ficam em **"Encerradas"**, recolhida no fim da lista, e podem ser reabertas tirando o "Vale até".
+
+#### 3.31.4 Ajustar um mês
+
+Pela linha da receita no bloco Entradas da Visão mensal:
+
+| Situação | O que o lápis faz | Ação à esquerda |
+|---|---|---|
+| Lançada, mês atual ou passado | Altera o valor do lançamento | "Não recebi neste mês" |
+| Lançada, mês futuro | Altera o valor do lançamento | "Voltar à previsão (R$ 7.000,00)" |
+| Previsão, mês futuro | **Cria o lançamento** daquele mês com o valor digitado | — |
+| Não recebida | Cria o lançamento com o valor digitado | — |
+
+- **"Não recebi neste mês"** apaga o lançamento e mantém o mês resolvido: ele não volta sozinho. A linha fica com "não recebida" e sem somar. É o equivalente ao R$ 0,00 das despesas.
+- Em **Transações**, apagar esse lançamento tem o mesmo efeito, e o botão muda de nome: "Não recebi neste mês" no mês atual e nos passados, "Voltar à previsão" nos futuros.
+- Um mês já ajustado mantém seu valor quando o cadastro muda.
+- Se a data do lançamento for levada para outro mês, ele soma no mês da data e aparece lá entre as "outras entradas".
+
+#### 3.31.5 Receitas já cadastradas
+
+- Não têm conta nem dia. Até serem editadas, contam como previsão no mês atual e nos futuros, sem lápis, com o aviso **"Falta informar conta e dia"** em Valores padrão.
+- **Nos meses passados elas deixam de contar**, e o Disponível deles cai. Aceito pelo usuário: esses meses não têm informação de valor para ele. Quem quiser recuperá-los escolhe um "A partir de" no passado ao completar o cadastro.
+- Ajustes de mês feitos antes do M48 não são migrados.
+
+#### 3.31.6 Fora do escopo
+
+- **Despesas padrão com início e fim.**
+- **Confirmar o recebimento.** O app presume que o salário caiu.
+
+Considerados e recusados: entrada recorrente em Nova transação, com 12 meses criados à frente ou calculada sem gravar nada; e campos no lançamento indicando a receita de origem, que dariam ao app dois mecanismos para a mesma coisa.
+
 ---
 
 ## 4. Requisitos não funcionais
@@ -1323,7 +1398,8 @@ Vistos em mock e recusados: ícone giratório e o indicador descendo por cima do
 - id, descrição, valor
 - tipo (entrada | saída)
 - meio (crédito | débito) — aplicável apenas quando tipo = saída; nulo para entradas
-- Não possui data, conta vinculada nem categoria: vale para todos os meses projetados e nunca gera transações. É consumido pelos lançamentos reais conforme a regra do teto (seção 3.5), mas não é alterado por eles.
+- conta, dia do mês, categoria, mês de início e mês de fim opcional — nas entradas (M48, §3.31)
+- Nas despesas, não possui data nem conta vinculada: vale para todos os meses projetados e só gera transação ao ser paga (§3.9). É consumido pelos lançamentos reais conforme a regra do teto (seção 3.5), mas não é alterado por eles.
 
 ## 6. Critérios de aceite (MVP)
 
@@ -1368,8 +1444,8 @@ Vistos em mock e recusados: ícone giratório e o indicador descendo por cima do
 - [ ] Um usuário logado consegue abrir o menu do usuário e fazer logoff, sendo redirecionado para a tela de login.
 - [ ] O usuário consegue cadastrar, editar e apagar itens nas listas de receitas padrão e despesas padrão, informando descrição e valor.
 - [ ] Um item de despesa padrão indica se é crédito ou débito; um item de receita padrão não pede essa informação.
-- [ ] Valores padrão não aparecem na tela de Transações e não podem ser editados como lançamento.
-- [ ] Uma receita padrão entra pelo valor cheio em todo mês exibido, sem ser consumida por lançamentos reais.
+- [ ] Valores padrão não aparecem na tela de Transações e não podem ser editados como lançamento. *(revisado pelo M48: as receitas aparecem como lançamento até o mês atual)*
+- [ ] Uma receita padrão entra pelo valor cheio em todo mês exibido, sem ser consumida por lançamentos reais. *(revisado pelo M48: a partir do mês de início, e como lançamento até o mês atual)*
 - [ ] Uma entrada real lançada num mês soma ao valor da receita padrão daquele mês, em vez de descontá-lo.
 - [ ] Num mês futuro sem despesas reais, a projeção exibe a despesa padrão integral (crédito e débito).
 - [ ] Num mês cuja fatura ainda está aberta, com gastos reais já lançados **no crédito**, a projeção exibe apenas a diferença entre a despesa padrão de crédito e o real já gasto.
@@ -1514,6 +1590,13 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] No celular, puxar a tela do topo e soltar depois do ponto de disparo traz lançamentos feitos em outro aparelho, mantendo mês, busca, filtros e grupos abertos.
 - [ ] Voltar ao app depois de 1 minuto atualiza os dados sem mover a tela e sem apagar o que estava digitado.
 - [ ] Sem conexão, a atualização não tira o usuário da tela.
+- [ ] Mudar o valor de uma receita padrão não altera nenhum mês já lançado, salvo o atual, e só se o usuário marcar a opção.
+- [ ] Abrir o app num mês novo cria um lançamento por receita padrão vigente, uma única vez, mesmo com duas pessoas abrindo juntas; meses sem uso são preenchidos.
+- [ ] Um mês marcado como não recebido não volta a ser lançado sozinho.
+- [ ] Ajustar um mês futuro cria o lançamento dele; quando o mês chega, não é criado outro.
+- [ ] Sem "Vale até", a receita segue indefinidamente; com ele, nenhum mês posterior conta com ela.
+- [ ] Uma receita até fevereiro e outra a partir de março somam uma única vez em cada mês.
+- [ ] O total de Entradas do mês é o mesmo antes e depois de a receita virar lançamento.
 
 ## 7. Perguntas em aberto / decisões futuras
 

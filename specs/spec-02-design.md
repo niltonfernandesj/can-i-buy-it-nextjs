@@ -285,6 +285,9 @@ model ConsolidacaoDespesaPadrao {
 ```
 
 **Notas sobre `ValorPadrao`:**
+
+> Para receitas, conta, dia, categoria, início e fim entram no M48, e o item passa a gerar lançamentos (§38.1). As notas abaixo continuam valendo para despesas.
+
 - **Não tem data nem conta** — é uma declaração atemporal, não um lançamento. O item em si nunca vira `Transacao` e nunca aparece em `/transacoes`.
 - **`categoria` (adicionada na Task 77) é a única exceção** ao ponto acima: existe só para pré-preencher o formulário de consolidação de despesa (§13.6), que *gera* um lançamento. Nula para `ENTRADA` (a consolidação de receita não cria transação, §13.5) e opcional para `SAIDA`. Reabre parcialmente o item "vincular valores padrão a uma conta específica ou a uma categoria", listado como fora do escopo no spec-01 — parcialmente porque **só categoria** entrou; a conta continua fora, escolhida na hora de consolidar (o mesmo item padrão pode ser pago de contas diferentes em meses diferentes).
 - **`meio` só se aplica a despesas.** Receitas são sempre creditadas em Conta corrente conceitualmente, e a Visão mensal não separa receitas por meio — por isso o campo é nulo para `ENTRADA`. A obrigatoriedade quando `tipo = SAIDA` é validada na Server Action, não no banco (o Prisma não expressa `CHECK` condicional de forma portátil).
@@ -1014,6 +1017,8 @@ Casos adicionados no M27, cobrindo o estorno no crédito (Requisitos 3.11):
 
 ### 13.5 Consolidação mensal de receita padrão
 
+> **Substituído pelo M48 (§38).** Esta tabela deixa de ser usada e sai na Task 179. A decisão "Por que não virou `Transacao`", abaixo, deixa de valer: conta, dia e categoria agora existem no item, e o vínculo é por chave estrangeira.
+
 Resolve Requisitos 3.8. `ConsolidacaoReceitaPadrao` (§3 — chamada `ConsolidacaoValorPadrao` até a Task 76, renomeada quando a consolidação de despesa tornou o nome genérico ambíguo) é uma tabela separada de `ValorPadrao` — não um campo nele, nem uma linha "especial" dentro dela — porque a lista de Valores padrão representa "vale todo mês, sempre"; misturar exceções pontuais na mesma tabela obrigaria toda leitura a discriminar "isso é regra geral ou exceção de um mês?". `comporMes` (§13.3) resolve por item: existe uma consolidação de receita para `(valorPadraoId, mesReferencia, anoReferencia)`? Usa o valor dela; senão, usa `ValorPadrao.valor`.
 
 **Por que não virou `Transacao`:** cogitado durante o design (a ideia original do usuário), descartado por três atritos concretos — `Transacao.contaId`/`categoria`/`dataCompra`/`dataEfetiva` são obrigatórios e nenhum tem correspondência conceitual aqui (mesma razão pela qual `ValorPadrao` em si nunca foi uma `Transacao`); identificar as linhas de consolidação por texto (`descricao`) pra excluí-las de `entradaReal` e da tela `/transacoes` seria frágil (quebra numa renomeação, ambíguo com descrições duplicadas); e mesmo contornando isso com um campo novo de vínculo, o resultado seria estruturalmente a mesma tabela nova proposta aqui, só que pendurada em `Transacao` de um jeito mais confuso.
@@ -1034,6 +1039,8 @@ Resolve Requisitos 3.8. `ConsolidacaoReceitaPadrao` (§3 — chamada `Consolidac
 ### 13.6 Consolidação de despesa padrão no débito
 
 > **Revisado pelo M41 (§32).** A lista fica sempre visível no bloco Saídas no débito, sem precisar abrir; layout, anatomia da linha e formulário passam a ser os do §32.6. Estados, Server Actions e leitura descritos aqui não mudam.
+
+> **M48 (§38):** o model passa a se chamar `ConsolidacaoValorPadrao` e atende também receitas. As regras de despesa não mudam.
 
 Resolve Requisitos 3.9. Enquanto a consolidação de receita (§13.5) só substitui um número, esta **gera um lançamento real** — é o registro de que a conta foi paga. O modelo de dados (`ConsolidacaoDespesaPadrao`, §3) e o porquê de ser tabela separada estão documentados no schema.
 
@@ -3329,3 +3336,94 @@ Resolve a §3.30 dos Requisitos. Sem mudança de schema, consulta ou Server Acti
 - Transições de 280 ms, `cubic-bezier(.2,.8,.2,1)`. `prefers-reduced-motion` remove transições e animações.
 - **Aviso:** a 16 da navegação inferior, 20 de cada lado, raio 14, fundo `--realce`, borda `--borda-campo`, 14 px, por 2,6 segundos.
 - Leitores de tela recebem "Atualizando" e o aviso por `role="status"`; o desenho é `aria-hidden`.
+
+---
+
+## 38. Receita padrão vira lançamento (M48)
+
+Resolve a §3.31 dos Requisitos. Sem mock de tela, por decisão do usuário: usa componentes existentes.
+
+### 38.1 Schema
+
+```prisma
+model ValorPadrao {
+  // ... só para ENTRADA; null em despesa e em receita ainda não completada
+  contaId   String?
+  conta     Conta?  @relation(fields: [contaId], references: [id], onDelete: Restrict)
+  diaDoMes  Int?    // 1-31
+  mesInicio Int?    // 1-12
+  anoInicio Int?
+  mesFim    Int?    // 1-12; null = sem fim
+  anoFim    Int?
+  consolidacoes ConsolidacaoValorPadrao[]
+}
+
+// Era ConsolidacaoDespesaPadrao. Mesmas colunas, agora também para receitas.
+model ConsolidacaoValorPadrao {
+  // valorPadraoId, mesReferencia, anoReferencia, transacaoId?, criadoEm
+  @@unique([valorPadraoId, mesReferencia, anoReferencia])
+  @@map("ConsolidacaoDespesaPadrao")
+}
+```
+
+- **Migration só com colunas novas e anuláveis.** Nenhuma linha existente é alterada.
+- **`@@map` mantém o nome antigo dentro do banco.** A migration roda durante o build (`prisma migrate deploy`), com a versão anterior ainda no ar: renomear a tabela a derrubaria até o deploy terminar.
+- O nome `ConsolidacaoValorPadrao` já foi, até a Task 76, o da tabela de ajustes de receita. Não é a mesma.
+- **`ConsolidacaoReceitaPadrao`** deixa de ser lida e gravada, e é removida na Task 179, em outro deploy, pelo mesmo motivo.
+
+| Mês de uma receita | Linha | `transacaoId` |
+|---|---|---|
+| Previsão | não existe | — |
+| Lançada ou ajustada | existe | id |
+| Não recebida | existe | null |
+
+### 38.2 Regras puras: `lib/receita-padrao.js`
+
+- `estaCompleta(item)`: tem conta, dia, categoria e início.
+- `valeNoMes(item, mes, ano)`: entre início e fim, inclusive.
+- `mesesALancar(item, registros, hoje)`: do início ao menor entre o fim e o mês atual, menos os que já têm registro. Vazio se incompleta.
+- `dataDoLancamento(dia, mes, ano)`: data local, limitada a `ultimoDiaDoMes`.
+
+### 38.3 A rotina: `lib/lancar-receitas.js`
+
+`lancarReceitasPendentes(hoje = new Date())`, chamada com `await` no início de `visao-mensal/page.jsx`, `transacoes/page.jsx` e `projecao/page.jsx`, **antes** das consultas da página.
+
+1. Uma consulta: receitas com conta e seus registros. Sem nada a lançar, termina aí.
+2. Para cada mês pendente, uma transação do banco: `createMany` do registro com `skipDuplicates`; **só se ele criou 1 linha**, cria a `Transacao` e grava `transacaoId`.
+
+- **Concorrência:** o segundo acesso espera a chave única ser confirmada, cria 0 linhas e não lança nada.
+- **Fica nas páginas, e não no layout**, porque o Next renderiza os dois em paralelo e a página leria antes da gravação.
+- **Não é Server Action**, para não virar um endpoint. As rotas já são protegidas pelo middleware. Não chama `revalidatePath`, proibido durante a renderização; as três páginas já são dinâmicas.
+- **Falha não derruba a tela:** o erro vai para o log, e o mês não lançado entra como previsão (§38.4).
+- `usuarioId` da transação é o do item. "Hoje" segue o fuso fixado em `lib/db.js`.
+
+### 38.4 `comporMes`
+
+`consolidacoesDespesa` passa a se chamar `consolidacoes`, e `consolidacoesReceita` sai. Cada receita padrão soma, no mês composto:
+
+1. com registro → 0: ou o lançamento já está em `entradas.real`, ou não foi recebida;
+2. incompleta → `item.valor`, só do mês atual em diante;
+3. fora da vigência → 0;
+4. senão → `item.valor`.
+
+O total é igual antes e depois de lançar; só passa de `estimado` para `real`, distinção que Entradas não mostra. O cálculo de despesas não muda.
+
+### 38.5 Visão mensal e Transações
+
+- `itensReceitaPadrao`: receitas vigentes no mês, mais as que têm registro nele. Lançada traz descrição, valor e data da transação. Se a transação está em outro mês, a linha não aparece.
+- `buscarEntradas` exclui só transações com registro **no mesmo mês**; uma movida de mês continua listada onde está.
+- Linha: data em 13 px `--muted-foreground` ao lado do nome quando lançada; "não recebida", na mesma posição, sem valor somado. Medidas do §32.11 inalteradas.
+- Formulário do §32.11, com nota por situação: "Altera o lançamento deste mês.", "Cria o lançamento deste mês. O valor padrão não muda.".
+- `ajustarReceitaPadrao({ valorPadraoId, mes, ano, valor })` substitui `consolidarReceitaPadrao`: atualiza a transação do registro ou cria os dois. `desfazerReceitaPadrao` substitui a de remover: até o mês atual, zera `transacaoId` **antes** de apagar a transação, para o `Cascade` não levar o registro (mesma ordem do §13.6); em mês futuro, apaga a transação e o registro sai junto.
+- `apagarTransacao` aplica `desfazerReceitaPadrao` quando a transação veio de uma receita. A regra fica no servidor; o detalhe em Transações só muda o rótulo e o texto da confirmação.
+
+### 38.6 Valores padrão
+
+- Formulário de receita: Descrição, Valor, Conta, Dia do mês, Categoria, "A partir de" e a caixa **"Definir até quando vale"**, desmarcada, que revela mês e ano. Mês e ano são dois `Select`: `type="month"` não funciona no Safari do computador. A aparência da tela não muda, porque ela ainda não foi redesenhada.
+- Linha: "R$ 6.200,00 · dia 5 · Itaú", mais "a partir de mar/27" se ainda não começou e "até fev/27" se tem fim. Incompleta: "Falta informar conta e dia" em `--atencao`.
+- `validarValorPadrao` exige em `ENTRADA`: conta `CONTA_CORRENTE`, dia inteiro de 1 a 31, categoria, início, e fim não anterior ao início.
+- `editarValorPadrao` recebe `atualizarMesAtual` e grava item, lançamento do mês e exclusão dos futuros após o fim numa transação só. O início é ignorado se já houver registro.
+- `apagarValorPadrao`, em receita com registro, grava o fim no mês atual e apaga os lançamentos futuros; sem registro, apaga a linha. Em despesa, nada muda.
+- Criar, editar e apagar também revalidam `/transacoes`.
+- A página ganha `dynamic = "force-dynamic"`: o lançamento do mês nasce em outra tela, sem `revalidatePath`, e a página gerada no build não saberia dele.
+- `apagarConta`: a mensagem passa a citar "transações ou receitas padrão vinculadas a ela".
