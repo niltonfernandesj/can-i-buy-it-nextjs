@@ -1864,7 +1864,7 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 ---
 
-### M41 — Redesenho da Visão mensal: quatro blocos novos
+### M41 — Redesenho da Visão mensal: cinco blocos novos
 
 **Status:** em andamento. Requisitos §3.25, Design §32.
 
@@ -1872,7 +1872,7 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 **A tela tem de sair igual ao mock.** O Design §32 traz todas as medidas, cores e textos, e o §32.9 os números medidos nele. Nos checkpoints abaixo, layout se prova por `boundingBox()` e `getComputedStyle()` contra essas tabelas, nas larguras de **1280, 800 e 390 px**, não por impressão visual.
 
-**A ordem das tasks mantém a tela funcionando.** Cada uma troca um bloco antigo pelo novo; os que ainda não foram trocados ficam abaixo (Design §32.7). A 155 e a 156 vêm primeiro; a 159 depende da 158, e a 160, da 159. A 161, a 162 e a 163 dependem da 158, que cria a linha de lançamento usada por todas. A 163 é a última.
+**A ordem das tasks mantém a tela funcionando.** Cada uma troca um bloco antigo pelo novo; os que ainda não foram trocados ficam abaixo (Design §32.7). A 155 e a 156 vêm primeiro; a 159 depende da 158, e a 160, da 159. A 161 e a 162 dependem da 158, que cria a linha de lançamento usada pelas duas. A 163 é a última.
 
 | Task | Bloco antigo que sai |
 |---|---|
@@ -2015,16 +2015,18 @@ Componente novo em `components/visao-mensal/`, `lib/consolidacao.js` e `visao-me
 
 ---
 
-**Task 163. Aportes na legenda e limpeza final**
+**Task 163. Bloco Investimentos e limpeza final**
 
-Componente do bloco principal, `lib/consolidacao.js`, `page.jsx`, `visao-mensal-client.jsx` e `loading.jsx`. Requisitos §3.25.6, Design §32.12 e §32.13.
+*(Reescrita antes de começar: a versão original punha os aportes atrás do item "Investido" da legenda. Ver o descarte em Requisitos §3.25.6.)*
 
-- "Investido" abre a lista de aportes quando houver algum; senão, é um item comum da legenda.
+Componente novo em `components/visao-mensal/`, `lib/consolidacao.js`, `page.jsx`, `visao-mensal-client.jsx` e `loading.jsx`. Requisitos §3.25.6, Design §32.12 e §32.13.
+
+- Bloco novo no fim da tela, com um aporte por linha, sempre à mostra. Só consulta. O bloco principal não muda.
 - `buscarInvestimentos` devolve os aportes um a um, com conta e data.
 - O bloco antigo de Investimentos sai. Remover tudo o que o §32.13 lista e as consultas por dia. Conferir com `grep` que cada nome removido não tem mais uso: o build não acusa import nem identificador ausente.
-- O esqueleto de carregamento passa a refletir os quatro blocos finais.
+- O esqueleto de carregamento passa a refletir os cinco blocos finais.
 
-*(Checkpoint: com aportes criados pelo QA, a soma da lista = valor da legenda = o total de antes da task. Alturas do §32.12 com a lista fechada e aberta: **abrir não pode deslocar a legenda**, e o item "Investido" tem a mesma altura e alinhamento dos vizinhos. Trocar de mês pela seta recolhe a lista. Mês sem aportes: nenhum botão na legenda. Conferência da tela inteira nas três larguras: quatro blocos na ordem, 20 px entre eles, sem transbordo e sem erro em `page.on("pageerror")` ao abrir todas as listas. Disponível de três meses — passado, atual e futuro — igual ao que a tela mostrava antes do M41. Screenshot da tela completa a 1280 e a 390 px, para comparar com o mock.)*
+*(Checkpoint: com aportes criados pelo QA, dois deles na mesma conta: soma das linhas = total do cabeçalho = Investido da legenda = o total de antes da task; ordem de data. Medidas do §32.12 nas três larguras, com e sem aportes. Resgate e saída comum não aparecem no bloco. Nenhum botão no bloco nem na legenda. Conferência da tela inteira nas três larguras: cinco blocos na ordem, 20 px entre eles, sem transbordo e sem erro em `page.on("pageerror")` ao abrir todas as listas. Disponível de três meses — passado, atual e futuro — igual ao que a tela mostrava antes do M41. Screenshot da tela completa a 1280 e a 390 px, para comparar com o mock.)*
 
 ---
 
@@ -2072,4 +2074,4 @@ Componente do bloco principal, `lib/consolidacao.js`, `page.jsx`, `visao-mensal-
 | M38 | Escopo item 6.1 revisado — ação da posição revelada por hover, com pista permanente, e rótulo dependente do vencimento (spec-01 §3.21) |
 | M39 | Correção — o IPCA+ passa a acumular em janelas do dia 15, com o índice defasado por título e pro rata por dias úteis (spec-01 §3.23) |
 | M40 | Escopo item 6.1 revisado — defasagem M0 corrigida e projeção ANBIMA do IPCA como quarta fonte externa, com degradação silenciosa e ícone de atenção na ausência do índice (spec-01 §3.24). Revoga a exceção da janela da compra criada na Task 146 |
-| M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição, aportes), Saídas no débito com contas a pagar e última conta usada, Faturas por cartão e Entradas com ajuste do mês (spec-01 §3.25). Substitui os três cards e os quatro blocos recolhidos. A Task 155 também troca a fonte e a paleta do app inteiro (spec-01 §4) |
+| M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição), Saídas no débito com contas a pagar e última conta usada, Faturas por cartão, Entradas com ajuste do mês e Investimentos com os aportes (spec-01 §3.25). Substitui os três cards e os quatro blocos recolhidos. A Task 155 também troca a fonte e a paleta do app inteiro (spec-01 §4) |

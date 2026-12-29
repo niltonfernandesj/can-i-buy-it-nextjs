@@ -967,20 +967,21 @@ Isso não reabre a decisão do §3.16.5 de não indicar até quando o valor vale
 - **VNA como atalho.** A mesma página publica o VNA da NTN-B, que é o número-índice acumulado do IPCA. Com série histórica dele, o fator de correção entre duas datas seria uma divisão — dispensando janelas, pro rata e contagem de dias úteis. A página só publica o valor corrente, então isso exigiria acumular leituras ao longo de meses antes de servir para qualquer coisa. Fica anotado, não feito.
 - **IGP-M.** A mesma tabela traz a projeção do IGP-M para a NTN-C. O app não tem indexador de IGP-M.
 
-### 3.25 Especificação — Redesenho da Visão mensal: quatro blocos novos (M41)
+### 3.25 Especificação — Redesenho da Visão mensal: cinco blocos novos (M41)
 
-**Origem: revisão de layout com o usuário, em mock interativo.** Aprovada por inteiro em 29/12/2026. A tela abria com um título, três cards de resumo e quatro blocos recolhidos. Para saber "quanto ainda posso gastar" era preciso comparar cards; para saber "o que falta pagar" era preciso abrir um bloco de saídas.
+**Origem: revisão de layout com o usuário, em mock interativo.** Aprovada por inteiro em 29/12/2026; no mesmo dia, durante a implementação, os aportes saíram da legenda e ganharam bloco próprio (§3.25.6). A tela abria com um título, três cards de resumo e quatro blocos recolhidos. Para saber "quanto ainda posso gastar" era preciso comparar cards; para saber "o que falta pagar" era preciso abrir um bloco de saídas.
 
-O redesenho dá à tela uma ordem de perguntas: **quanto sobra → o que sai no débito → o que vem nas faturas → o que entra**.
+O redesenho dá à tela uma ordem de perguntas: **quanto sobra → o que sai no débito → o que vem nas faturas → o que entra → o que foi investido**.
 
-A tela passa a ter **quatro blocos**, nesta ordem, empilhados e na largura toda do conteúdo:
+A tela passa a ter **cinco blocos**, nesta ordem, empilhados e na largura toda do conteúdo:
 
-1. **Bloco principal** — mês, Disponível, composição e aportes (§3.25.2 e §3.25.6)
+1. **Bloco principal** — mês, Disponível, composição das entradas (§3.25.2)
 2. **Saídas no débito** — contas a pagar e outras saídas (§3.25.3)
 3. **Faturas** — o crédito, por cartão (§3.25.4)
 4. **Entradas** — receitas padrão e outras entradas (§3.25.5)
+5. **Investimentos** — aportes do mês (§3.25.6)
 
-Débito e Faturas formam um par: um bloco para cada meio de pagamento. Todo valor do bloco principal pode ser explicado por algum dos outros três ou pela lista de aportes.
+Débito e Faturas formam um par: um bloco para cada meio de pagamento. Todo valor do bloco principal pode ser explicado por algum dos outros quatro.
 
 **O mock é normativo para o layout.** As medidas, cores e textos exatos estão no Design §32. Divergência entre a tela e o mock é defeito. O que o mock não mostra está listado no Design §32.8, §32.10 e §32.11.
 
@@ -1094,15 +1095,17 @@ Mesma lógica do débito: o que é esperado fica à mostra, o resto fica recolhi
 - As demais entradas ficam atrás de **"1 outra entrada · R$ 640,00"**, recolhida, em ordem de data e só para consulta. Some se não houver nenhuma.
 - **Resgates de investimento** ficam entre as outras entradas, identificados pelo texto "resgate de investimento" (§3.1, sem mudança na regra). Estornos não aparecem aqui (§3.11).
 
-#### 3.25.6 Aportes do mês
+#### 3.25.6 Bloco "Investimentos"
 
-O bloco Investimentos deixa de existir. **"Investido", na legenda do bloco principal, vira tocável** e abre ali mesmo a lista de aportes do mês: conta de investimento, data e valor, um por linha.
+**Substitui o bloco Investimentos antigo**, com o visual dos outros, e fica por último, depois de Entradas.
 
-- Uma seta ao lado do nome indica que ele abre. É o **único** item tocável da legenda, porque é o único que nenhum outro bloco explica.
-- Sem aportes no mês, a seta some e o item não é tocável.
-- O acompanhamento de investimentos continua na tela própria (`/investimentos`); aqui interessa só quanto saiu do mês.
+- O cabeçalho mostra o total aportado no mês — o mesmo valor de "Investido" na legenda do bloco principal.
+- **Um aporte por linha, sempre à mostra**: conta de investimento, data e valor, em ordem de data. São poucos por mês; recolhê-los custaria um toque sem ganhar espaço.
+- É **só consulta**: editar é em Transações, e o acompanhamento de investimentos continua na tela própria (`/investimentos`). Aqui interessa só quanto saiu do mês.
+- Sem aportes, o bloco continua na tela e diz **"Nenhum aporte neste mês."**
+- Resgates não aparecem aqui: são entradas (§3.25.5).
 
-**Ponto de atenção:** por ser o único item tocável, ele pode passar despercebido. O usuário aprovou sabendo disso; se incomodar no uso, a alternativa é um bloco pequeno de Investimentos no fim da tela.
+**O que foi avaliado e descartado:** tornar "Investido" tocável na legenda, abrindo a lista ali mesmo. Seria o único item tocável da legenda e poderia passar despercebido, e "Investido" seria o único gasto do mês sem um bloco que o explicasse.
 
 #### 3.25.7 Fora de escopo
 
@@ -1326,8 +1329,8 @@ Detalhamento de investimentos (M29, seção 3.13):
 **Redesenho da Visão mensal (M41, §3.25)**
 
 - [ ] A Visão mensal não exibe o título "Visão mensal", os três cards de resumo nem o seletor em pílula.
-- [ ] A tela tem quatro blocos, nesta ordem: principal, Saídas no débito, Faturas e Entradas.
-- [ ] No computador, os quatro blocos ocupam toda a largura do conteúdo, empilhados.
+- [ ] A tela tem cinco blocos, nesta ordem: principal, Saídas no débito, Faturas, Entradas e Investimentos.
+- [ ] No computador, os cinco blocos ocupam toda a largura do conteúdo, empilhados.
 - [ ] No computador, clicar num mês vizinho da faixa vai direto a ele; o mês exibido fica no centro, com o ano.
 - [ ] A grade de meses permite trocar de ano, escolher um mês e voltar ao mês atual, no computador e no celular.
 - [ ] Sem déficit, Já gasto + Previsto + Investido + Livre é igual ao total de Entradas.
@@ -1344,11 +1347,12 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Tocar num cartão lista suas compras em ordem cronológica, com a data ou, nas parcelas, o número da parcela.
 - [ ] "Ainda previsto em gastos recorrentes" somado às contas a pagar do débito é igual ao Previsto do bloco principal, em mês não encerrado.
 - [ ] A linha de previsto não aparece quando não há mais nada a prever no crédito.
-- [ ] Não existe mais agrupamento por dia, alternância "Por dia / Por cartão" nem os blocos Investimentos e Saídas no crédito.
+- [ ] Não existe mais agrupamento por dia, alternância "Por dia / Por cartão" nem o bloco Saídas no crédito.
 - [ ] O total de Entradas é igual ao valor da frase do bloco principal e à soma das receitas padrão com as outras entradas.
 - [ ] Ajustar uma receita padrão muda só o mês exibido, e "Usar padrão" desfaz o ajuste.
 - [ ] Um resgate aparece entre as outras entradas, identificado como tal.
-- [ ] Tocar em "Investido" lista os aportes do mês, e a soma deles é igual ao valor da legenda. Sem aportes, o item não é tocável.
+- [ ] O bloco Investimentos lista os aportes do mês sem nenhum toque, e a soma deles é igual ao total do cabeçalho e ao Investido da legenda. Sem aportes, exibe "Nenhum aporte neste mês."
+- [ ] Nenhum item da legenda do bloco principal é tocável.
 
 ## 7. Perguntas em aberto / decisões futuras
 

@@ -566,7 +566,7 @@ Clicar em qualquer ponto do campo abre o calendário via **`showPicker()`** (mé
 
 ### 8.3 Detalhamento da Visão mensal
 
-> **Revisado pelo M41 (§32).** O §32 descreve a tela inteira e prevalece sobre todo o §8.3. O título, os três indicadores, os quatro blocos recolhidos, o agrupamento por dia com seu detalhe (§8.3.4, §8.3.7, §8.3.13, §8.3.15) e o bloco de Investimentos (§8.3.14) deixam de existir. Continuam valendo o swipe (§8.3.1), o estado de erro (§8.3.8), a formatação de valores (§8.3.11) e as regras de sinal e cor dos estornos (§8.3.17).
+> **Revisado pelo M41 (§32).** O §32 descreve a tela inteira e prevalece sobre todo o §8.3. O título, os três indicadores, os quatro blocos recolhidos, o agrupamento por dia com seu detalhe (§8.3.4, §8.3.7, §8.3.13, §8.3.15) e o bloco antigo de Investimentos (§8.3.14) deixam de existir. Continuam valendo o swipe (§8.3.1), o estado de erro (§8.3.8), a formatação de valores (§8.3.11) e as regras de sinal e cor dos estornos (§8.3.17).
 
 Estrutura do topo: 1ª linha = título "Visão mensal" + ação "+ Nova transação" (desktop: mesma linha, título à esquerda, ação em destaque). 2ª linha = navegação do período. Abaixo: os três indicadores do resumo mensal.
 
@@ -2519,18 +2519,19 @@ O que o `inline-flex` de fato garante é a propriedade que importa, e essa foi m
 
 `title` e `aria-label` com o mesmo texto — é a única explicação que o usuário recebe, então ela diz o que aconteceu e o que isso implica, não "erro": *"Índice de {mês} não obtido — o valor pode estar desatualizado."*
 
-## 32. Redesenho da Visão mensal: quatro blocos novos (M41)
+## 32. Redesenho da Visão mensal: cinco blocos novos (M41)
 
 Resolve Requisitos §3.25. Revisa o §8.3 inteiro, a exibição do §13.5 e o layout do §13.6.
 
 | Bloco | Onde |
 |---|---|
-| 1. Principal | §32.3 (computador), §32.4 (celular), §32.5 (barra), §32.12 (aportes) |
+| 1. Principal | §32.3 (computador), §32.4 (celular), §32.5 (barra) |
 | 2. Saídas no débito | §32.6 |
 | 3. Faturas | §32.10 |
 | 4. Entradas | §32.11 |
+| 5. Investimentos | §32.12 |
 
-**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798554820-45d2`, com a paleta verde; o layout é o mesmo da `1798546710-4ba5`, em cinza, sobre a qual as medidas abaixo foram tiradas. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
+**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798559282-cd0c`, com a paleta verde e o bloco Investimentos; no restante, o layout é o mesmo da `1798546710-4ba5`, em cinza, sobre a qual as medidas abaixo foram tiradas. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
 
 Esta seção basta para reproduzir o layout sem abrir o mock. Todas as medidas são em px, com raiz de 16 px; as posições foram medidas no mock renderizado, não estimadas.
 
@@ -2729,7 +2730,7 @@ Igual no computador e no celular, exceto pelas colunas do formulário. Ocupa a *
 - **"N outras saídas · R$ X":** mesma linha de "N resolvidas", com divisória própria acima. Singular: "1 outra saída". Recolhida ao carregar. Vem de `buscarSaidasDebito`, que já exclui aportes e lançamentos de contas pagas.
 - **Outra saída:** a linha de lançamento abaixo. A lista termina com 12 de respiro.
 
-**Linha de lançamento** — a mesma em outras saídas, compras de Faturas, outras entradas e aportes. Um componente só, criado aqui e reutilizado. Não é clicável.
+**Linha de lançamento** — a mesma em outras saídas, compras de Faturas e outras entradas. Um componente só, criado aqui e reutilizado. Não é clicável.
 
 - Altura 33,6: padding `7px 0`, 10 de espaço, 14 px.
 - Ponto de 8×8 na cor da categoria (`CLASSE_COR_CATEGORIA`; cinza se não houver).
@@ -2935,24 +2936,38 @@ Mesmo card do §32.6. Igual no computador e no celular, exceto pelo formulário.
 | Altura, com o formulário de uma receita ajustada | 385,8 | 385,8 | 437,8 |
 | Linha: largura / altura | 938,7 / 50 | 488 / 50 | 310 / 50 |
 
-### 32.12 Aportes na legenda
+### 32.12 Bloco Investimentos
 
-O item "Investido" da legenda (§32.3 e §32.4) vira um `<button>` com `aria-expanded` **quando há aportes no mês**. Sem aportes, é igual aos outros três.
+Mesmo card do §32.6, o último da tela. Igual no computador e no celular.
 
-- **O tamanho e a posição não mudam** em relação aos demais itens: sem padding, mesma altura (47,6 no computador, 39,4 no celular). A área de toque cresce por fora, 4 na vertical e 12 na horizontal, com um pseudo-elemento.
-- Depois do nome, com 4 de espaço, um chevron de 16, traço 2, `--muted-foreground`, girando 180° ao abrir. Ele não pode aumentar a altura da linha.
-- Hover: o texto vai para `--foreground`.
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Investimentos                                     R$ 1.200,00 │
+│ Reserva 07/12                                       R$ 800,00 │  50
+│ Tesouro 07/12                                       R$ 400,00 │  50
+└──────────────────────────────────────────────────────────────┘
+```
 
-**Lista** — última parte do bloco principal, abaixo da legenda, com o mesmo espaço das outras partes (28 no computador, 14 no celular). Linha de 1 `--border` acima e 8 de padding superior. Cada aporte usa a linha de lançamento do §32.6: ponto em `--barra-investido`, **nome da conta de investimento**, data e valor. Ordem de data.
+**Cabeçalho:** o mesmo do §32.6. `<h2>` "Investimentos"; à direita, `totalInvestimentos`.
 
-**Recolhe ao trocar de mês.** O bloco principal fica fora do `key={mes-ano}` (§32.5), então isso não acontece sozinho: guarde *em qual mês* a lista foi aberta, e não um sim ou não.
+**Aporte** — tem a aparência da linha de receita do §32.11 (50 de altura, padding `6px 0`, 12 de espaço, sem divisória), mas **não é botão**: sem lápis, sem realce e fora da ordem de foco.
+
+- **Nome da conta de investimento**, 16 px, seguido da data ("07/12") em 13 px `--muted-foreground`. Nome longo quebra em mais linhas.
+- Valor à direita, 16 px.
+- Ordem de data. Dois aportes na mesma conta são duas linhas.
+
+**Sem aportes:** "Nenhum aporte neste mês.", 14 px `--texto-secundario`, padding `6px 0 12px`; o cabeçalho mostra R$ 0,00.
+
+**Legenda.** "Investido" é um item comum, igual aos outros três (§32.3 e §32.4).
 
 **Dados.** `buscarInvestimentos` hoje soma por conta (`groupBy`) e não traz a data. Passa a devolver os aportes um a um, com a conta de investimento e em ordem de data; `totalInvestimentos` vira a soma deles. Só a Visão mensal usa essa função.
 
-| Altura do bloco principal | 1280 | 800 | 390 |
+**Medidas de referência** (px): x e largura do bloco e da linha iguais aos de Entradas (§32.11), nas três larguras.
+
+| Altura do bloco | 1280 | 800 | 390 |
 |---|---|---|---|
-| Lista fechada (igual ao §32.9) | 412,2 | 423,4 | 287,9 |
-| Aberta, com 2 aportes | 516,4 | 527,6 | 378,1 |
+| Com 2 aportes | 154,4 | 154,4 | 154,4 |
+| Sem aportes | 92 | 92 | 92 |
 
 ### 32.13 O que sai do código
 
