@@ -1,12 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { MESES } from "@/lib/datas";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export function useNavegacaoPeriodo(mes, ano) {
@@ -29,32 +33,75 @@ export function useNavegacaoPeriodo(mes, ano) {
   return { irPara, mesAnterior, mesSeguinte };
 }
 
-function GradeMeses({ mes, ano, anoGrade, onMudarAno, onSelecionarMes }) {
+// Mês deslocado de n, atravessando a virada de ano nos dois sentidos.
+function deslocarMes(mes, ano, n) {
+  const indice = ano * 12 + (mes - 1) + n;
+  return { mes: (indice % 12) + 1, ano: Math.floor(indice / 12) };
+}
+
+// Num utilitário só: `outline` + `outline-2` são lidos como conflito pelo
+// tailwind-merge, que descarta o primeiro, e o contorno deixa de ser sólido.
+const CLASSE_FOCO =
+  "focus-visible:[outline:2px_solid_var(--foco)] focus-visible:outline-offset-2";
+
+const BotaoIcone = forwardRef(function BotaoIcone({ Icone, className, ...props }, ref) {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" size="icon" onClick={() => onMudarAno(anoGrade - 1)} aria-label="Ano anterior">
-          <ChevronLeft className="h-4 w-4" />
-        </Button>
-        <span className="text-sm font-medium">{anoGrade}</span>
-        <Button variant="ghost" size="icon" onClick={() => onMudarAno(anoGrade + 1)} aria-label="Próximo ano">
-          <ChevronRight className="h-4 w-4" />
-        </Button>
+    <button
+      ref={ref}
+      type="button"
+      className={cn(
+        "grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-muted",
+        CLASSE_FOCO,
+        className,
+      )}
+      {...props}
+    >
+      <Icone aria-hidden="true" className="h-5 w-5" strokeWidth={1.8} />
+    </button>
+  );
+});
+
+// Montada só enquanto o Popover ou o Sheet está aberto, então o ano sempre
+// começa no do mês exibido, sem precisar ser reposto a cada abertura.
+function GradeMeses({ mes, ano, onEscolher, classeSeta }) {
+  const [anoGrade, setAnoGrade] = useState(ano);
+
+  function irParaMesAtual() {
+    const hoje = new Date();
+    onEscolher(hoje.getMonth() + 1, hoje.getFullYear());
+  }
+
+  return (
+    <div className="leading-[1.4]">
+      <div className="flex items-center justify-between font-semibold">
+        <BotaoIcone
+          Icone={ChevronLeft}
+          aria-label="Ano anterior"
+          className={classeSeta}
+          onClick={() => setAnoGrade(anoGrade - 1)}
+        />
+        <span aria-live="polite">{anoGrade}</span>
+        <BotaoIcone
+          Icone={ChevronRight}
+          aria-label="Próximo ano"
+          className={classeSeta}
+          onClick={() => setAnoGrade(anoGrade + 1)}
+        />
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="mt-1.5 grid grid-cols-3 gap-1">
         {MESES.map((nome, i) => {
-          const numeroMes = i + 1;
-          const selecionado = numeroMes === mes && anoGrade === ano;
+          const exibido = i + 1 === mes && anoGrade === ano;
           return (
             <button
               key={nome}
               type="button"
-              onClick={() => onSelecionarMes(numeroMes)}
+              aria-label={`${nome} ${anoGrade}`}
+              aria-pressed={exibido}
+              onClick={() => onEscolher(i + 1, anoGrade)}
               className={cn(
-                "rounded-md px-2 py-2 text-sm",
-                selecionado
-                  ? "bg-primary text-primary-foreground"
-                  : "text-foreground hover:bg-muted"
+                "h-11 rounded-xl text-center text-[14px]",
+                CLASSE_FOCO,
+                exibido ? "bg-primary text-primary-foreground" : cn("text-foreground", classeSeta),
               )}
             >
               {nome.slice(0, 3)}
@@ -62,94 +109,143 @@ function GradeMeses({ mes, ano, anoGrade, onMudarAno, onSelecionarMes }) {
           );
         })}
       </div>
+      <button
+        type="button"
+        onClick={irParaMesAtual}
+        className={cn(
+          "mt-1.5 h-11 w-full rounded-xl text-center text-[14px] text-foco",
+          CLASSE_FOCO,
+          classeSeta,
+        )}
+      >
+        Ir para o mês atual
+      </button>
     </div>
   );
 }
 
-export function SeletorPeriodo({ mes, ano }) {
+// Computador (Design §32.3): o mês exibido no centro e os vizinhos dos lados,
+// ±1 entre 768 e 1000px, ±2 a partir de 1001px.
+function FaixaMeses({ mes, ano }) {
   const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano);
-  const [anoGradeDesktop, setAnoGradeDesktop] = useState(ano);
-  const [anoGradeMobile, setAnoGradeMobile] = useState(ano);
-  const [abertoDesktop, setAbertoDesktop] = useState(false);
-  const [abertoMobile, setAbertoMobile] = useState(false);
-
-  const rotulo = `${MESES[mes - 1]} ${ano}`;
-
-  const classeSeta =
-    "flex h-10 w-10 items-center justify-center rounded-full border bg-background text-foreground shadow-sm hover:bg-controle-hover";
-  const classePill =
-    "items-center gap-2 rounded-full bg-periodo px-4 py-2 text-sm font-semibold text-periodo-foreground shadow-sm hover:bg-periodo-hover";
+  const [aberto, setAberto] = useState(false);
 
   return (
-    <div className="flex items-center gap-3">
-      <button type="button" className={classeSeta} onClick={mesAnterior} aria-label="Mês anterior">
-        <ChevronLeft className="h-4 w-4" />
-      </button>
-
-      <Popover
-        open={abertoDesktop}
-        onOpenChange={(open) => {
-          setAbertoDesktop(open);
-          if (open) setAnoGradeDesktop(ano);
-        }}
+    <Popover open={aberto} onOpenChange={setAberto}>
+      <PopoverAnchor asChild>
+        <nav
+          aria-label="Mês"
+          className="hidden items-center gap-1 rounded-2xl bg-background p-1 md:flex"
+        >
+          <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={mesAnterior} />
+          <div className="flex min-w-0 flex-1 gap-1 text-[15px] leading-[1.4]">
+            {/* A chave é a posição, não o mês: o botão clicado continua no
+                lugar e com o foco, pronto para avançar de novo. */}
+            {[-2, -1, 0, 1, 2].map((n) => {
+              const alvo = deslocarMes(mes, ano, n);
+              const nome = MESES[alvo.mes - 1];
+              if (n === 0) {
+                return (
+                  <span
+                    key={n}
+                    aria-current="date"
+                    className="flex min-h-11 min-w-0 flex-[1.3] items-center justify-center whitespace-nowrap rounded-xl bg-realce px-1.5 font-semibold text-foreground"
+                  >
+                    {nome} {alvo.ano}
+                  </span>
+                );
+              }
+              return (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => irPara(alvo.mes, alvo.ano)}
+                  className={cn(
+                    "min-h-11 min-w-0 flex-1 whitespace-nowrap rounded-xl px-1.5 text-center font-medium text-texto-secundario hover:bg-muted hover:text-foreground",
+                    CLASSE_FOCO,
+                    Math.abs(n) === 2 && "hidden min-[1001px]:block",
+                  )}
+                >
+                  {nome}
+                </button>
+              );
+            })}
+          </div>
+          <BotaoIcone Icone={ChevronRight} aria-label="Próximo mês" onClick={mesSeguinte} />
+          <span aria-hidden="true" className="h-6 w-px flex-none bg-border" />
+          <PopoverTrigger asChild>
+            <BotaoIcone Icone={Calendar} aria-label="Escolher outro mês" />
+          </PopoverTrigger>
+        </nav>
+      </PopoverAnchor>
+      <PopoverContent
+        align="end"
+        sideOffset={8}
+        aria-label="Escolher outro mês"
+        className="w-72 max-w-[78vw] rounded-[18px] border-borda-campo bg-muted p-3 shadow-[0_18px_40px_rgba(0,0,0,.45)]"
       >
-        <PopoverTrigger asChild>
-          <button type="button" className={cn("hidden md:inline-flex", classePill)}>
-            <Calendar className="h-4 w-4" />
-            {rotulo}
-            <ChevronDown className="h-4 w-4" />
-          </button>
-        </PopoverTrigger>
-        <PopoverContent className="w-64">
+        <GradeMeses
+          mes={mes}
+          ano={ano}
+          classeSeta="hover:bg-controle-hover"
+          onEscolher={(novoMes, novoAno) => {
+            setAberto(false);
+            irPara(novoMes, novoAno);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+// Celular (Design §32.4): uma linha, e o nome do mês abre a grade. É o <h1>
+// da tela nesta largura; no computador, o <h1> é "Disponível".
+function LinhaMes({ mes, ano }) {
+  const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano);
+  const [aberto, setAberto] = useState(false);
+
+  return (
+    <Sheet open={aberto} onOpenChange={setAberto}>
+      <div className="-mx-2.5 flex items-center justify-between md:hidden">
+        <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={mesAnterior} />
+        <h1 aria-live="polite" className="text-[17px] font-semibold leading-[1.4]">
+          <SheetTrigger className={cn("h-11 rounded-xl px-3", CLASSE_FOCO)}>
+            {MESES[mes - 1]} {ano}
+          </SheetTrigger>
+        </h1>
+        <BotaoIcone Icone={ChevronRight} aria-label="Próximo mês" onClick={mesSeguinte} />
+      </div>
+      <SheetContent
+        side="bottom"
+        aria-describedby={undefined}
+        className="pb-[calc(1.5rem+env(safe-area-inset-bottom))]"
+      >
+        <SheetHeader>
+          <SheetTitle>Escolher outro mês</SheetTitle>
+        </SheetHeader>
+        <div className="mt-4">
           <GradeMeses
             mes={mes}
             ano={ano}
-            anoGrade={anoGradeDesktop}
-            onMudarAno={setAnoGradeDesktop}
-            onSelecionarMes={(novoMes) => {
-              irPara(novoMes, anoGradeDesktop);
-              setAbertoDesktop(false);
+            classeSeta="hover:bg-muted"
+            onEscolher={(novoMes, novoAno) => {
+              setAberto(false);
+              irPara(novoMes, novoAno);
             }}
           />
-        </PopoverContent>
-      </Popover>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
 
-      <Sheet
-        open={abertoMobile}
-        onOpenChange={(open) => {
-          setAbertoMobile(open);
-          if (open) setAnoGradeMobile(ano);
-        }}
-      >
-        <SheetTrigger asChild>
-          <button type="button" className={cn("inline-flex md:hidden", classePill)}>
-            <Calendar className="h-4 w-4" />
-            {rotulo}
-            <ChevronDown className="h-4 w-4" />
-          </button>
-        </SheetTrigger>
-        <SheetContent side="bottom">
-          <SheetHeader>
-            <SheetTitle>Selecionar período</SheetTitle>
-          </SheetHeader>
-          <div className="mt-4">
-            <GradeMeses
-              mes={mes}
-              ano={ano}
-              anoGrade={anoGradeMobile}
-              onMudarAno={setAnoGradeMobile}
-              onSelecionarMes={(novoMes) => {
-                irPara(novoMes, anoGradeMobile);
-                setAbertoMobile(false);
-              }}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
-
-      <button type="button" className={classeSeta} onClick={mesSeguinte} aria-label="Próximo mês">
-        <ChevronRight className="h-4 w-4" />
-      </button>
-    </div>
+// As duas variantes convivem no DOM, uma oculta por `display`, que também a
+// tira da árvore de acessibilidade.
+export function SeletorPeriodo({ mes, ano }) {
+  return (
+    <>
+      <FaixaMeses mes={mes} ano={ano} />
+      <LinhaMes mes={mes} ano={ano} />
+    </>
   );
 }

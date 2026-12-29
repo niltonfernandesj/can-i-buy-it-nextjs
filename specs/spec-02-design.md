@@ -1300,7 +1300,7 @@ Quatro repetem hexadecimais já presentes na paleta, mas com nome próprio: a r�
 | `--investimento` | `#60A5FA` | `text-blue-600` |
 | `--saida-debito` | `#FBBF24` | `text-amber-600` |
 | `--saida-credito` | `#FB7185` | `text-rose-600` |
-| `--periodo-bg` / `--periodo-fg` | `#262640` / `#A5B4FC` | `bg-indigo-50` / `text-indigo-600` |
+| `--periodo-fg` | `#A5B4FC` | `text-indigo-600`. Desde a Task 157, só a barra simulada da Projeção; `--periodo-bg` e `--periodo-hover` saíram com a pílula |
 
 A família `-400` substitui a `-600` porque os tons `-600` do Tailwind foram calibrados para contrastar com branco; sobre um fundo quase preto eles ficam escuros demais.
 

@@ -112,9 +112,13 @@ export function BlocoPrincipal({
       {seletor}
       <div key={chaveDeslize} className={cn("flex flex-col gap-3.5 md:gap-7", classeDeslize)}>
         <div>
-          <h1 className="text-[15px] font-normal leading-[1.4] text-texto-secundario md:text-[16px]">
+          {/* Um <h1> por largura: no celular ele é o mês (LinhaMes). */}
+          <h1 className="hidden text-[16px] font-normal leading-[1.4] text-texto-secundario md:block">
             Disponível
           </h1>
+          <div className="text-[15px] leading-[1.4] text-texto-secundario md:hidden">
+            Disponível
+          </div>
           <div aria-live="polite">
             {/* Negativo segue na cor padrão: aqui é déficit, contra o usuário,
                 e o verde dos agregados negativos diria o oposto. */}

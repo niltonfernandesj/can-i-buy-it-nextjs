@@ -934,11 +934,7 @@ export function VisaoMensalClient({
       onTouchEnd={onTouchEnd}
     >
       <BlocoPrincipal
-        seletor={
-          <div className="flex justify-center">
-            <SeletorPeriodo mes={mes} ano={ano} />
-          </div>
-        }
+        seletor={<SeletorPeriodo mes={mes} ano={ano} />}
         entradas={composicaoEntradas.total}
         composicaoDebito={composicaoDebito}
         composicaoCredito={composicaoCredito}

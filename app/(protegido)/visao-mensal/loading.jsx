@@ -34,8 +34,8 @@ function BlocoSkeleton() {
 function BlocoPrincipalSkeleton() {
   return (
     <section className={CLASSE_BLOCO_PRINCIPAL}>
-      <div className="flex justify-center">
-        <Skeleton className="h-10 w-64 rounded-full" />
+      <div className="flex h-11 items-center justify-center md:h-[52px]">
+        <Skeleton className="h-6 w-40 md:h-full md:w-full md:rounded-2xl" />
       </div>
       <div>
         <Skeleton className="h-[21px] w-24 md:h-[22px]" />

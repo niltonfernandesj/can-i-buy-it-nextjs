@@ -78,7 +78,6 @@ module.exports = {
   			'primary-hover': 'var(--primary-hover)',
   			'destructive-hover': 'var(--destructive-hover)',
   			'linha-hover': 'var(--linha-hover)',
-  			'periodo-hover': 'var(--periodo-hover)',
   			esqueleto: 'var(--esqueleto)',
   			'alerta-fundo': 'var(--alerta-fundo)',
   			'alerta-borda': 'var(--alerta-borda)',
@@ -110,10 +109,6 @@ module.exports = {
   				atencao: 'var(--disponivel-atencao)',
   				baixo: 'var(--disponivel-baixo)',
   				critico: 'var(--disponivel-critico)'
-  			},
-  			periodo: {
-  				DEFAULT: 'var(--periodo-bg)',
-  				foreground: 'var(--periodo-fg)'
   			},
   			// Paleta de categorias (Design §18.4). O slug gravado no banco é a
   			// chave aqui — ex.: cor 'verde' vira a classe bg-categoria-verde.
