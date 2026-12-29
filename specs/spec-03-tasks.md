@@ -2229,13 +2229,15 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
-### M47 — Puxar para atualizar
+### M47 — Puxar para atualizar ✅
 
-**Status:** em andamento. Requisitos §3.30, Design §37.
+**Status:** ✅ **concluído.** Requisitos §3.30, Design §37.
 
 ---
 
 **Task 175. Gesto, atualização ao voltar e mascote**
+
+✅ **Concluída** — commit `aa648c0`
 
 `components/atualizar-ao-puxar.jsx`, `components/mascote.jsx`, `lib/gesto-puxar.js`, `app/(protegido)/layout.jsx`. Requisitos §3.30, Design §37.
 
