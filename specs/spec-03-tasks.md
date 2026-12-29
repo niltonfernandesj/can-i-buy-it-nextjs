@@ -1866,7 +1866,7 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 ### M41 — Redesenho da Visão mensal: quatro blocos novos
 
-**Status:** especificado, não iniciado. Requisitos §3.25, Design §32.
+**Status:** em andamento. Requisitos §3.25, Design §32.
 
 **Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 (artboards Computador e Celular)
 
@@ -1888,6 +1888,8 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 ---
 
 **Task 155. Fonte Geist, paleta verde e tokens do redesenho**
+
+✅ **Concluída** — commit `f70d295`
 
 `app/globals.css`, `tailwind.config.js`, `app/layout.jsx`, `app/manifest.js`, `scripts/gera-icones.mjs`, os ícones de `public/` e os 13 arquivos com `text-destructive`. Design §16.1, §19.2 e §32.1.
 
