@@ -1974,6 +1974,8 @@ O componente da Task 158 e `components/campo-valor.jsx`. Requisitos §3.25.3, De
 
 **Task 160. Última conta usada vem preenchida**
 
+✅ **Concluída** — commit `827e138`
+
 `page.jsx` e o formulário da Task 159. Requisitos §3.25.3, Design §32.6 ("Última conta usada").
 
 - Uma consulta a mais no `Promise.all` da página. Sem mudança de schema.
