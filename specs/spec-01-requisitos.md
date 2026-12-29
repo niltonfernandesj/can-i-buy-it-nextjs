@@ -97,7 +97,7 @@ Aplicação web para acompanhamento de finanças pessoais de uso familiar, subst
 
 ### 3.1 Especificação — Visão mensal
 
-> **Revisada pelo M41 (§3.25).** O topo da tela — seletor de mês e resumo — e a posição das despesas padrão do débito passam a seguir o §3.25. Os quatro blocos descritos abaixo continuam valendo até a revisão de Faturas e Movimentações.
+> **Revisada pelo M41 (§3.25).** O topo da tela — seletor de mês e resumo — e a posição das despesas padrão do débito passam a seguir o §3.25. Os quatro blocos descritos abaixo dão lugar aos do §3.25, e o agrupamento por dia deixa de existir. **Continuam valendo** as regras do que entra em cada um, a regra de mês de referência e a dos valores negativos.
 
 - A tela deve permitir **filtrar por mês/ano de referência**.
 - **No mobile**, além dos botões de seta e do seletor de mês/ano, o usuário pode trocar de mês arrastando horizontalmente (swipe) em qualquer ponto da tela: deslizar para a esquerda avança para o próximo mês, para a direita volta ao mês anterior.
@@ -118,7 +118,7 @@ Aplicação web para acompanhamento de finanças pessoais de uso familiar, subst
   - A atribuição de uma compra no crédito à fatura correta é calculada a partir da **data da compra** e do **dia de fechamento** do cartão vinculado (algoritmo exato a ser detalhado na fase de Design).
   - Dentro do bloco "Saídas no crédito" de um mês de referência filtrado, os gastos são **agrupados pelo dia da compra original**, mas **exibidos dentro do mês de referência da fatura** à qual foram atribuídos — não no mês da data da compra.
   - **Racional:** o objetivo da tela é mostrar, para um mês filtrado, o que de fato precisa ser pago naquele mês (valor da fatura), e não o que foi gasto no crédito naquele mês. Por isso a filtragem/agrupamento por mês segue sempre o mês de referência (vencimento da fatura), mesmo que o agrupamento por dia dentro do bloco use a data original da compra.
-- **Alternância de visão no bloco Saídas no crédito (Task 83):** o usuário pode alternar entre **por dia** (padrão, comportamento acima, inalterado) e **por cartão** — nesta segunda opção, os lançamentos do mês de referência aparecem organizados em subgrupos, um por cartão de crédito com movimentação naquele mês (cartões sem lançamento no período não aparecem), cada subgrupo com um **total próprio em destaque** e a lista de seus lançamentos (descrição, data da compra, valor) em ordem cronológica crescente — sem agrupar por dia dentro do subgrupo. Existe pra apoiar a **conferência manual** dos lançamentos registrados no app contra o valor mostrado pelo banco na fatura de um cartão específico. A linha de estimativa ("Estimado restante") não muda entre as duas visões.
+- **Alternância de visão no bloco Saídas no crédito (Task 83; removida pelo M41, §3.25.4 — fica só a organização por cartão):** o usuário pode alternar entre **por dia** (padrão, comportamento acima, inalterado) e **por cartão** — nesta segunda opção, os lançamentos do mês de referência aparecem organizados em subgrupos, um por cartão de crédito com movimentação naquele mês (cartões sem lançamento no período não aparecem), cada subgrupo com um **total próprio em destaque** e a lista de seus lançamentos (descrição, data da compra, valor) em ordem cronológica crescente — sem agrupar por dia dentro do subgrupo. Existe pra apoiar a **conferência manual** dos lançamentos registrados no app contra o valor mostrado pelo banco na fatura de um cartão específico. A linha de estimativa ("Estimado restante") não muda entre as duas visões.
 - **Tag de parcela no crédito (Task 84):** um lançamento que pertence a um parcelamento exibe a mesma tag já usada em `/transacoes` ("X de X") ao lado da descrição — tanto no detalhamento por dia (dentro do popover/sheet do dia) quanto na visão por cartão.
 - **Valores negativos (M27):** com estornos, um agregado desta tela pode ficar negativo — o total de um dia, o total de um cartão, o total do bloco Saídas no crédito, o card de resumo Saídas. Em **qualquer** desses casos o valor é exibido com sinal negativo e em verde (a mesma cor de entrada), a mesma regra aplicada ao estorno individual. Não há arredondamento para zero nem inversão de sinal em nenhum nível de agregação.
 - **Exceção — o card Disponível** continua na cor padrão quando negativo. Ele não é um agregado de saída: negativo ali significa **déficit no mês**, contra o usuário, o oposto do que o verde comunica nos demais. (Ajuste feito durante a implementação; a decisão original dizia "todos os agregados", sem separar esse caso.)
@@ -231,7 +231,7 @@ Resolve uma limitação da seção 3.5: como receita padrão é sempre o valor c
 
 ### 3.9 Especificação — Consolidação de despesa padrão no débito
 
-> **Revisada pelo M41 (§3.25.3).** As regras abaixo continuam valendo. Mudam o lugar da lista, que ganha bloco próprio, e o formulário, em que a conta passa a vir preenchida com a última usada para aquela despesa.
+> **Revisada pelo M41 (§3.25.3).** As regras abaixo continuam valendo. Mudam o comportamento da lista e o formulário, em que a conta passa a vir preenchida com a última usada para aquela despesa.
 
 Complementa a seção 3.5: além de prever o gasto, o usuário precisa **registrar que pagou** cada despesa padrão do débito e **acompanhar o que ainda falta pagar** no mês. Diferente da consolidação de receita (3.8), que só ajusta um valor, aqui a consolidação **gera um lançamento real**.
 
@@ -967,22 +967,30 @@ Isso não reabre a decisão do §3.16.5 de não indicar até quando o valor vale
 - **VNA como atalho.** A mesma página publica o VNA da NTN-B, que é o número-índice acumulado do IPCA. Com série histórica dele, o fator de correção entre duas datas seria uma divisão — dispensando janelas, pro rata e contagem de dias úteis. A página só publica o valor corrente, então isso exigiria acumular leituras ao longo de meses antes de servir para qualquer coisa. Fica anotado, não feito.
 - **IGP-M.** A mesma tabela traz a projeção do IGP-M para a NTN-C. O app não tem indexador de IGP-M.
 
-### 3.25 Especificação — Redesenho da Visão mensal: bloco principal e "A pagar no débito" (M41)
+### 3.25 Especificação — Redesenho da Visão mensal: quatro blocos novos (M41)
 
-**Origem: revisão de layout com o usuário, em mock interativo, concluída em 27/12/2026.** A tela abria com um título, três cards de resumo e quatro blocos recolhidos. Para saber "quanto ainda posso gastar" era preciso comparar cards; para saber "o que falta pagar" era preciso abrir um bloco de saídas.
+**Origem: revisão de layout com o usuário, em mock interativo.** Aprovada por inteiro em 29/12/2026. A tela abria com um título, três cards de resumo e quatro blocos recolhidos. Para saber "quanto ainda posso gastar" era preciso comparar cards; para saber "o que falta pagar" era preciso abrir um bloco de saídas.
 
-O redesenho dá à tela uma ordem de perguntas: **quanto sobra → o que falta pagar → o detalhe**.
+O redesenho dá à tela uma ordem de perguntas: **quanto sobra → o que sai no débito → o que vem nas faturas → o que entra**.
 
-**Este marco cobre só os dois primeiros blocos**, os que o usuário aprovou. As áreas de **Faturas** e **Movimentações** aparecem no mock, mas **ainda não foram decididas** — nada do que o mock mostra nelas vale como especificação.
+A tela passa a ter **quatro blocos**, nesta ordem, empilhados e na largura toda do conteúdo:
 
-**O mock é normativo para o layout.** As medidas, cores e textos exatos estão no Design §32. Divergência entre a tela e o mock é defeito, salvo as listadas no Design §32.8.
+1. **Bloco principal** — mês, Disponível, composição e aportes (§3.25.2 e §3.25.6)
+2. **Saídas no débito** — contas a pagar e outras saídas (§3.25.3)
+3. **Faturas** — o crédito, por cartão (§3.25.4)
+4. **Entradas** — receitas padrão e outras entradas (§3.25.5)
+
+Débito e Faturas formam um par: um bloco para cada meio de pagamento. Todo valor do bloco principal pode ser explicado por algum dos outros três ou pela lista de aportes.
+
+**O mock é normativo para o layout.** As medidas, cores e textos exatos estão no Design §32. Divergência entre a tela e o mock é defeito. O que o mock não mostra está listado no Design §32.8, §32.10 e §32.11.
 
 #### 3.25.1 O que sai da tela
 
 - O título **"Visão mensal"** — a navegação já diz onde o usuário está.
 - Os **três cards de resumo** (Entradas, Saídas, Disponível). O bloco principal os substitui.
 - O **seletor em pílula roxa**.
-- A lista de despesas padrão **dentro** do bloco Saídas no débito — ela vira um bloco próprio.
+- Os **quatro blocos recolhidos** (Entradas, Investimentos, Saídas no débito e Saídas no crédito), substituídos pelos novos.
+- O **agrupamento por dia** e a janela de detalhe do dia, em todos os blocos. As listas passam a ser simples, em ordem de data, com o dia em cada linha.
 
 #### 3.25.2 Bloco principal
 
@@ -1018,14 +1026,16 @@ Um bloco único reúne, nesta ordem: **seletor de mês**, **Disponível**, **bar
 - **Livre é verde**, por decisão do usuário, ainda que verde seja também a cor de entrada no resto do app.
 - **Média de gasto por dia foi descartada.** Uma compra no crédito feita depois do fechamento cai no mês seguinte, então "R$ X por dia até o fim do mês" seria uma conta errada.
 
-#### 3.25.3 Bloco "A pagar no débito"
+#### 3.25.3 Bloco "Saídas no débito"
 
-A lista de contas a pagar sai de dentro de Saídas no débito e ganha bloco próprio, logo abaixo do principal, **sempre visível, sem precisar abrir**. As regras de negócio do §3.9 não mudam: muda onde a lista fica, como ela se comporta e a conta que vem preenchida.
+Reúne **tudo o que sai no débito** no mês, em três partes: contas a pagar, resolvidas e outras saídas. As contas a pagar ficam **sempre visíveis, sem precisar abrir**; as outras duas partes ficam recolhidas. As regras de negócio do §3.9 não mudam: muda como a lista se comporta e a conta que vem preenchida.
 
-- **Só despesas padrão no débito.** Nada do crédito entra aqui, nem como item nem como fatura: não há caso de uso em que o usuário precise se lembrar de pagar uma despesa padrão que já vem na fatura. O nome do bloco diz "no débito" para isso ficar explícito.
-- O cabeçalho mostra quantas faltam e quanto somam: **"3 pendentes · R$ 720,00"**.
+**Contas a pagar e resolvidas**
+
+- **Só despesas padrão no débito.** Nada do crédito entra aqui, nem como item nem como fatura: não há caso de uso em que o usuário precise se lembrar de pagar uma despesa padrão que já vem na fatura.
+- O cabeçalho mostra quantas faltam e quanto somam: **"3 a pagar · R$ 720,00"**. É o contador, e não o título, que diz que são contas a pagar — o título precisa valer também para o que já foi pago.
 - **Pendentes primeiro**, na ordem de cadastro. **Resolvidas ficam recolhidas** atrás de uma linha "2 resolvidas · R$ 2.230,00", que abre a lista.
-- Sem nenhuma pendente, o bloco continua lá e diz **"Tudo resolvido neste mês."**
+- Havendo despesas padrão e nenhuma pendente, o bloco diz **"Tudo resolvido neste mês."**
 - A **linha inteira** é o alvo do toque. Tocar numa pendente abre o formulário de pagamento logo abaixo; tocar numa resolvida **abre o mesmo formulário preenchido**, para corrigir. Tocar nunca desfaz direto.
 - Só um formulário fica aberto por vez. Tocar de novo na mesma linha fecha.
 
@@ -1043,16 +1053,61 @@ A lista de contas a pagar sai de dentro de Saídas no débito e ganha bloco pró
 - **Valor zero** continua significando "neste mês não precisei pagar". Um aviso no formulário explica isso; não há botão separado para essa ação.
 - **Apagar o lançamento** pede confirmação **no próprio botão**: o primeiro toque troca o texto para "Confirmar: voltar a pendente", o segundo executa.
 
-#### 3.25.4 Enquanto Faturas e Movimentações não são decididas
+**Outras saídas**
 
-Os blocos **Entradas, Investimentos, Saídas no débito e Saídas no crédito continuam na tela**, nessa ordem, abaixo de "A pagar no débito", com o visual e o comportamento atuais. Tirá-los antes de haver substituto eliminaria funções sem outro lugar no app — em especial o ajuste de receita padrão do mês (§3.8).
+- As saídas no débito que não vêm de despesa padrão ficam atrás de uma linha **"2 outras saídas · R$ 218,90"**, recolhida, abaixo das resolvidas. Ela some se não houver nenhuma.
+- Aberta, lista cada saída em ordem de data: cor da categoria, descrição, data e valor. É **só consulta** — editar continua sendo em Transações.
+- **Não se misturam às resolvidas**, embora as duas sejam dinheiro que já saiu: misturadas, o usuário perderia a visão de quais contas do mês já foram pagas, e linhas parecidas teriam comportamentos diferentes (uma abre formulário, a outra não).
+- Aportes não aparecem aqui (§3.1, sem mudança).
 
-Uma mudança em **Saídas no débito** é consequência da saída da lista: o total do cabeçalho passa a somar **só os lançamentos que o bloco lista**. Do contrário ele exibiria um valor com contas que agora aparecem em outro bloco, e a soma das linhas não fecharia.
+#### 3.25.4 Bloco "Faturas"
 
-#### 3.25.5 Fora de escopo
+**Substitui o bloco Saídas no crédito** e fica logo abaixo de Saídas no débito.
+
+**Serve para conferir**, não para agir: o usuário compara cada fatura do app com a do banco. Nenhuma fatura é marcada como paga.
+
+- **Uma linha por cartão** com lançamento no mês, com nome, vencimento ("vence em 10/12" ou, se já passou, "venceu em 10/12") e total. Ordem de vencimento.
+- Tocar na linha abre as compras daquela fatura, da mais antiga para a mais nova: cor da categoria, descrição, **data da compra** e valor. Numa **parcela**, "5 de 10" aparece no lugar da data. Mais de um cartão pode ficar aberto ao mesmo tempo.
+- O total no cabeçalho do bloco soma **só o que já foi lançado** — é a soma das linhas dos cartões.
+- Estornos seguem o §3.11: entram na lista do cartão, negativos e em verde, e o total já vem líquido.
+- No fim, separada por um tracejado, a linha **"Ainda previsto em gastos recorrentes"** mostra quanto das despesas padrão do crédito ainda deve entrar nas faturas do mês. É o antigo "Estimado restante", com o mesmo cálculo. Some quando não há mais nada a prever.
+
+**Por que a linha de previsto fica.** Ela é a parte do crédito dentro do **Previsto** do bloco principal. Sem ela, esse valor não apareceria em nenhum outro lugar da tela. E é a visão que o usuário quer: quanto ainda vai entrar nas próximas faturas com gastos recorrentes.
+
+**A regra do §3.5 não muda: parcelas continuam somando por cima.** Foi reavaliada nesta revisão e mantida pelo usuário: parcelamentos variam, e o que interessa é prever os gastos recorrentes separados deles.
+
+**O que foi avaliado e descartado:**
+
+- **Visão por dia** e a alternância "Por dia / Por cartão" (Task 83) — saem.
+- **Mostrar se a fatura está aberta ou fechada** — "ainda não", por decisão do usuário.
+- **Teto de gastos no crédito**, com barra e aviso ao ultrapassar. Definir quanto se deveria gastar depende de quanto se quer fazer sobrar no mês, uma análise que extrapola um bloco de conferência. Pode voltar como assunto próprio.
+- **"R$ X de R$ Y"** na linha de previsto — não coube bem no celular.
+
+#### 3.25.5 Bloco "Entradas"
+
+Mesma lógica do débito: o que é esperado fica à mostra, o resto fica recolhido.
+
+- O cabeçalho mostra o **total de Entradas do mês** — o mesmo valor da frase do bloco principal.
+- **Receitas padrão sempre visíveis**, uma por linha, na ordem de cadastro, com o valor que vale naquele mês.
+- **Ajuste do mês (§3.8).** Tocar na linha, marcada por um lápis, abre um campo **"Valor neste mês"**, com a nota "Vale só para este mês. O valor padrão não muda." O campo **começa zerado**, para o usuário digitar o valor novo direto, e "Salvar" só habilita com valor maior que zero — as duas regras já valem hoje.
+- Uma receita com ajuste mostra **"ajustada"** ao lado do nome, e o formulário oferece **"Usar padrão (R$ 6.200,00)"**, que remove o ajuste.
+- As demais entradas ficam atrás de **"1 outra entrada · R$ 640,00"**, recolhida, em ordem de data e só para consulta. Some se não houver nenhuma.
+- **Resgates de investimento** ficam entre as outras entradas, identificados pelo texto "resgate de investimento" (§3.1, sem mudança na regra). Estornos não aparecem aqui (§3.11).
+
+#### 3.25.6 Aportes do mês
+
+O bloco Investimentos deixa de existir. **"Investido", na legenda do bloco principal, vira tocável** e abre ali mesmo a lista de aportes do mês: conta de investimento, data e valor, um por linha.
+
+- Uma seta ao lado do nome indica que ele abre. É o **único** item tocável da legenda, porque é o único que nenhum outro bloco explica.
+- Sem aportes no mês, a seta some e o item não é tocável.
+- O acompanhamento de investimentos continua na tela própria (`/investimentos`); aqui interessa só quanto saiu do mês.
+
+**Ponto de atenção:** por ser o único item tocável, ele pode passar despercebido. O usuário aprovou sabendo disso; se incomodar no uso, a alternativa é um bloco pequeno de Investimentos no fim da tela.
+
+#### 3.25.7 Fora de escopo
 
 - **Vencimento das contas.** Decisão do usuário: "não vamos lidar com vencimento por enquanto". Sem data de vencimento, sem ordenação por urgência, sem alerta de atraso, sem mudança de schema.
-- **Faturas e Movimentações** — próximas revisões.
+- **Teto de gastos no crédito** (§3.25.4).
 - **Lembrete de despesa padrão no crédito.**
 - **Mudanças na navegação** (barra lateral, abas, barra inferior). No mock elas são ilustrativas.
 
@@ -1149,7 +1204,7 @@ Uma mudança em **Saídas no débito** é consequência da saída da lista: o to
 - [ ] Um usuário consegue editar e apagar qualquer transação, independente de quem a criou.
 - [ ] Todos os usuários da família veem as mesmas transações e contas ao logar.
 - [ ] A Visão mensal permite filtrar por mês/ano de referência.
-- [ ] A Visão mensal exibe quatro blocos separados, nesta ordem: Entradas, Investimentos, Saídas no débito e Saídas no crédito. *(revisado — M41: abaixo do bloco principal e de "A pagar no débito")*
+- [ ] A Visão mensal exibe quatro blocos separados, nesta ordem: Entradas, Investimentos, Saídas no débito e Saídas no crédito. *(substituído pelo M41: ver a ordem no fim desta lista)*
 - [ ] Um aporte não aparece no bloco "Saídas no débito", aparecendo apenas no bloco "Investimentos", separado por conta de investimento.
 - [ ] Um resgate aparece no bloco "Entradas", rotulado distintamente de uma entrada regular.
 - [ ] Uma saída no crédito lançada em um mês, mas cuja fatura vence no mês seguinte (por causa do dia de fechamento do cartão), aparece corretamente no bloco de crédito do mês de referência correto.
@@ -1190,7 +1245,7 @@ Uma mudança em **Saídas no débito** é consequência da saída da lista: o to
 - [ ] Cada item de receita padrão pode ser consolidado (ajustado) para o mês em exibição na Visão mensal, sem alterar o item na lista de Valores padrão nem os demais meses.
 - [ ] Um item de receita padrão consolidado num mês mantém esse valor mesmo depois que o mês fecha, até ser editado ou removido — não expira sozinho.
 - [ ] Remover a consolidação de um item num mês faz esse mês voltar a usar o valor genérico do item.
-- [ ] Na Visão mensal, o bloco "Saídas no débito" lista as despesas padrão do débito no topo (antes dos lançamentos agrupados por dia), cada uma indicando se já foi paga ou está pendente. *(substituído pelo M41: a lista passa ao bloco "A pagar no débito")*
+- [ ] Na Visão mensal, o bloco "Saídas no débito" lista as despesas padrão do débito no topo (antes dos lançamentos agrupados por dia), cada uma indicando se já foi paga ou está pendente. *(substituído pelo M41: as pendentes ficam sempre visíveis, sem abrir o bloco)*
 - [ ] Consolidar uma despesa padrão do débito cria um lançamento real com o valor, a data, a conta corrente e a categoria informados — a categoria vem pré-preenchida a partir do item.
 - [ ] Um lançamento gerado por consolidação não aparece no agrupamento por dia do bloco, apenas na linha do item (mas aparece normalmente na tela de Transações).
 - [ ] Consolidar uma despesa padrão do débito com valor zero marca o item como resolvido sem criar lançamento algum.
@@ -1271,19 +1326,29 @@ Detalhamento de investimentos (M29, seção 3.13):
 **Redesenho da Visão mensal (M41, §3.25)**
 
 - [ ] A Visão mensal não exibe o título "Visão mensal", os três cards de resumo nem o seletor em pílula.
-- [ ] A ordem da tela é: bloco principal, "A pagar no débito", Entradas, Investimentos, Saídas no débito, Saídas no crédito.
-- [ ] No computador, o bloco principal e "A pagar no débito" ocupam toda a largura do conteúdo, empilhados.
+- [ ] A tela tem quatro blocos, nesta ordem: principal, Saídas no débito, Faturas e Entradas.
+- [ ] No computador, os quatro blocos ocupam toda a largura do conteúdo, empilhados.
 - [ ] No computador, clicar num mês vizinho da faixa vai direto a ele; o mês exibido fica no centro, com o ano.
 - [ ] A grade de meses permite trocar de ano, escolher um mês e voltar ao mês atual, no computador e no celular.
 - [ ] Sem déficit, Já gasto + Previsto + Investido + Livre é igual ao total de Entradas.
 - [ ] Em déficit, a barra não tem parte Livre, o marcador aparece na posição das entradas e a legenda mostra Livre R$ 0,00.
 - [ ] As quatro partes aparecem na legenda mesmo quando valem zero.
-- [ ] "A pagar no débito" lista só despesas padrão do débito, com as pendentes visíveis sem nenhum toque e as resolvidas recolhidas.
-- [ ] Sem pendentes, o bloco exibe "Tudo resolvido neste mês."
+- [ ] Em Saídas no débito, as contas a pagar estão visíveis sem nenhum toque; resolvidas e outras saídas começam recolhidas.
+- [ ] Havendo despesas padrão no débito e nenhuma pendente, o bloco exibe "Tudo resolvido neste mês."
 - [ ] Ao pagar uma despesa que já foi paga em outro mês, a conta vem preenchida com a última usada para ela.
 - [ ] Um mês resolvido com R$ 0,00 não altera a última conta usada.
 - [ ] Apagar um lançamento exige dois toques no mesmo botão, sem janela do navegador.
-- [ ] A soma das linhas de Saídas no débito é igual ao total do cabeçalho desse bloco.
+- [ ] Resolvidas + outras saídas + total de Faturas é igual ao Já gasto do bloco principal.
+- [ ] Uma saída gerada pelo pagamento de uma conta aparece só entre as resolvidas, nunca entre as outras saídas.
+- [ ] Faturas mostra uma linha por cartão com lançamento no mês, em ordem de vencimento, e a soma delas é igual ao total do cabeçalho do bloco.
+- [ ] Tocar num cartão lista suas compras em ordem cronológica, com a data ou, nas parcelas, o número da parcela.
+- [ ] "Ainda previsto em gastos recorrentes" somado às contas a pagar do débito é igual ao Previsto do bloco principal, em mês não encerrado.
+- [ ] A linha de previsto não aparece quando não há mais nada a prever no crédito.
+- [ ] Não existe mais agrupamento por dia, alternância "Por dia / Por cartão" nem os blocos Investimentos e Saídas no crédito.
+- [ ] O total de Entradas é igual ao valor da frase do bloco principal e à soma das receitas padrão com as outras entradas.
+- [ ] Ajustar uma receita padrão muda só o mês exibido, e "Usar padrão" desfaz o ajuste.
+- [ ] Um resgate aparece entre as outras entradas, identificado como tal.
+- [ ] Tocar em "Investido" lista os aportes do mês, e a soma deles é igual ao valor da legenda. Sem aportes, o item não é tocável.
 
 ## 7. Perguntas em aberto / decisões futuras
 

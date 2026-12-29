@@ -1864,7 +1864,7 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 ---
 
-### M41 — Redesenho da Visão mensal: bloco principal e "A pagar no débito"
+### M41 — Redesenho da Visão mensal: quatro blocos novos
 
 **Status:** especificado, não iniciado. Requisitos §3.25, Design §32.
 
@@ -1872,9 +1872,18 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 **A tela tem de sair igual ao mock.** O Design §32 traz todas as medidas, cores e textos, e o §32.9 os números medidos nele. Nos checkpoints abaixo, layout se prova por `boundingBox()` e `getComputedStyle()` contra essas tabelas, nas larguras de **1280, 800 e 390 px**, não por impressão visual.
 
-**Só entram os blocos aprovados.** Faturas e Movimentações estão no mock, mas não foram decididas: não implementar nada delas a partir dele. Os quatro blocos atuais continuam abaixo dos novos até lá (Requisitos §3.25.4).
+**A ordem das tasks mantém a tela funcionando.** Cada uma troca um bloco antigo pelo novo; os que ainda não foram trocados ficam abaixo (Design §32.7). A 155 e a 156 vêm primeiro; a 159 depende da 158, e a 160, da 159. A 161, a 162 e a 163 dependem da 158, que cria a linha de lançamento usada por todas. A 163 é a última.
 
-**O §32.8 lista o que o mock não mostra** — inclusive o único ponto em que o app diverge dele de propósito. Ler antes de começar as Tasks 156 a 159.
+| Task | Bloco antigo que sai |
+|---|---|
+| 156 | Título e três cards de resumo |
+| 157 | Seletor em pílula |
+| 158 | Saídas no débito |
+| 161 | Saídas no crédito |
+| 162 | Entradas |
+| 163 | Investimentos |
+
+**O que o mock não mostra** está em tabelas no Design: §32.8 (Tasks 156 a 159), §32.10 (161) e §32.11 (162). Ler antes de começar cada uma.
 
 ---
 
@@ -1917,20 +1926,21 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 ---
 
-**Task 158. "A pagar no débito": bloco e lista**
+**Task 158. Saídas no débito: bloco e listas**
 
-Componente novo em `components/visao-mensal/`, `visao-mensal-client.jsx`. Requisitos §3.25.3 e §3.25.4, Design §32.6 (cabeçalho e linhas), §32.7 e §32.8.
+Componentes novos em `components/visao-mensal/` (o bloco e a linha de lançamento), `lib/datas.js` (com teste) e `visao-mensal-client.jsx`. Requisitos §3.25.3, Design §32.6 (tudo, menos o formulário) e §32.8.
 
-- Bloco próprio logo abaixo do principal, sempre visível: pendentes à mostra, resolvidas recolhidas.
-- A linha inteira é o botão. Ela abre o **formulário atual**, movido sem mudança de comportamento; a Task 159 o redesenha.
-- `ListaDespesaPadrao` sai de Saídas no débito, e o total desse bloco passa a somar só o que ele lista.
-- Os casos do §32.8: mês encerrado, nenhuma despesa cadastrada.
+- Logo abaixo do principal: contas a pagar à mostra; "N resolvidas" e "N outras saídas" recolhidas.
+- A linha inteira da conta é o botão. Ela abre o **formulário atual**, movido sem mudança de comportamento; a Task 159 o redesenha.
+- **Linha de lançamento** como componente próprio, reutilizada pelas Tasks 161, 162 e 163, e `formatarDiaMes`, que preserva a correção de data da Task 81.
+- O bloco antigo de Saídas no débito sai por inteiro.
+- Os casos do §32.8: mês encerrado, nenhuma despesa cadastrada, nenhuma saída.
 
-*(Checkpoint: com despesas de QA criadas para isso, os contadores e somas do cabeçalho e da linha de resolvidas batem com o banco, no singular e no plural. Linhas de 50 px, sem borda entre pendentes. Bloco com a mesma posição e largura do principal. Todas resolvidas → "Tudo resolvido neste mês." e nenhum contador. Mês passado com pendente → "não registrado" e cabeçalho sem soma. Uma despesa padrão **no crédito** não aparece. A soma das linhas de Saídas no débito é igual ao total do cabeçalho dele, e o Disponível é o mesmo de antes da task.)*
+*(Checkpoint: Vitest cobre `formatarDiaMes` com uma data à meia-noite UTC e outra à meia-noite de São Paulo — as duas mostram o mesmo dia. Na tela, com despesas e saídas criadas pelo QA: contadores e somas do cabeçalho, das resolvidas e das outras saídas batem com o banco, no singular e no plural. Alturas do §32.9; linhas de 50 px, sem borda entre as contas a pagar. Pagar uma conta a leva para as resolvidas e **não** a faz aparecer em outras saídas. Um aporte e uma despesa padrão no crédito não aparecem. Todas resolvidas → "Tudo resolvido neste mês." e nenhum contador. Sem despesa padrão → nem contador nem essa frase. Mês passado com pendente → "não registrado" e "N não registradas". O Disponível é o mesmo de antes da task.)*
 
 ---
 
-**Task 159. "A pagar no débito": formulário de pagamento**
+**Task 159. Saídas no débito: formulário de pagamento**
 
 O componente da Task 158 e `components/campo-valor.jsx`. Requisitos §3.25.3, Design §32.6 (formulário) e §32.8.
 
@@ -1952,6 +1962,45 @@ O componente da Task 158 e `components/campo-valor.jsx`. Requisitos §3.25.3, De
 - Ordem do valor inicial: conta do lançamento, última conta usada naquela despesa, única conta corrente, vazio. Extrair como função pura, com testes.
 
 *(Checkpoint: Vitest cobre as quatro situações, mais a de a última conta não existir mais entre as contas correntes. Na tela, com duas contas e uma despesa de QA: paga num mês com a conta B, ela vem com a conta B no mês seguinte; resolver um mês posterior com R$ 0,00 não muda isso; uma despesa nunca paga vem com "Selecione".)*
+
+---
+
+**Task 161. Bloco Faturas**
+
+Função pura em `lib/` (com testes), componente novo em `components/visao-mensal/`, `visao-mensal-client.jsx` e `loading.jsx`. Requisitos §3.25.4, Design §32.10.
+
+- Entra logo abaixo do bloco novo de Saídas no débito e **substitui Saídas no crédito**. As compras usam a linha de lançamento da Task 158.
+- Uma linha por cartão, em ordem de vencimento, que abre as compras. Só leitura: nenhuma ação sobre a fatura.
+- Linha "Ainda previsto em gastos recorrentes" no lugar de "Estimado restante", com o mesmo valor. `comporMes` não muda.
+- Remover a alternância "Por dia / Por cartão" e o código que só ela e o bloco antigo usavam. O bloco antigo de Entradas continua usando `BlocoPorDia` até a Task 162.
+
+*(Checkpoint: Vitest cobre a ordem dos cartões, o vencimento limitado ao fim do mês (dia 31 em fevereiro), a ordem cronológica das compras e o estorno abatendo o total. Na tela, com dois cartões e compras criados pelo QA: medidas do §32.10 em 1280, 800 e 390 px; soma dos cartões = total do cabeçalho; previsto do bloco + contas a pagar do débito = Previsto do bloco principal, e resolvidas + outras saídas + total de Faturas = Já gasto. "vence em" e "venceu em" corretos num mês futuro e num passado. Parcela mostra "X de Y"; estorno, sinal negativo na cor `--entrada`. Os dois cartões abertos ao mesmo tempo, e ambos fechados ao trocar de mês. A 390 px, a linha de previsto ocupa uma linha só com um valor na casa dos milhares. Mês futuro sem compras mostra só o previsto; mês com faturas fechadas não mostra a linha. O Disponível é o mesmo de antes da task. Screenshot do bloco com um cartão aberto, a 1280 e a 390 px.)*
+
+---
+
+**Task 162. Bloco Entradas**
+
+Componente novo em `components/visao-mensal/`, `lib/consolidacao.js` e `visao-mensal-client.jsx`. Requisitos §3.25.5, Design §32.11.
+
+- Receitas padrão à mostra, com o ajuste do mês no formulário novo; "N outras entradas" recolhida.
+- Regras do ajuste sem mudança: abre zerado, só salva acima de zero, "Usar padrão" remove. As Server Actions não mudam.
+- `buscarEntradas` passa a incluir a categoria.
+- O bloco antigo de Entradas sai, e com ele `BlocoPorDia` e o detalhe por dia.
+
+*(Checkpoint: com receitas padrão e entradas criadas pelo QA, medidas do §32.11 nas três larguras. Total do cabeçalho = frase do bloco principal = receitas + outras entradas. Ajustar uma receita **criada pelo QA**: conferir no banco que só o mês exibido mudou, que "ajustada" aparece, que o Disponível acompanha e que o mês seguinte segue com o padrão; "Usar padrão" apaga o ajuste. "Salvar" desabilitado em zero. Um resgate aparece com o texto próprio; um estorno não aparece. A 390 px, "Usar padrão" na linha de cima, "Cancelar" e "Salvar" juntos embaixo. Screenshot com o formulário aberto, a 1280 e a 390 px.)*
+
+---
+
+**Task 163. Aportes na legenda e limpeza final**
+
+Componente do bloco principal, `lib/consolidacao.js`, `page.jsx`, `visao-mensal-client.jsx` e `loading.jsx`. Requisitos §3.25.6, Design §32.12 e §32.13.
+
+- "Investido" abre a lista de aportes quando houver algum; senão, é um item comum da legenda.
+- `buscarInvestimentos` devolve os aportes um a um, com conta e data.
+- O bloco antigo de Investimentos sai. Remover tudo o que o §32.13 lista e as consultas por dia. Conferir com `grep` que cada nome removido não tem mais uso: o build não acusa import nem identificador ausente.
+- O esqueleto de carregamento passa a refletir os quatro blocos finais.
+
+*(Checkpoint: com aportes criados pelo QA, a soma da lista = valor da legenda = o total de antes da task. Alturas do §32.12 com a lista fechada e aberta: **abrir não pode deslocar a legenda**, e o item "Investido" tem a mesma altura e alinhamento dos vizinhos. Trocar de mês pela seta recolhe a lista. Mês sem aportes: nenhum botão na legenda. Conferência da tela inteira nas três larguras: quatro blocos na ordem, 20 px entre eles, sem transbordo e sem erro em `page.on("pageerror")` ao abrir todas as listas. Disponível de três meses — passado, atual e futuro — igual ao que a tela mostrava antes do M41. Screenshot da tela completa a 1280 e a 390 px, para comparar com o mock.)*
 
 ---
 
@@ -1999,4 +2048,4 @@ O componente da Task 158 e `components/campo-valor.jsx`. Requisitos §3.25.3, De
 | M38 | Escopo item 6.1 revisado — ação da posição revelada por hover, com pista permanente, e rótulo dependente do vencimento (spec-01 §3.21) |
 | M39 | Correção — o IPCA+ passa a acumular em janelas do dia 15, com o índice defasado por título e pro rata por dias úteis (spec-01 §3.23) |
 | M40 | Escopo item 6.1 revisado — defasagem M0 corrigida e projeção ANBIMA do IPCA como quarta fonte externa, com degradação silenciosa e ícone de atenção na ausência do índice (spec-01 §3.24). Revoga a exceção da janela da compra criada na Task 146 |
-| M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição) e "A pagar no débito" em bloco próprio, com a última conta usada preenchida (spec-01 §3.25). Faturas e Movimentações ainda não decididas |
+| M41 | Escopo item 7 revisado — redesenho da Visão mensal: bloco principal (seletor de mês, Disponível, barra de composição, aportes), Saídas no débito com contas a pagar e última conta usada, Faturas por cartão e Entradas com ajuste do mês (spec-01 §3.25). Substitui os três cards e os quatro blocos recolhidos |

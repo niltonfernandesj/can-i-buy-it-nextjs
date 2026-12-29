@@ -566,7 +566,7 @@ Clicar em qualquer ponto do campo abre o calendário via **`showPicker()`** (mé
 
 ### 8.3 Detalhamento da Visão mensal
 
-> **Revisado pelo M41 (§32).** O título e os três indicadores saem do topo; o bloco principal ocupa o lugar deles.
+> **Revisado pelo M41 (§32).** O §32 descreve a tela inteira e prevalece sobre todo o §8.3. O título, os três indicadores, os quatro blocos recolhidos, o agrupamento por dia com seu detalhe (§8.3.4, §8.3.7, §8.3.13, §8.3.15) e o bloco de Investimentos (§8.3.14) deixam de existir. Continuam valendo o swipe (§8.3.1), o estado de erro (§8.3.8), a formatação de valores (§8.3.11) e as regras de sinal e cor dos estornos (§8.3.17).
 
 Estrutura do topo: 1ª linha = título "Visão mensal" + ação "+ Nova transação" (desktop: mesma linha, título à esquerda, ação em destaque). 2ª linha = navegação do período. Abaixo: os três indicadores do resumo mensal.
 
@@ -587,7 +587,7 @@ Três indicadores: **Entradas** (soma das entradas do mês, incluindo resgates e
 *(Os nomes dos indicadores são: Entradas, Saídas, Disponível — o antigo "Saldo" passa a se chamar "Disponível"; os outros dois nomes não mudam.)*
 
 #### 8.3.3 Organização visual dos quatro blocos
-> **Revisado pelo M41 (§32).** A sequência abaixo passa a vir depois do bloco principal e de "A pagar no débito" (§32.7).
+> **Revisado pelo M41 (§32).** A ordem passa a ser: bloco principal, Saídas no débito, Faturas e Entradas.
 
 Sequência vertical (inclusive no desktop), nesta ordem: **Entradas → Investimentos → Saídas no débito → Saídas no crédito**. Substitui qualquer organização em grid 2x2 mencionada anteriormente; prioriza espaço de leitura dos dados.
 
@@ -603,6 +603,8 @@ Sem informações de conta/cartão no detalhamento diário no MVP. Sem limite ar
 **Tag de parcela no crédito (Task 84):** `DetalheDiario` (`components/visao-mensal/detalhe-diario.jsx`) já tem um ponto de extensão pra isso — o prop `renderTag`, usado hoje só em Entradas pra marcar resgate de investimento (`TagResgate`). O bloco Saídas no crédito passa a receber seu próprio `renderTag`, retornando a mesma tag pill já usada em `/transacoes` (`bg-muted rounded-full`, "X de Y") quando `t.numeroParcela` existe — mesmo componente/estilo, sem inventar um novo. Nenhuma mudança em `DetalheDiario` em si.
 
 #### 8.3.5 Regra visual — Saídas no crédito
+> **Revisado pelo M41 (§32.10).** O agrupamento passa a ser por cartão, e nas parcelas o número da parcela aparece no lugar da data.
+
 Continua filtrado pelo mês de referência da fatura (seção 6); agrupado pelo dia da compra original; uma compra de outro mês pode aparecer no período visualizado quando sua fatura pertence a esse mês de referência. A data original da compra deve ficar visível, para não parecer erro.
 
 #### 8.3.6 Identidade visual dos blocos
@@ -619,7 +621,7 @@ Dentro de um bloco expandido, os valores padrão daquele meio vêm **antes** dos
 Erro contextual quando a Visão mensal não conseguir carregar/atualizar: informa a falha claramente (sem confundir com "sem movimentações"), disponibiliza "Tentar novamente", mantém a estrutura identificável, e **permanece visível** enquanto os dados não estiverem disponíveis (não é uma notificação temporária isolada).
 
 #### 8.3.9 Estado de carregamento
-> **Revisado pelo M41 (§32).** O esqueleto reproduz os dois blocos novos (§32.7).
+> **Revisado pelo M41 (§32).** O esqueleto reproduz os blocos novos (§32.7).
 
 Skeleton loading (acesso inicial, troca de período, retorno à tela). A estrutura geral fica visível com placeholders neutros para período, indicadores, valores/conteúdo dos blocos e agrupamentos, preservando as dimensões do conteúdo definitivo. Sem spinner central como representação principal; dados do período anterior não devem parecer pertencer ao novo período. Realização sugerida: `<Skeleton>` do shadcn/ui combinado com `loading.jsx`/`Suspense` do App Router na rota `/visao-mensal`.
 
@@ -653,6 +655,8 @@ Visualização consolidada por Conta de investimento: total aportado no mês no 
 Descrições no detalhamento diário ocupam uma única linha, truncadas com reticências quando excedem o espaço (ex.: "Supermercado Extra Contagem... R$ 420,00"). Categoria e valor mantêm posicionamento fixo. Sem quebra automática em múltiplas linhas (`truncate` do Tailwind resolve isso diretamente).
 
 #### 8.3.16 Alternância "Por dia" / "Por cartão" — Saídas no crédito (Task 83)
+> **Substituído pelo M41 (§32.10).** A alternância e a visão por dia saem; a visão por cartão vira o bloco Faturas.
+
 Resolve Requisitos 3.1 (bullet "Alternância de visão no bloco Saídas no crédito"). Apoia a **conferência manual** dos lançamentos do app contra o valor da fatura mostrado pelo banco — por isso o foco é o **total por cartão** em destaque, com a listagem de lançamentos como apoio pra achar onde está a diferença quando os totais não batem. Validado com o usuário via mock em HTML interativo (três mecanismos de alternância comparados lado a lado, com dados fictícios) antes desta task.
 
 **Mecanismo de alternância — abas, construídas à mão (sem nova dependência):** duas abas, "Por dia" e "Por cartão", no topo do corpo do bloco (abaixo do cabeçalho, só visível quando o bloco está expandido). Escolhida por preferência visual do usuário entre três opções comparadas no mock — as descartadas foram segmented control (toggle de dois botões) e select/dropdown (exige clique extra só pra ver as opções, desnecessário numa escolha binária sempre visível). O projeto **não tem** o componente `Tabs` do shadcn/ui instalado (nenhum `@radix-ui/react-tabs` no `package.json`) — como os outros controles simples já construídos à mão nesta base (ícones-botão da Task 75, checklist da Task 79), a alternância é dois `<button>` com `aria-selected`/`role="tab"` e uma borda inferior condicional (`border-b-2`) pro ativo, sem puxar uma dependência nova pra uma escolha binária. Troca de aba é só estado local (`useState`) no Client Component — sem navegação, sem re-fetch.
@@ -1027,7 +1031,7 @@ Resolve Requisitos 3.8. `ConsolidacaoReceitaPadrao` (§3 — chamada `Consolidac
 
 ### 13.6 Consolidação de despesa padrão no débito
 
-> **Revisado pelo M41 (§32).** A lista sai de Saídas no débito e vira o bloco "A pagar no débito"; layout, anatomia da linha e formulário passam a ser os do §32.6. Estados, Server Actions e leitura descritos aqui não mudam.
+> **Revisado pelo M41 (§32).** A lista fica sempre visível no bloco Saídas no débito, sem precisar abrir; layout, anatomia da linha e formulário passam a ser os do §32.6. Estados, Server Actions e leitura descritos aqui não mudam.
 
 Resolve Requisitos 3.9. Enquanto a consolidação de receita (§13.5) só substitui um número, esta **gera um lançamento real** — é o registro de que a conta foi paga. O modelo de dados (`ConsolidacaoDespesaPadrao`, §3) e o porquê de ser tabela separada estão documentados no schema.
 
@@ -2493,11 +2497,18 @@ O que o `inline-flex` de fato garante é a propriedade que importa, e essa foi m
 
 `title` e `aria-label` com o mesmo texto — é a única explicação que o usuário recebe, então ela diz o que aconteceu e o que isso implica, não "erro": *"Índice de {mês} não obtido — o valor pode estar desatualizado."*
 
-## 32. Redesenho da Visão mensal: bloco principal e "A pagar no débito" (M41)
+## 32. Redesenho da Visão mensal: quatro blocos novos (M41)
 
-Resolve Requisitos §3.25. Revisa §8.3.1, §8.3.2, §8.3.3, §8.3.9 e §13.6.
+Resolve Requisitos §3.25. Revisa o §8.3 inteiro, a exibição do §13.5 e o layout do §13.6.
 
-**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798418550-72dc`. As áreas **Faturas** e **Movimentações** e a navegação **não** são normativas.
+| Bloco | Onde |
+|---|---|
+| 1. Principal | §32.3 (computador), §32.4 (celular), §32.5 (barra), §32.12 (aportes) |
+| 2. Saídas no débito | §32.6 |
+| 3. Faturas | §32.10 |
+| 4. Entradas | §32.11 |
+
+**Mock normativo:** https://claude.ai/artifact/53KDwndrFL8P7rrPJj37u5 — artboards **Computador** (1280 px) e **Celular** (390 px). Versão de referência: `1798546710-4ba5`. A navegação (barra lateral, abas, barra inferior) **não** é normativa.
 
 Esta seção basta para reproduzir o layout sem abrir o mock. Todas as medidas são em px, com raiz de 16 px; as posições foram medidas no mock renderizado, não estimadas.
 
@@ -2527,7 +2538,7 @@ Vários repetem valores já existentes e ganham nome próprio pela razão do §1
 
 **Hachura de Previsto:** `repeating-linear-gradient(135deg, var(--barra-gasto) 0 3px, var(--barra-previsto-fundo) 3px 7px)`. A mesma na barra e no quadradinho da legenda.
 
-**Regras gerais dos dois blocos:**
+**Regras gerais dos blocos novos:**
 
 - Cards **sem borda e sem sombra**. O `Card` do shadcn traz as duas: use uma `section` própria ou anule ambas.
 - `line-height: 1.4`, exceto o valor do Disponível (1.1). **Atenção:** as classes `text-sm`, `text-base` etc. do Tailwind trazem `line-height` próprio e mudam as alturas abaixo. Fixe `leading-[1.4]`.
@@ -2654,31 +2665,43 @@ Sem estorno, `base` é igual a `max(entradas, total de saídas)`, que é a fórm
 **A animação exige que a barra não seja remontada.** Hoje todo o conteúdo fica sob `key={mes-ano}`, que recria os elementos a cada troca. Portanto:
 
 - O **bloco principal** sai desse `key`. A cada arrasto lateral (e só nele), Disponível, barra e legenda recebem uma `key` nova, para repetir o deslize do §8.3.1. A linha do mês não desliza.
-- Do **"A pagar no débito" para baixo**, o `key={mes-ano}` **permanece**. É ele que fecha um formulário aberto ao trocar de mês; sem isso, o formulário de dezembro continuaria aberto sobre janeiro.
+- De **Saídas no débito para baixo**, o `key={mes-ano}` **permanece**. É ele que fecha um formulário aberto ao trocar de mês; sem isso, o formulário de dezembro continuaria aberto sobre janeiro.
 
-### 32.6 Bloco "A pagar no débito"
+### 32.6 Bloco "Saídas no débito"
 
 Igual no computador e no celular, exceto pelas colunas do formulário. Ocupa a **largura toda** do conteúdo. Card: fundo `--card`, raio **20**, padding **8 vertical, 20 horizontal**.
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ A pagar no débito                      3 pendentes · R$ 720,00│
+│ Saídas no débito                         3 a pagar · R$ 720,00│
 │ ○  Energia                                          R$ 240,00 │  50
 │ ○  Internet                                         R$ 120,00 │  50
 │ ○  Diarista                                         R$ 360,00 │  50
 │ ───────────────────────────────────────────────────────────── │
 │ 2 resolvidas · R$ 2.230,00                                  ⌄ │  50
+│ ───────────────────────────────────────────────────────────── │
+│ 2 outras saídas · R$ 218,90                                 ⌄ │  50
 └──────────────────────────────────────────────────────────────┘
 ```
 
-**Cabeçalho:** padding `10px 0 6px`, alinhado pela linha de base. `<h2>` "A pagar no débito", 16 px, peso 600. À direita, 13 px `--texto-secundario`: "3 pendentes · R$ 720,00" ("1 pendente" no singular). Sem pendentes, o contador some.
+**Cabeçalho:** padding `10px 0 6px`, alinhado pela linha de base. `<h2>` "Saídas no débito", 16 px, peso 600. À direita, 13 px `--texto-secundario`: "3 a pagar · R$ 720,00" (igual no singular: "1 a pagar"). Sem pendentes, o contador some.
 
-**Linha (pendente, resolvida e "N resolvidas"):** um `<button>` de largura toda com `aria-expanded`, altura mínima 50, padding `6px 0`, 12 de espaço entre círculo, nome e valor.
+**Linha (pendente, resolvida, "N resolvidas" e "N outras saídas"):** um `<button>` de largura toda com `aria-expanded`, altura mínima 50, padding `6px 0`, 12 de espaço entre círculo, nome e valor.
 
 - **Pendente:** círculo vazio de 22, borda 2 `--circulo-pendente`; nome 16 px, flexível; valor à direita, 16 px. **Sem divisória entre pendentes.** Ordem de cadastro.
 - **Sem pendentes:** "Tudo resolvido neste mês.", 14 px, `--texto-secundario`, padding `6px 0 12px`. O bloco **não encolhe** para uma linha só — o usuário viu e aprovou assim.
 - **"N resolvidas · R$ X":** separada por uma linha de 1 `--border`; 14 px, `--texto-secundario`; chevron 16, traço 2, `--muted-foreground`, girando 180° ao abrir. Recolhida ao carregar. Some se não houver resolvidas. "1 resolvida" no singular. X soma o que foi pago.
 - **Resolvida:** 14 px. Círculo cheio de 22 `--barra-livre` com um check de 14 em `--background`. Nome seguido da data ("05/12") em 13 px `--muted-foreground`, ou "sem pagamento" quando foi resolvida com R$ 0,00. Valor à direita. `aria-label="Editar Condomínio"`. A lista termina com 8 de respiro.
+- **"N outras saídas · R$ X":** mesma linha de "N resolvidas", com divisória própria acima. Singular: "1 outra saída". Recolhida ao carregar. Vem de `buscarSaidasDebito`, que já exclui aportes e lançamentos de contas pagas.
+- **Outra saída:** a linha de lançamento abaixo. A lista termina com 12 de respiro.
+
+**Linha de lançamento** — a mesma em outras saídas, compras de Faturas, outras entradas e aportes. Um componente só, criado aqui e reutilizado. Não é clicável.
+
+- Altura 33,6: padding `7px 0`, 10 de espaço, 14 px.
+- Ponto de 8×8 na cor da categoria (`CLASSE_COR_CATEGORIA`; cinza se não houver).
+- Descrição, seguida em 13 px `--muted-foreground` da data ("13/12") ou, se for parcela, de "5 de 10". Texto simples, **sem** a tag em pílula atual. Descrição longa quebra em mais linhas em vez de ser cortada.
+- Valor à direita, peso normal; negativo em `--entrada`.
+- **Cuidado com a data.** `agruparPorDia` tira o dia de `toISOString().slice(0, 10)`, e não da hora local, porque há transações antigas gravadas à meia-noite UTC que apareceriam um dia antes (Task 81). Como o agrupamento sai, a regra precisa ir junto: uma função `formatarDiaMes` em `lib/datas.js`, com teste. `formatarDataCurta`, que usa a hora local e inclui o ano, não serve.
 
 **Formulário** — abre logo abaixo da linha, que **continua visível**. Padding `6px 0 16px`, coluna com 14 de espaço.
 
@@ -2699,7 +2722,7 @@ Igual no computador e no celular, exceto pelas colunas do formulário. Ocupa a *
 - **Botões:** alinhados à direita, espaço 8, altura 44, padding `0 16px`, raio 12, 14 px peso 600.
   - "Cancelar": fundo `--realce`, hover `--realce-hover`.
   - "Marcar como paga" (pendente) ou "Salvar" (resolvida): fundo `--primary`, texto `--primary-foreground`, hover `--primary-hover`. Durante o envio, "Salvando…" e botões desabilitados.
-  - Só na resolvida, à **esquerda**: "Apagar lançamento" (ou "Desfazer", se foi R$ 0,00), texto sem fundo, 14 px `--texto-alerta`, altura 44, hover `--foreground`. O primeiro toque muda para "Confirmar: voltar a pendente"; o segundo executa. Substitui o `window.confirm`. Fechar o formulário cancela a confirmação.
+  - Só na resolvida, à **esquerda**: "Apagar lançamento" (ou "Desfazer", se foi R$ 0,00), texto sem fundo, 14 px `--texto-alerta`, altura 44, hover `--foreground`. **No celular (abaixo de 768 px) ocupa uma linha própria, acima** de Cancelar e Salvar, que ficam juntos à direita: os três não cabem em 310 px. O primeiro toque muda para "Confirmar: voltar a pendente"; o segundo executa. Substitui o `window.confirm`. Fechar o formulário cancela a confirmação.
 
 **Última conta usada.** `page.jsx` ganha **uma** consulta no `Promise.all` existente, sem mudança de schema:
 
@@ -2714,13 +2737,11 @@ db.consolidacaoDespesaPadrao.findMany({
 
 "Última" é o **mês de referência mais recente** em que a despesa foi paga, em qualquer mês. O item ganha `ultimaContaId`, e o valor inicial do campo é: conta do lançamento → `ultimaContaId`, se ainda estiver entre as contas correntes → a única conta corrente, se só houver uma → vazio.
 
-### 32.7 O que fica abaixo, por enquanto
+### 32.7 Transição, carregamento e erro
 
-Entradas, Investimentos, Saídas no débito e Saídas no crédito continuam com os componentes atuais, abaixo dos blocos novos, com 20 de espaço. Não recebem o visual novo: seriam redesenhados duas vezes.
+**Durante a implementação.** Cada task troca um bloco antigo pelo novo, e a tela funciona ao fim de cada uma. Os blocos antigos ainda não substituídos ficam abaixo dos novos, com 20 de espaço e o visual atual. Nenhuma função some no meio do caminho: o bloco antigo só sai na task que põe o substituto.
 
-**Saídas no débito** perde `ListaDespesaPadrao`, e o `total` passa a ser a soma de `saidasDebito` (os grupos por dia), não `composicaoDebito.total`. O Disponível e a barra continuam usando `composicaoDebito`.
-
-**Carregamento e erro.** `loading.jsx` e `error.jsx` perdem o título e adotam o contêiner do §32.2. O esqueleto reproduz as dimensões dos dois blocos novos, para a tela não saltar.
+**Carregamento e erro.** `loading.jsx` e `error.jsx` perdem o título e adotam o contêiner do §32.2. O esqueleto reproduz as dimensões dos blocos novos, para a tela não saltar.
 
 ### 32.8 O que o mock não mostra
 
@@ -2728,15 +2749,15 @@ Situações reais do app ausentes do mock, com a regra definida ao escrever esta
 
 | Situação | Regra | Origem |
 |---|---|---|
-| Mês encerrado com contas pendentes | Valor da linha vira "não registrado", 14 px `--texto-secundario`; o cabeçalho mostra só "3 pendentes", sem soma, porque elas não entram no total | Comportamento atual (§13.6) |
-| Nenhuma despesa padrão no débito cadastrada | O bloco não aparece — "Tudo resolvido" seria falso | Comportamento atual |
+| Mês encerrado com contas pendentes | Valor da linha vira "não registrado", 14 px `--texto-secundario`; o cabeçalho vira "3 não registradas", sem soma, porque elas não entram no total | Valor da linha: comportamento atual (§13.6). Cabeçalho: **nova** |
+| Nenhuma despesa padrão no débito cadastrada | Sem contador e sem "Tudo resolvido", que seria falso: o bloco mostra só as outras saídas | **Nova** |
+| Nenhuma saída no débito de nenhum tipo | "Nenhuma saída no débito neste mês.", 14 px `--texto-secundario`, padding `6px 0 12px` | Adaptada da mensagem atual |
 | Zerar o valor de uma conta já paga | Mantém o `window.confirm` avisando que o lançamento será apagado, e o aviso de R$ 0,00 no formulário | Comportamento atual |
 | Já gasto negativo por estorno | Sem segmento na barra; na legenda, valor com sinal negativo em `--entrada` | Regra do §8.3.17 |
 | Mês sem nenhum valor | Barra vazia: retângulo único na altura e no raio da barra, fundo `--realce` | **Nova** |
 | Tocar no nome do mês no celular | Abre a grade, sem indicação visual de que é tocável, já que o mock mostra só o texto | **Nova** |
-| Editar conta paga no celular: três botões não cabem | "Apagar lançamento" ocupa uma linha própria, **acima** de Cancelar e Salvar, que ficam juntos à direita | **Nova — diverge do mock** |
 
-O último item corrige um defeito medido: a 390 px os três botões pedem 316,6 px e há 310, então no mock o "Salvar" cai sozinho para a linha de baixo. Com o texto de confirmação, mais longo, seria pior. Vale abaixo de 768 px; no computador os três ficam na mesma linha.
+Faturas e Entradas têm tabelas equivalentes no §32.10 e no §32.11.
 
 ### 32.9 Medidas de referência
 
@@ -2752,7 +2773,8 @@ Medidas do mock renderizado, em px (x / y / largura / altura). São os números 
 | Valor do Disponível: tamanho da fonte | 72 | 48 | 46 |
 | Barra: largura / altura | 906,7 / 28 | 480 / 28 | 350 / 16 |
 | Legenda: colunas | 4 | 3 | 2 |
-| "A pagar no débito": x / largura | 262,9 / 978,7 | 248 / 528 | 20 / 350 |
+| "Saídas no débito": x / largura | 262,9 / 978,7 | 248 / 528 | 20 / 350 |
+| "Saídas no débito": altura, recolhido / outras saídas abertas | 306,4 / 385,6 | 306,4 / 385,6 | 306,4 / 385,6 |
 | Linha: largura / altura | 938,7 / 50 | 488 / 50 | 310 / 50 |
 | Campo: largura / altura | 225,7 / 44 | 238 / 44 | 149 / 44 |
 | Campos por linha | 4 | 2 | 2 |
@@ -2766,3 +2788,138 @@ Proporções da barra a 1280 px, com os dados do mock:
 |---|---|---|---|
 | Com sobra (dez/2026) | 5.010,10 · 1.120,00 · 1.200,00 · 3.809,90, de 11.140,00 | 402,4 · 89,9 · 96,4 · 306,0 | — |
 | Déficit de 443,10 (jan/2027) | 1.363,10 · 9.580,00 · 0 · 0, de 10.500,00 | 112,5 · 790,3 | a 870 do início (95,95%) |
+
+### 32.10 Bloco Faturas
+
+Igual no computador e no celular, exceto pela fonte da linha de previsto. Mesmo card do §32.6: largura toda, fundo `--card`, raio **20**, padding **8 vertical, 20 horizontal**.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Faturas                                           R$ 2.561,20 │
+│ ───────────────────────────────────────────────────────────── │
+│ Nubank                                         R$ 1.889,00  ⌃ │  56,8
+│ vence em 10/12                                                │
+│ ● Supermercado 06/11                                R$ 812,40 │  33,6
+│ ● Geladeira 5 de 10                                 R$ 389,90 │  33,6
+│ ───────────────────────────────────────────────────────────── │
+│ Itaú                                             R$ 672,20  ⌄ │  56,8
+│ vence em 15/12                                                │
+│ ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌ │
+│ Ainda previsto em gastos recorrentes                R$ 400,00 │
+└──────────────────────────────────────────────────────────────┘
+```
+
+**Cabeçalho:** o mesmo do §32.6. `<h2>` "Faturas", 16 px, peso 600; total à direita, 13 px `--texto-secundario`. Vale `composicaoCredito.real`, igual à soma dos cartões.
+
+**Linha do cartão** — `<button>` de largura toda com `aria-expanded`, linha de 1 `--border` acima de **cada** cartão (inclusive o primeiro), padding `6px 0`, 12 de espaço. Altura resultante 56,8.
+
+- Nome do cartão: 16 px. Na linha de baixo, 13 px `--muted-foreground`: "vence em 10/12" até o dia do vencimento, inclusive; "venceu em 10/12" depois dele.
+- Total à direita: 16 px, peso 500. Chevron de 16, traço 2, `--muted-foreground`, girando 180° ao abrir.
+- Recolhida ao carregar e ao trocar de mês. Cada cartão abre independente dos outros.
+
+**Compra** — a linha de lançamento do §32.6. A lista termina com 12 de respiro.
+
+**Linha de previsto** — padding `12px 0`, borda superior de 1 **tracejada** `--borda-campo` (o tracejado marca o que é previsão, §16.2), rótulo e valor nas pontas, 8 de espaço.
+
+- Rótulo "Ainda previsto em gastos recorrentes", `--texto-secundario`, **sem dois-pontos**. Valor peso 500, `--foreground`.
+- **14 px no computador, 13 px no celular**, sem quebra. A 390 px há 310 disponíveis: em 14 px o rótulo e "R$ 2.200,00" pediriam 325; em 13 px pedem 302.
+- Vale `composicaoCredito.estimado`. Zero: a linha não é renderizada.
+
+**Dados.** Nenhuma consulta nova e nenhuma mudança em `comporMes`. `agruparPorCartao` já reagrupa o que `buscarSaidasCredito` traz, com o cartão incluído em cada transação. Duas mudanças: a ordem passa de alfabética para **dia de vencimento**, com o nome como desempate; e cada grupo ganha a data de vencimento — `diaVencimento` no mês de referência exibido, limitado ao último dia do mês, como `dataFechamentoDaReferencia` já faz com o fechamento. Função pura em `lib/`, com testes.
+
+**O que sai do código:** `TogglePorCartao`, `ListaPorCartao`, `GrupoCartao`, `LinhaEstimado`, `TagParcela` (se nada mais a usar) e os ramos de crédito de `BlocoPorDia`.
+
+**O que o mock não mostra** — regras definidas ao escrever, **não vistas pelo usuário**:
+
+| Situação | Regra | Origem |
+|---|---|---|
+| Nenhuma compra no mês, mas há previsto (comum em meses futuros) | Cabeçalho com R$ 0,00 e só a linha de previsto | **Nova** |
+| Nenhuma compra e nada previsto | "Nenhuma compra no crédito neste mês.", 14 px `--texto-secundario`, padding `6px 0 12px` | Adaptada da mensagem atual |
+| Estorno, ou total de cartão ou do bloco negativo | Valor com sinal, em `--entrada` | Regra do §8.3.17 |
+| Ordem dos cartões | Dia de vencimento, depois nome | **Nova** (hoje é alfabética). O mock está em ordem de vencimento |
+
+**Diferença para o §8.3.5:** ele pede a data original da compra sempre visível. Nas parcelas, o mock aprovado mostra o número da parcela **no lugar** da data. Vale o mock.
+
+**Medidas de referência** (px; altura do bloco com os dados do mock):
+
+| Elemento | 1280 | 800 | 390 |
+|---|---|---|---|
+| Bloco: x / largura | 262,9 / 978,7 | 248 / 528 | 20 / 350 |
+| Altura, dois cartões recolhidos | 214,5 | 214,5 | 213,1 |
+| Altura, Nubank aberto com 4 compras | 360,9 | 360,9 | 359,5 |
+| Linha do cartão: largura / altura | 938,7 / 56,8 | 488 / 56,8 | 310 / 56,8 |
+| Compra: altura | 33,6 | 33,6 | 33,6 |
+| Linha de previsto: altura | 44,6 | 44,6 | 43,2 |
+
+### 32.11 Bloco Entradas
+
+Mesmo card do §32.6. Igual no computador e no celular, exceto pelo formulário.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ Entradas                                         R$ 11.440,00 │
+│ Salário Ana ajustada                          R$ 6.500,00  ✎ │  50
+│ Salário Bruno                                 R$ 4.300,00  ✎ │  50
+│ ───────────────────────────────────────────────────────────── │
+│ 1 outra entrada · R$ 640,00                                 ⌄ │  50
+└──────────────────────────────────────────────────────────────┘
+```
+
+**Cabeçalho:** o mesmo do §32.6. `<h2>` "Entradas"; à direita, `composicaoEntradas.total`.
+
+**Receita padrão** — a linha do §32.6 (botão de largura toda, 50 de altura, 12 de espaço, sem divisória entre elas), sem círculo.
+
+- Nome 16 px, na cor padrão. Se houver ajuste no mês, "ajustada" em 13 px `--muted-foreground` ao lado do nome.
+- Valor à direita, 16 px, e depois dele um lápis de 16, traço 2, `--muted-foreground`.
+- `aria-label`: "Ajustar Salário Ana, R$ 6.500,00".
+
+**Formulário de ajuste** — abaixo da linha, com o espaçamento, os campos e os botões do §32.6. Um aberto por vez; tocar de novo na linha fecha.
+
+- Um campo só, "Valor neste mês", ocupando **uma coluna** da grade de campos: 225,7 de largura a 1280, 238 a 800 e 149 a 390.
+- Abre em R$ 0,00. "Salvar" fica desabilitado enquanto for zero, com opacidade .4.
+- Nota abaixo do campo: "Vale só para este mês. O valor padrão não muda.", 13 px, `--texto-secundario`.
+- Botões "Cancelar" e "Salvar" à direita. Havendo ajuste, "Usar padrão (R$ 6.200,00)" à esquerda, 14 px, em `--texto-secundario` — **não** na cor de alerta, porque não apaga nenhum lançamento. No celular ocupa a linha de cima, como no §32.6. Executa no primeiro toque, como hoje.
+
+**"N outras entradas · R$ X"** — mesma linha recolhida do §32.6; singular "1 outra entrada". A lista usa a linha de lançamento e termina com 12 de respiro.
+
+**Dados.** `buscarEntradas` passa a incluir a categoria, para a cor do ponto. `itensReceitaPadrao` e as Server Actions não mudam.
+
+**O que o mock não mostra** — regras definidas ao escrever, **não vistas pelo usuário**:
+
+| Situação | Regra | Origem |
+|---|---|---|
+| Resgate de investimento | Na linha de lançamento, "12/12 · resgate de investimento" no lugar da data simples. Ponto cinza, porque resgate não tem categoria | Substitui a tag em pílula atual |
+| Nenhuma receita padrão cadastrada | Só a linha de outras entradas | Comportamento atual |
+| Nenhuma entrada de nenhum tipo | "Nenhuma entrada neste mês.", 14 px `--texto-secundario`, padding `6px 0 12px` | Adaptada da mensagem atual |
+
+**Medidas de referência** (px, com os dados do mock):
+
+| Elemento | 1280 | 800 | 390 |
+|---|---|---|---|
+| Altura, em repouso | 205,4 | 205,4 | 205,4 |
+| Altura, com a outra entrada aberta | 251 | 251 | 251 |
+| Altura, com o formulário de uma receita ajustada | 385,8 | 385,8 | 437,8 |
+| Linha: largura / altura | 938,7 / 50 | 488 / 50 | 310 / 50 |
+
+### 32.12 Aportes na legenda
+
+O item "Investido" da legenda (§32.3 e §32.4) vira um `<button>` com `aria-expanded` **quando há aportes no mês**. Sem aportes, é igual aos outros três.
+
+- **O tamanho e a posição não mudam** em relação aos demais itens: sem padding, mesma altura (47,6 no computador, 39,4 no celular). A área de toque cresce por fora, 4 na vertical e 12 na horizontal, com um pseudo-elemento.
+- Depois do nome, com 4 de espaço, um chevron de 16, traço 2, `--muted-foreground`, girando 180° ao abrir. Ele não pode aumentar a altura da linha.
+- Hover: o texto vai para `--foreground`.
+
+**Lista** — última parte do bloco principal, abaixo da legenda, com o mesmo espaço das outras partes (28 no computador, 14 no celular). Linha de 1 `--border` acima e 8 de padding superior. Cada aporte usa a linha de lançamento do §32.6: ponto em `--barra-investido`, **nome da conta de investimento**, data e valor. Ordem de data.
+
+**Recolhe ao trocar de mês.** O bloco principal fica fora do `key={mes-ano}` (§32.5), então isso não acontece sozinho: guarde *em qual mês* a lista foi aberta, e não um sim ou não.
+
+**Dados.** `buscarInvestimentos` hoje soma por conta (`groupBy`) e não traz a data. Passa a devolver os aportes um a um, com a conta de investimento e em ordem de data; `totalInvestimentos` vira a soma deles. Só a Visão mensal usa essa função.
+
+| Altura do bloco principal | 1280 | 800 | 390 |
+|---|---|---|---|
+| Lista fechada (igual ao §32.9) | 412,2 | 423,4 | 287,9 |
+| Aberta, com 2 aportes | 516,4 | 527,6 | 378,1 |
+
+### 32.13 O que sai do código
+
+Ao fim do marco, nada mais usa: `Resumo` e `CardResumo`, `SubtextoComposicao`, `CabecalhoBloco`, `BlocoPorDia`, `BlocoInvestimentos`, `ListaReceitaPadrao`, `ListaDespesaPadrao` e suas linhas, `TagResgate`, `TagParcela`, os componentes de crédito do §32.10, `components/visao-mensal/detalhe-diario.jsx` e `agruparPorDia`. As consultas de `lib/consolidacao.js` passam a devolver listas simples. Cada task remove o que ela mesma tornou inútil; a última confere que não sobrou nada.
