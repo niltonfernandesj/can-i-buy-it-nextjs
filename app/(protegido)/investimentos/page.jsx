@@ -21,6 +21,10 @@ import { DialogTrigger } from "@/components/ui/dialog";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
+// Sem isto a página é gerada no build e congela: rendimento, posição vencida e
+// aportes alterados em Transações só apareceriam na próxima gravação daqui.
+export const dynamic = "force-dynamic";
+
 // Aportes e resgates crescem com o histórico de transações, então são somados
 // no Postgres — uma linha por conta, não o histórico trazido pro JS (Design
 // §20.2). Os ativos vêm inteiros porque a listagem precisa deles de qualquer
