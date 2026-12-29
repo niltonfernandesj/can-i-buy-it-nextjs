@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatarReais } from "@/lib/moeda";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -14,10 +13,31 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { CampoValor } from "@/components/campo-valor";
+import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import {
   consolidarDespesaPadrao,
   removerConsolidacaoDespesaPadrao,
 } from "@/lib/actions/valores-padrao";
+import { cn } from "@/lib/utils";
+
+// Os quatro campos têm a mesma aparência, embora venham de três componentes
+// com padrões diferentes (Design §32.6). `md:text-base` anula o `md:text-sm`
+// do Input.
+const CLASSE_CAMPO = cn(
+  "h-11 min-w-0 rounded-[12px] border-borda-campo bg-background px-3 py-0 text-base font-medium shadow-none md:text-base",
+  "focus:ring-0 focus-visible:ring-0",
+  CLASSE_FOCO,
+);
+// Com o `flex` do Input, o ícone do calendário não encosta à direita e sai
+// cortado no celular (149px de campo).
+const CLASSE_CAMPO_DATA = cn(CLASSE_CAMPO, "block");
+// Nome longo termina em reticências em vez de ser cortado rente à seta.
+const CLASSE_CAMPO_SELECAO = cn(CLASSE_CAMPO, "gap-2 [&>span]:block [&>span]:truncate [&>svg]:flex-none");
+const CLASSE_ROTULO = "text-[13px] font-normal leading-[1.4] text-texto-secundario";
+const CLASSE_BOTAO = cn(
+  "h-11 rounded-[12px] px-4 text-[14px] font-semibold transition-colors disabled:pointer-events-none disabled:opacity-40",
+  CLASSE_FOCO,
+);
 
 function dataParaISO(data) {
   const ano = data.getFullYear();
@@ -34,6 +54,17 @@ function dataInicialConsolidacao(mes, ano) {
   return ehMesAtual
     ? dataParaISO(hoje)
     : dataParaISO(new Date(ano, mes - 1, 1));
+}
+
+function Campo({ id, rotulo, children }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <Label htmlFor={id} className={CLASSE_ROTULO}>
+        {rotulo}
+      </Label>
+      {children}
+    </div>
+  );
 }
 
 // Pagamento de uma despesa padrão no mês (spec-01 §3.9, Design §13.6). Montado
@@ -66,6 +97,17 @@ export function FormularioDespesa({
   );
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
+  const [confirmando, setConfirmando] = useState(false);
+
+  // Mexer num campo depois do primeiro toque em "Apagar" mostra que a intenção
+  // era corrigir: a confirmação e o erro anterior deixam de valer.
+  function aoMudar(definir) {
+    return (valor) => {
+      definir(valor);
+      setErro("");
+      setConfirmando(false);
+    };
+  }
 
   async function salvar() {
     if (valorCentavos === 0 && resolvido && !item.resolvidoSemPagar) {
@@ -78,6 +120,7 @@ export function FormularioDespesa({
     }
 
     setErro("");
+    setConfirmando(false);
     setCarregando(true);
     const resultado = await consolidarDespesaPadrao({
       valorPadraoId: item.id,
@@ -99,10 +142,10 @@ export function FormularioDespesa({
   }
 
   async function apagarOuDesfazer() {
-    const mensagem = item.resolvidoSemPagar
-      ? `Desfazer "${item.descricao}"? Volta a pendente.`
-      : `Apagar o lançamento de "${item.descricao}" (${formatarReais(item.valor)})? Volta a pendente.`;
-    if (!window.confirm(mensagem)) return;
+    if (!confirmando) {
+      setConfirmando(true);
+      return;
+    }
 
     setCarregando(true);
     await removerConsolidacaoDespesaPadrao({
@@ -115,29 +158,32 @@ export function FormularioDespesa({
     router.refresh();
   }
 
+  const idDe = (campo) => `despesa-padrao-${campo}-${item.id}`;
+
   return (
-    <div className="flex flex-col gap-3 pb-4 pt-1.5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+    <div className="flex flex-col gap-3.5 pb-4 pt-1.5">
+      <div className="grid grid-cols-2 gap-3 min-[1001px]:grid-cols-4">
         <CampoValor
-          id={`despesa-padrao-valor-${item.id}`}
+          id={idDe("valor")}
           label="Valor"
-          className="sm:w-32"
+          className="min-w-0 gap-1.5"
+          classeCampo={CLASSE_CAMPO}
+          classeRotulo={CLASSE_ROTULO}
           valorCentavos={valorCentavos}
-          onChange={setValorCentavos}
+          onChange={aoMudar(setValorCentavos)}
         />
-        <div className="flex flex-col gap-2 sm:w-40">
-          <Label htmlFor={`despesa-padrao-data-${item.id}`}>Data</Label>
+        <Campo id={idDe("data")} rotulo="Data">
           <Input
-            id={`despesa-padrao-data-${item.id}`}
+            id={idDe("data")}
             type="date"
             value={data}
-            onChange={(e) => setData(e.target.value)}
+            onChange={(e) => aoMudar(setData)(e.target.value)}
+            className={CLASSE_CAMPO_DATA}
           />
-        </div>
-        <div className="flex flex-1 flex-col gap-2 sm:min-w-[10rem]">
-          <Label htmlFor={`despesa-padrao-conta-${item.id}`}>Conta</Label>
-          <Select value={contaId} onValueChange={setContaId}>
-            <SelectTrigger id={`despesa-padrao-conta-${item.id}`}>
+        </Campo>
+        <Campo id={idDe("conta")} rotulo="Conta">
+          <Select value={contaId} onValueChange={aoMudar(setContaId)}>
+            <SelectTrigger id={idDe("conta")} className={CLASSE_CAMPO_SELECAO}>
               <SelectValue placeholder="Selecione" />
             </SelectTrigger>
             <SelectContent>
@@ -148,13 +194,10 @@ export function FormularioDespesa({
               ))}
             </SelectContent>
           </Select>
-        </div>
-        <div className="flex flex-1 flex-col gap-2 sm:min-w-[9rem]">
-          <Label htmlFor={`despesa-padrao-categoria-${item.id}`}>
-            Categoria
-          </Label>
-          <Select value={categoriaId} onValueChange={setCategoriaId}>
-            <SelectTrigger id={`despesa-padrao-categoria-${item.id}`}>
+        </Campo>
+        <Campo id={idDe("categoria")} rotulo="Categoria">
+          <Select value={categoriaId} onValueChange={aoMudar(setCategoriaId)}>
+            <SelectTrigger id={idDe("categoria")} className={CLASSE_CAMPO_SELECAO}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -165,43 +208,58 @@ export function FormularioDespesa({
               ))}
             </SelectContent>
           </Select>
-        </div>
+        </Campo>
       </div>
 
-      {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
+      {valorCentavos === 0 && (
+        <p className="text-[13px] text-texto-secundario">
+          Com R$ 0,00, a conta fica resolvida sem criar lançamento.
+        </p>
+      )}
+      {erro && (
+        <p role="alert" className="text-[14px] text-texto-alerta">
+          {erro}
+        </p>
+      )}
 
-      <div className="flex items-center justify-between gap-2">
-        {resolvido ? (
+      {/* No celular os três botões não cabem numa linha: "Apagar" fica acima. */}
+      <div className="flex flex-wrap justify-end gap-2">
+        {resolvido && (
           <button
             type="button"
             onClick={apagarOuDesfazer}
             disabled={carregando}
-            className="text-xs text-texto-alerta underline underline-offset-2 hover:text-foreground"
+            className={cn(
+              "h-11 basis-full rounded-[10px] text-left text-[14px] text-texto-alerta transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-40 md:mr-auto md:basis-auto md:px-1",
+              CLASSE_FOCO,
+            )}
           >
-            {item.resolvidoSemPagar ? "Desfazer" : "Apagar lançamento"}
+            {confirmando
+              ? "Confirmar: voltar a pendente"
+              : item.resolvidoSemPagar
+                ? "Desfazer"
+                : "Apagar lançamento"}
           </button>
-        ) : (
-          <span />
         )}
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={onFechar}
-            disabled={carregando}
-          >
-            Cancelar
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            onClick={salvar}
-            disabled={carregando}
-          >
-            {carregando ? "Salvando..." : resolvido ? "Salvar" : "Consolidar"}
-          </Button>
-        </div>
+        <button
+          type="button"
+          onClick={onFechar}
+          disabled={carregando}
+          className={cn(CLASSE_BOTAO, "bg-realce hover:bg-realce-hover")}
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          onClick={salvar}
+          disabled={carregando}
+          className={cn(
+            CLASSE_BOTAO,
+            "bg-primary text-primary-foreground hover:bg-primary-hover",
+          )}
+        >
+          {carregando ? "Salvando…" : resolvido ? "Salvar" : "Marcar como paga"}
+        </button>
       </div>
     </div>
   );

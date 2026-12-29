@@ -4,9 +4,11 @@ import { forwardRef } from "react";
 import { formatarCentavosParaReais } from "@/lib/moeda";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 export const CampoValor = forwardRef(function CampoValor(
-  { id, label, valorCentavos, onChange, className = "", ariaLabel, prefixo },
+  // `classeCampo` e `classeRotulo` são opcionais: sem elas o visual é o padrão.
+  { id, label, valorCentavos, onChange, className, classeCampo, classeRotulo, ariaLabel, prefixo },
   ref
 ) {
   // Formata o valor exibido a cada tecla, então a posição do cursor dentro do
@@ -53,13 +55,20 @@ export const CampoValor = forwardRef(function CampoValor(
       // h-full, não h-9: o contêiner tem 36px *incluindo* as bordas, então a
       // caixa interna mede 34px — um input de 36px sobraria e seria cortado
       // pelo overflow-hidden, deixando controle e campo com alturas diferentes.
-      className={prefixo ? "h-full flex-1 min-w-0 rounded-none border-0 shadow-none focus-visible:ring-0" : undefined}
+      className={cn(
+        prefixo && "h-full flex-1 min-w-0 rounded-none border-0 shadow-none focus-visible:ring-0",
+        classeCampo,
+      )}
     />
   );
 
   return (
-    <div className={`flex flex-col gap-2 ${className}`}>
-      {label && <Label htmlFor={id}>{label}</Label>}
+    <div className={cn("flex flex-col gap-2", className)}>
+      {label && (
+        <Label htmlFor={id} className={classeRotulo}>
+          {label}
+        </Label>
+      )}
       {/* `prefixo` é um controle **fundido** à esquerda do campo — os dois viram
           um retângulo só, de mesma altura (Design §22.1). É irmão flex do input,
           não filho posicionado: assim não há reserva de padding pra calcular, e
