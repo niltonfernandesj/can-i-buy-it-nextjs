@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { classeAnimacaoSwipe, useSwipeMes } from "@/components/deslize-mes";
 import {
   SeletorPeriodo,
   useNavegacaoPeriodo,
@@ -11,48 +12,6 @@ import { SaidasDebito } from "@/components/visao-mensal/saidas-debito";
 import { Faturas } from "@/components/visao-mensal/faturas";
 import { Entradas } from "@/components/visao-mensal/entradas";
 import { Investimentos } from "@/components/visao-mensal/investimentos";
-
-const LIMIAR_SWIPE_PX = 50;
-const BREAKPOINT_MD_PX = 768;
-
-function useSwipeMes(mesAnterior, mesSeguinte) {
-  const toqueInicial = useRef(null);
-
-  function onTouchStart(e) {
-    const t = e.touches[0];
-    toqueInicial.current = { x: t.clientX, y: t.clientY };
-  }
-
-  function onTouchEnd(e) {
-    if (!toqueInicial.current || window.innerWidth >= BREAKPOINT_MD_PX) {
-      toqueInicial.current = null;
-      return;
-    }
-    const t = e.changedTouches[0];
-    const deltaX = t.clientX - toqueInicial.current.x;
-    const deltaY = t.clientY - toqueInicial.current.y;
-    toqueInicial.current = null;
-
-    if (
-      Math.abs(deltaX) <= Math.abs(deltaY) ||
-      Math.abs(deltaX) < LIMIAR_SWIPE_PX
-    )
-      return;
-
-    if (deltaX < 0) mesSeguinte();
-    else mesAnterior();
-  }
-
-  return { onTouchStart, onTouchEnd };
-}
-
-function classeAnimacaoSwipe(direcao) {
-  if (direcao === "proxima")
-    return "animate-in fade-in slide-in-from-right-8 duration-200";
-  if (direcao === "anterior")
-    return "animate-in fade-in slide-in-from-left-8 duration-200";
-  return "";
-}
 
 export function VisaoMensalClient({
   mes,

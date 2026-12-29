@@ -14,10 +14,13 @@ import {
 } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-export function useNavegacaoPeriodo(mes, ano) {
+// Sem `onIrPara`, o mês fica na URL da Visão mensal. Transações passa a sua
+// função porque lá o mês é estado do cliente (Design §33.1).
+export function useNavegacaoPeriodo(mes, ano, onIrPara) {
   const router = useRouter();
 
   function irPara(novoMes, novoAno) {
+    if (onIrPara) return onIrPara(novoMes, novoAno);
     router.push(`/visao-mensal?mes=${novoMes}&ano=${novoAno}`);
   }
 
@@ -122,8 +125,8 @@ function GradeMeses({ mes, ano, onEscolher, classeSeta }) {
 
 // Computador (Design §32.3): o mês exibido no centro e os vizinhos dos lados,
 // ±1 entre 768 e 1000px, ±2 a partir de 1001px.
-function FaixaMeses({ mes, ano }) {
-  const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano);
+function FaixaMeses({ mes, ano, onIrPara }) {
+  const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano, onIrPara);
   const [aberto, setAberto] = useState(false);
 
   return (
@@ -196,8 +199,8 @@ function FaixaMeses({ mes, ano }) {
 
 // Celular (Design §32.4): uma linha, e o nome do mês abre a grade. É o <h1>
 // da tela nesta largura; no computador, o <h1> é "Disponível".
-function LinhaMes({ mes, ano }) {
-  const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano);
+function LinhaMes({ mes, ano, onIrPara }) {
+  const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano, onIrPara);
   const [aberto, setAberto] = useState(false);
 
   return (
@@ -237,11 +240,11 @@ function LinhaMes({ mes, ano }) {
 
 // As duas variantes convivem no DOM, uma oculta por `display`, que também a
 // tira da árvore de acessibilidade.
-export function SeletorPeriodo({ mes, ano }) {
+export function SeletorPeriodo({ mes, ano, onIrPara }) {
   return (
     <>
-      <FaixaMeses mes={mes} ano={ano} />
-      <LinhaMes mes={mes} ano={ano} />
+      <FaixaMeses mes={mes} ano={ano} onIrPara={onIrPara} />
+      <LinhaMes mes={mes} ano={ano} onIrPara={onIrPara} />
     </>
   );
 }
