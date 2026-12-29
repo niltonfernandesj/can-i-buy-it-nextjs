@@ -1,0 +1,102 @@
+/* Mascote animado (Design §37.4). As origens são coordenadas do viewBox: os pés,
+   o ombro, a mão que segura as notas e o meio dos olhos. */
+.mascote {
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mascote g {
+  transform-box: view-box;
+}
+
+.corpo {
+  transform-origin: 285px 452px;
+}
+
+.olhos {
+  transform-origin: 285px 259px;
+}
+
+.braco {
+  transform-origin: 176px 326px;
+}
+
+/* --leque vai de 0 (fechado) a 1 e é escrito pelo gesto. */
+.nota {
+  transform-origin: 118px 300px;
+  transform: rotate(calc(var(--angulo) * var(--leque, 1)));
+}
+
+.pronto .corpo {
+  animation: salto 0.32s ease-out;
+}
+
+.pronto .braco {
+  transform: rotate(16deg);
+  transition: transform 0.2s;
+}
+
+.pulando .corpo {
+  animation: pulo 0.62s infinite;
+}
+
+.pulando .braco {
+  animation: aceno 0.31s infinite alternate ease-in-out;
+}
+
+.pulando .olhos {
+  animation: piscada 2s infinite;
+}
+
+@keyframes salto {
+  40% {
+    transform: translateY(-36px) scale(0.96, 1.05);
+  }
+}
+
+@keyframes pulo {
+  0%,
+  100% {
+    transform: scale(1.07, 0.9);
+  }
+  30% {
+    transform: translateY(-52px) scale(0.96, 1.05);
+  }
+  55% {
+    transform: translateY(-44px) scale(0.98, 1.02);
+  }
+  85% {
+    transform: none;
+  }
+}
+
+@keyframes aceno {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes piscada {
+  0%,
+  26%,
+  34%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* !important: `.pulando .corpo` e vizinhas são mais específicas. */
+  .mascote g {
+    animation: none !important;
+    transition: none !important;
+  }
+}

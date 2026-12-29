@@ -1,4 +1,5 @@
 import { NavegacaoPrincipal } from "@/components/navegacao/navegacao-principal";
+import { AtualizarAoPuxar } from "@/components/atualizar-ao-puxar";
 import { AbasDados } from "@/components/navegacao/abas-dados";
 
 export default function ProtegidoLayout({ children }) {
@@ -7,10 +8,12 @@ export default function ProtegidoLayout({ children }) {
       <NavegacaoPrincipal />
       {/* As barras fixas crescem com os insets do sistema; este espaçamento
           precisa crescer junto, senão o conteúdo passa por baixo delas. */}
-      <div className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-[calc(3.5rem+env(safe-area-inset-top))] md:pb-0 md:pl-56 md:pt-0">
-        <AbasDados />
+      <AtualizarAoPuxar
+        abas={<AbasDados />}
+        className="flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-[calc(3.5rem+env(safe-area-inset-top))] md:pb-0 md:pl-56 md:pt-0"
+      >
         {children}
-      </div>
+      </AtualizarAoPuxar>
     </div>
   );
 }
