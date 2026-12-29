@@ -1958,6 +1958,8 @@ Componentes novos em `components/visao-mensal/` (o bloco e a linha de lançament
 
 **Task 159. Saídas no débito: formulário de pagamento**
 
+✅ **Concluída** — commit `09f50f5`
+
 O componente da Task 158 e `components/campo-valor.jsx`. Requisitos §3.25.3, Design §32.6 (formulário) e §32.8.
 
 - Campos, botões, avisos e textos exatamente como no §32.6: "Marcar como paga" no lugar de "Consolidar".
