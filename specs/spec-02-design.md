@@ -3109,7 +3109,7 @@ celular                                computador
 
 | Largura | Gráfico | Formulário | Indicadores | Card do mês |
 |---|---|---|---|---|
-| < 768 (`md`) | Não existe | Recolhido, 2 colunas; a data ocupa a linha inteira | Abreviados | Duas linhas |
+| < 768 (`md`) | Não existe | Recolhido, 2 colunas; cartão e data ocupam a linha inteira | Abreviados | Duas linhas |
 | 768 a 1000 | Sim | Aberto, 2 colunas | Por extenso | Duas linhas |
 | ≥ 1001 | Sim | Aberto, 4 colunas e o botão | Por extenso | Uma linha |
 

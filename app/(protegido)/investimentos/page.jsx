@@ -1,7 +1,4 @@
-import { PiggyBank } from "lucide-react";
 import { db } from "@/lib/db";
-import { formatarReais } from "@/lib/moeda";
-import { cn } from "@/lib/utils";
 import { saldoEmConta, saldoInvestido, apenasVivas, baseAtual, dataBase } from "@/lib/investimentos";
 import {
   SERIE_DO_INDEXADOR,
@@ -13,13 +10,10 @@ import {
 import { tributos } from "@/lib/tributos";
 import { sincronizarIndice, sincronizarProjecao, sincronizarSerie } from "@/lib/actions/investimentos";
 import { hojeISO, paraDiaISO } from "@/lib/datas";
+import { Conteiner } from "@/components/visao-mensal/conteiner";
+import { Patrimonio } from "./patrimonio";
+import { ContasDeInvestimento } from "./contas";
 import { DetalhamentoInvestimentos } from "./investimentos-client";
-import { RegistrarAtivo } from "./registrar-ativo";
-import { MenuDaConta } from "./menu-da-conta";
-import { MovimentarConta } from "./movimentar-conta";
-import { DialogTrigger } from "@/components/ui/dialog";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 
 // Sem isto a página é gerada no build e congela: rendimento, posição vencida e
 // aportes alterados em Transações só apareceriam na próxima gravação daqui.
@@ -245,108 +239,6 @@ async function carregar() {
   return { contas: porConta, contasCorrentes, ativos: ativosParaCliente };
 }
 
-function Rotulo({ children }) {
-  return (
-    <p className="mb-1 text-[9.5px] font-bold uppercase tracking-[0.07em] text-muted-foreground">
-      {children}
-    </p>
-  );
-}
-
-// Linha única com divisor no desktop; sempre duas linhas, sem divisor, no
-// mobile (Requisitos §3.13.4). A quebra é por classe, não por medição — o
-// requisito é "sempre", independente do tamanho dos números.
-function Resumo({ patrimonio, investido, emConta }) {
-  return (
-    <Card className="flex flex-col gap-4 p-6 md:flex-row md:items-end md:gap-8">
-      <div>
-        <Rotulo>Patrimônio</Rotulo>
-        <p className="text-2xl font-semibold tabular-nums md:text-[1.75rem]">
-          {formatarReais(patrimonio)}
-        </p>
-      </div>
-
-      <div className="hidden w-px self-stretch bg-border md:block" aria-hidden="true" />
-
-      <div className="flex gap-8">
-        <div>
-          <Rotulo>Investido</Rotulo>
-          <p className="font-medium tabular-nums text-muted-foreground">{formatarReais(investido)}</p>
-        </div>
-        <div>
-          <Rotulo>Parado em conta</Rotulo>
-          <p className="font-medium tabular-nums text-entrada">{formatarReais(emConta)}</p>
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-// Registrar e resgatar são ações POR CONTA, enquanto o detalhamento agrupa
-// por estratégia — um botão de registro dentro de um grupo sugeriria que o
-// ativo herda aquela estratégia (Requisitos §3.13.4). Este card também
-// responde "de onde eu invisto" e "o que ainda não foi alocado" no mesmo lugar.
-/** Um dos dois saldos da linha: rótulo curto acima, valor abaixo. */
-function SaldoDaConta({ rotulo, rotuloCurto, valor, cor }) {
-  return (
-    <span className="flex flex-col gap-0.5 sm:items-end">
-      <span className="text-[9.5px] font-bold uppercase tracking-[0.06em] text-muted-foreground">
-        {/* "Parado em conta" só onde cabe; abaixo de sm, a forma curta. */}
-        <span className="hidden sm:inline">{rotulo}</span>
-        <span className="sm:hidden">{rotuloCurto ?? rotulo}</span>
-      </span>
-      <span className={cn("text-sm font-semibold tabular-nums", cor)}>{formatarReais(valor)}</span>
-    </span>
-  );
-}
-
-function ContasDeInvestimento({ contas, contasCorrentes }) {
-  return (
-    <Card className="p-6">
-      <Rotulo>Contas de investimento</Rotulo>
-      <div className="mt-3 flex flex-col">
-        {contas.map((conta) => (
-          <div
-            key={conta.id}
-            className="flex flex-col gap-3 border-t border-dashed py-3 first:border-t-0 first:pt-0 sm:flex-row sm:items-center sm:gap-4"
-          >
-            <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
-              <PiggyBank className="h-4 w-4 shrink-0 text-investimento" />
-              <span className="truncate">{conta.nome}</span>
-            </span>
-
-            {/* No mobile os dois saldos dividem a linha; no desktop encostam
-                nas ações, à direita. */}
-            <span className="flex justify-between gap-6 sm:ml-auto">
-              <SaldoDaConta rotulo="Investido" valor={conta.investido} cor="text-investimento" />
-              <SaldoDaConta
-                rotulo="Parado em conta"
-                rotuloCurto="Parado"
-                valor={conta.emConta}
-                cor="text-entrada"
-              />
-            </span>
-
-            {/* Aportar e Registrar ativo são o dia a dia; o menu guarda o raro
-                (Requisitos §3.14.4). */}
-            <span className="flex items-center gap-2">
-              <MovimentarConta operacao="aporte" conta={conta} contasCorrentes={contasCorrentes}>
-                <DialogTrigger asChild>
-                  <Button size="sm" className="flex-1 sm:flex-none">
-                    Aportar
-                  </Button>
-                </DialogTrigger>
-              </MovimentarConta>
-              <RegistrarAtivo conta={conta} className="flex-1 sm:flex-none" />
-              <MenuDaConta conta={conta} contasCorrentes={contasCorrentes} />
-            </span>
-          </div>
-        ))}
-      </div>
-    </Card>
-  );
-}
-
 export default async function InvestimentosPage() {
   const { contas, contasCorrentes, ativos } = await carregar();
 
@@ -354,26 +246,19 @@ export default async function InvestimentosPage() {
   const emConta = contas.reduce((soma, c) => soma + c.emConta, 0);
 
   return (
-    <main className="mx-auto flex max-w-4xl flex-col gap-6 p-8">
-      <h1 className="text-2xl font-semibold">Investimentos</h1>
-
-      {contas.length === 0 ? (
-        <Card className="p-6 text-sm text-muted-foreground">
-          Nenhuma conta de investimento cadastrada. Crie uma em Contas para começar.
-        </Card>
-      ) : (
-        <>
-          {/* Patrimônio é o que está na corretora: investido + parado. Não
-              inclui conta corrente (Requisitos §3.13.4). */}
-          <Resumo patrimonio={investido + emConta} investido={investido} emConta={emConta} />
-          <ContasDeInvestimento contas={contas} contasCorrentes={contasCorrentes} />
+    <Conteiner>
+      <h1 className="sr-only">Investimentos</h1>
+      <div className="flex flex-col gap-5">
+        {contas.length > 0 && <Patrimonio investido={investido} parado={emConta} />}
+        <ContasDeInvestimento contas={contas} contasCorrentes={contasCorrentes} />
+        {contas.length > 0 && (
           <DetalhamentoInvestimentos
             ativos={ativos}
             patrimonio={investido + emConta}
             parado={emConta}
           />
-        </>
-      )}
-    </main>
+        )}
+      </div>
+    </Conteiner>
   );
 }

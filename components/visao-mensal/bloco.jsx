@@ -16,8 +16,9 @@ export const CLASSE_LINHA = cn(
 );
 
 // O cabeçalho é igual em todos: título, total e divisória. Dentro do bloco, a
-// divisória separa tipos de informação, nunca itens iguais.
-export function Bloco({ titulo, Icone, corIcone, total, children }) {
+// divisória separa tipos de informação, nunca itens iguais. `resumo` é um texto
+// no lugar do total, quando o bloco não soma dinheiro.
+export function Bloco({ titulo, Icone, corIcone, total, resumo, children }) {
   return (
     <section aria-label={titulo} className="rounded-[20px] bg-card px-5 py-2 leading-[1.4]">
       <div className="flex items-baseline justify-between gap-3 border-b py-2.5">
@@ -37,7 +38,7 @@ export function Bloco({ titulo, Icone, corIcone, total, children }) {
             total < 0 ? "text-entrada" : "text-texto-secundario",
           )}
         >
-          {formatarReais(total)}
+          {resumo ?? formatarReais(total)}
         </span>
       </div>
       {children}

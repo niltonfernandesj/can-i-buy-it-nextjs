@@ -2189,25 +2189,26 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 **Task 172. Contêiner, patrimônio e contas de investimento**
 
-`app/(protegido)/investimentos/page.jsx` e `menu-da-conta.jsx`, `components/visao-mensal/bloco.jsx`. Requisitos §3.29.1 e §3.29.2, Design §36.1 a §36.3.
+`app/(protegido)/investimentos/` (`page.jsx`, `patrimonio.jsx`, `contas.jsx`), `components/visao-mensal/bloco.jsx`. Requisitos §3.29.1 e §3.29.2, Design §36.1 a §36.3.
 
 - Contêiner, `<h1>` só para leitores de tela, patrimônio com barra e legenda, e contas no `Bloco`.
-- `components/janela.jsx`, já usada pelo menu da conta no celular e pelo detalhe da transação.
-- Os formulários mudam na Task 173 e a Carteira, na 174.
+- O menu da conta e os formulários mudam na Task 173, e a Carteira, na 174.
 
-*(Checkpoint: com banco descartável, medidas do Design §36.7 para os dois primeiros blocos nas três larguras; barra proporcional; parado zero, conta de nome longo e nenhuma conta cadastrada; valores iguais aos do banco; menu da base no celular e suspenso no computador, com os dois ícones, foco de volta ao botão ao fechar. O detalhe da transação com a mesma posição e as mesmas medidas de antes.)*
+*(Checkpoint: com banco descartável, medidas do Design §36.7 para os dois primeiros blocos nas três larguras; barra proporcional; parado zero, conta de nome longo e nenhuma conta cadastrada; valores iguais aos do banco.)*
 
 ---
 
-**Task 173. Formulários de investimento**
+**Task 173. Menu da conta e formulários de investimento**
 
-`app/(protegido)/investimentos/` (`movimentar-conta.jsx`, `registrar-ativo.jsx`, `menu-da-conta.jsx`, `liquidar-ativo.jsx`). Requisitos §3.29.4, Design §36.6.
+`components/janela.jsx`, `app/(protegido)/transacoes/detalhe-transacao.jsx`, `app/(protegido)/investimentos/` (`movimentar-conta.jsx`, `registrar-ativo.jsx`, `menu-da-conta.jsx`, `liquidar-ativo.jsx`). Requisitos §3.29.2 e §3.29.4, Design §36.3 e §36.6.
 
+- `components/janela.jsx`, usada também pelo detalhe da transação, que não muda de aparência.
+- Menu da conta na base da tela no celular e suspenso no computador.
 - Os cinco formulários na janela nova, com campos e botões de 44 e uma só versão dos botões de opção.
 - Valor recebido preenchido com o líquido.
 - Mesmas Server Actions, sem alteração.
 
-*(Checkpoint: nas três larguras, campos de 44 dentro da janela, data em linha inteira no celular e janela inteira alcançável por rolagem. Com registros criados pelo QA e conferidos no banco: aportar, resgatar, registrar ativo nas três estratégias, movimento de crédito e de débito, resgate parcial e total. Indexador e motivo acompanham a estratégia e a natureza; erro da ação aparece e os campos permanecem; reabrir começa limpo; data futura recusada. Screenshot de Registrar ativo a 390 px.)*
+*(Checkpoint: menu com os dois ícones nas duas formas e foco de volta ao botão; detalhe da transação com a mesma posição e as mesmas medidas de antes. Nas três larguras, campos de 44 dentro da janela, data em linha inteira no celular e janela inteira alcançável por rolagem. Com registros criados pelo QA e conferidos no banco: aportar, resgatar, registrar ativo nas três estratégias, movimento de crédito e de débito, resgate parcial e total. Indexador e motivo acompanham a estratégia e a natureza; erro da ação aparece e os campos permanecem; reabrir começa limpo; data futura recusada. Screenshot de Registrar ativo a 390 px.)*
 
 ---
 

@@ -119,11 +119,7 @@ export function RegistrarAtivo({ conta, className }) {
 
   return (
     <Dialog open={aberto} onOpenChange={setAberto}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="outline" className={className}>
-          Registrar ativo
-        </Button>
-      </DialogTrigger>
+      <DialogTrigger className={className}>Registrar ativo</DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Registrar ativo em {conta.nome}</DialogTitle>
