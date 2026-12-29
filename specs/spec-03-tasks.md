@@ -2002,6 +2002,8 @@ Função pura em `lib/` (com testes), componente novo em `components/visao-mensa
 
 **Task 162. Bloco Entradas**
 
+✅ **Concluída** — commit `76d5662`
+
 Componente novo em `components/visao-mensal/`, `lib/consolidacao.js` e `visao-mensal-client.jsx`. Requisitos §3.25.5, Design §32.11.
 
 - Receitas padrão à mostra, com o ajuste do mês no formulário novo; "N outras entradas" recolhida.
