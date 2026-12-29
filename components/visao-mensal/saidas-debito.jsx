@@ -68,8 +68,8 @@ function LinhaConta({ item, mesEncerrado, aberta, onAlternar, children }) {
   );
 }
 
-// Tudo o que sai no débito (spec-01 §3.25.3, Design §32.6): contas a pagar à
-// mostra; resolvidas e outras saídas recolhidas e nunca misturadas. O total é só
+// Tudo o que sai no débito (spec-01 §3.25.3, Design §32.6): contas a pagar
+// abertas ao carregar, resolvidas e outras saídas recolhidas, nunca misturadas. O total é só
 // o que já saiu, como em Faturas: os dois somam o "Já gasto" do mês.
 export function SaidasDebito({
   mes,
@@ -82,11 +82,18 @@ export function SaidasDebito({
   categorias,
 }) {
   const [formularioId, setFormularioId] = useState(null);
+  const [verPendentes, setVerPendentes] = useState(true);
   const [verResolvidas, setVerResolvidas] = useState(false);
   const [verOutras, setVerOutras] = useState(false);
 
   const pendentes = itens.filter((i) => !i.consolidado);
   const resolvidas = itens.filter((i) => i.consolidado);
+
+  // Recolher não pode deixar um formulário aberto escondido, que reapareceria
+  // ao abrir a lista de novo.
+  function fecharFormularioDe(lista) {
+    if (lista.some((i) => i.id === formularioId)) setFormularioId(null);
+  }
 
   const linha = (item) => (
     <LinhaConta
@@ -110,13 +117,22 @@ export function SaidasDebito({
   return (
     <Bloco titulo="Saídas no débito" Icone={TIPO_CONTA_ICONES.CONTA_CORRENTE} corIcone="text-barra-gasto" total={total}>
       {pendentes.length > 0 && (
-        <h3 className="pb-1 pt-3.5 text-[14px] leading-[1.4] tabular-nums text-texto-secundario">
-          {mesEncerrado
-            ? plural(pendentes.length, "não registrada", "não registradas")
-            : `${pendentes.length} a pagar · ${formatarReais(somar(pendentes, (i) => i.valorPadrao))}`}
-        </h3>
+        <LinhaRecolhivel
+          rotulo={
+            mesEncerrado
+              ? plural(pendentes.length, "não registrada", "não registradas")
+              : `${pendentes.length} a pagar · ${formatarReais(somar(pendentes, (i) => i.valorPadrao))}`
+          }
+          primeira
+          aberta={verPendentes}
+          onAlternar={() => {
+            if (verPendentes) fecharFormularioDe(pendentes);
+            setVerPendentes(!verPendentes);
+          }}
+        >
+          {pendentes.map(linha)}
+        </LinhaRecolhivel>
       )}
-      {pendentes.map(linha)}
 
       {itens.length > 0 && pendentes.length === 0 && (
         <MensagemBloco>Tudo resolvido neste mês.</MensagemBloco>
@@ -132,11 +148,7 @@ export function SaidasDebito({
           )}`}
           aberta={verResolvidas}
           onAlternar={() => {
-            // Recolher não pode deixar um formulário aberto escondido, que
-            // reapareceria ao abrir a lista de novo.
-            if (verResolvidas && resolvidas.some((i) => i.id === formularioId)) {
-              setFormularioId(null);
-            }
+            if (verResolvidas) fecharFormularioDe(resolvidas);
             setVerResolvidas(!verResolvidas);
           }}
           className="pb-2"
