@@ -1927,6 +1927,8 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 **Task 157. Seletor de mês: faixa, grade e linha do celular**
 
+✅ **Concluída** — commit `48b1a92`
+
 `components/visao-mensal/seletor-periodo.jsx`. Requisitos §3.25.2, Design §32.3 (partes 1 e 2) e §32.4.
 
 - Faixa com 5 meses a partir de 1001 px e 3 entre 768 e 1000 px. Vizinhos clicáveis, mês exibido ao centro com o ano.
