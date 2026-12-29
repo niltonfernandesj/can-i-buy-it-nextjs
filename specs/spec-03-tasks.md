@@ -1942,6 +1942,8 @@ Uma linha, e a mais urgente do marco — hoje qualquer M0 cadastrado rende errad
 
 **Task 158. Saídas no débito: bloco e listas**
 
+✅ **Concluída** — commit `72f3f89`
+
 Componentes novos em `components/visao-mensal/` (o bloco e a linha de lançamento), `lib/datas.js` (com teste) e `visao-mensal-client.jsx`. Requisitos §3.25.3, Design §32.6 (tudo, menos o formulário) e §32.8.
 
 - Logo abaixo do principal: contas a pagar à mostra; "N resolvidas" e "N outras saídas" recolhidas.
