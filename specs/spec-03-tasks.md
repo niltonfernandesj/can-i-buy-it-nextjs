@@ -2229,6 +2229,24 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
+### M47 — Puxar para atualizar
+
+**Status:** em andamento. Requisitos §3.30, Design §37.
+
+---
+
+**Task 175. Gesto, atualização ao voltar e mascote**
+
+`components/atualizar-ao-puxar.jsx`, `components/mascote.jsx`, `lib/gesto-puxar.js`, `app/(protegido)/layout.jsx`. Requisitos §3.30, Design §37.
+
+- Gesto de puxar e atualização ao voltar do segundo plano, só abaixo de 768 px.
+- Mascote em SVG animado, no espaço do gesto e no cabeçalho.
+- Teste de conexão antes de atualizar, com aviso no gesto.
+
+*(Checkpoint: testes das funções puras. No build de produção, com banco descartável e toque simulado a 390 px: lançamento criado direto no banco aparece ao puxar; puxão curto e puxão no meio da rolagem não atualizam; arraste lateral troca de mês e puxão que termina de lado não; mês, busca, filtro, grupo recolhido e texto digitado preservados. Voltar depois de 1 minuto atualiza sem mover a tela, e antes disso, com janela aberta ou com campo em foco, não. Sem rede, aviso e a mesma tela. Com um build novo no servidor, a página recarrega na versão nova. A 800 e 1280 px, nada acontece. Medidas do mascote nas duas posições e com movimento reduzido. No iPhone, o usuário confere depois do deploy.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2279,3 +2297,4 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 | M44 | Escopo itens 13 e 14 revisados — redesenho da Projeção: cards de mês na linguagem visual do M41, valores abreviados no celular, gráfico só no computador e formulário de simulação recolhível no celular (spec-01 §3.27) |
 | M45 | Escopo itens 5 e 9 revisados — símbolo único de crédito e débito em Transações, no detalhe, em Contas, em Nova transação e em Valores padrão, e ícones nos títulos da Visão mensal (spec-01 §3.28) |
 | M46 | Escopo item 6.1 revisado — redesenho de Investimentos: patrimônio com barra, contas e carteira na linguagem visual do M41, detalhe da posição e formulários com a aparência da edição de transação (spec-01 §3.29) |
+| M47 | Requisitos não funcionais — uso instalado no iPhone (spec-01 §4), complementando o M26: puxar para atualizar e atualização ao voltar para o app (spec-01 §3.30) |

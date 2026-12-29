@@ -1254,6 +1254,22 @@ Leva a Investimentos a linguagem visual das outras telas do grupo Dados (§3.25 
 
 Vistos em mock e recusados: posições em linhas simples, retirar a escolha de agrupamento, menu sem ícones e a legenda "valor bruto, antes dos impostos".
 
+### 3.30 Especificação — Puxar para atualizar (M47)
+
+Instalado na tela inicial do iPhone, o app não tem o "puxar para atualizar" do navegador. Quem o reabre vê os dados de quando saiu, e um lançamento feito em outro celular só aparece ao trocar de tela.
+
+**Só no celular (abaixo de 768 px), em todas as telas internas:**
+
+- **Gesto:** com a tela no topo, puxar para baixo abre um espaço em que aparece o mascote; soltar depois do ponto de disparo atualiza, soltar antes não faz nada. As notas na mão dele se abrem em leque até esse ponto, e ele pula enquanto os dados chegam.
+- **Automático:** ao voltar para o app depois de **1 minuto ou mais** em segundo plano, os dados são buscados de novo. A tela não se mexe: o mascote aparece pequeno no cabeçalho.
+- **Só os dados mudam.** Mês, busca, filtros, grupos abertos, posição da tela e o que está digitado continuam como estavam. A exceção é a primeira atualização depois de uma versão nova do app: a página recarrega inteira para trazê-la.
+- O automático **não dispara** com uma janela aberta nem com o cursor num campo, justamente por essa exceção.
+- **Sem conexão**, o gesto avisa "Sem internet. Os valores são da última atualização." e nada muda. No automático, silêncio.
+- O arraste lateral que troca de mês continua: a direção inicial do dedo decide entre os dois.
+- A animação dura pelo menos 0,8 segundo, para ser vista. Com "Reduzir movimento", o mascote fica parado.
+
+Vistos em mock e recusados: ícone giratório e o indicador descendo por cima do conteúdo.
+
 ---
 
 ## 4. Requisitos não funcionais
@@ -1495,6 +1511,9 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Um grupo recolhido com posição vencida informa quantas há.
 - [ ] Tocar em qualquer ponto do card ou da linha de uma posição abre o detalhe; vencida oferece Liquidar, e as demais, Resgatar. Funciona também pelo teclado.
 - [ ] Ao encerrar uma posição, o valor recebido vem com o líquido calculado e pode ser alterado.
+- [ ] No celular, puxar a tela do topo e soltar depois do ponto de disparo traz lançamentos feitos em outro aparelho, mantendo mês, busca, filtros e grupos abertos.
+- [ ] Voltar ao app depois de 1 minuto atualiza os dados sem mover a tela e sem apagar o que estava digitado.
+- [ ] Sem conexão, a atualização não tira o usuário da tela.
 
 ## 7. Perguntas em aberto / decisões futuras
 

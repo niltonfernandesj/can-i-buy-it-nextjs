@@ -3294,3 +3294,38 @@ Do mock, em px: x / y / largura / altura, com duas contas e três grupos recolhi
 ### 36.8 O que sai do código
 
 `Resumo`, `Rotulo`, `SaldoDaConta`, `ToggleVisao`, `Percentual`, `CardGrupo`, `CardParado`, `CartaoPosicao`, `TabelaPosicoes`, `AcaoDaLinha`, `MenuDaPosicao`, as três cópias de `Chips` nesta pasta e os `Card` do shadcn nesta tela. Os tokens `--vencido-hover` e `--superficie-sutil`, que ficam sem uso.
+
+## 37. Puxar para atualizar (M47)
+
+Resolve a §3.30 dos Requisitos. Sem mudança de schema, consulta ou Server Action, e sem dependência nova.
+
+**Mock normativo:** https://claude.ai/artifact/AjbLt14iinhqVg3Q6AkDcp, versão de referência `1798580309-2245`: desenho e animação do mascote, distâncias e tempos. Não são normativos: a faixa de simulação, a tela de exemplo e a rolagem interna (no app, quem rola é o documento).
+
+### 37.1 Onde vive
+
+`components/atualizar-ao-puxar.jsx`, Client Component que passa a ser o contêiner do conteúdo em `app/(protegido)/layout.jsx`. As telas chegam como `children` e continuam no servidor. Janelas e menus ficam em portais, fora dele: um toque ali não alcança o gesto.
+
+### 37.2 O gesto
+
+- As decisões puras ficam em `lib/gesto-puxar.js`, com testes: `direcaoDoGesto(dx, dy, noTopo)` devolve `null` até 8 px e depois `"puxar"`, `"lado"` ou `"rolar"`; `distanciaPuxada(dy)` aplica a resistência, `140 × (1 − e^(−(dy − 8)/160))`.
+- Disparo em **64** px puxados; durante a atualização o conteúdo repousa em **60**.
+- **Ouvintes nativos**, e não `onTouchMove`: o React os registra como passivos, e `preventDefault` não teria efeito.
+- **O primeiro movimento para baixo, no topo, já recebe `preventDefault`**, antes dos 8 px. Se o iPhone começa a esticar a tela, os eventos seguintes deixam de ser canceláveis e os dois gestos se somam.
+- Ao soltar um puxão, o `touchend` não se propaga: se o dedo terminou de lado, `useSwipeMes` trocaria de mês junto.
+- Segundo dedo ou `touchcancel` cancelam. Durante o arraste, a posição é escrita direto no elemento, sem renderizar a cada movimento.
+
+### 37.3 A atualização
+
+- `router.refresh()` dentro de `useTransition`, cujo `isPending` diz quando os dados chegaram.
+- **Antes, um pedido `HEAD` a `/manifest.webmanifest`**, sem cache e com limite de 5 segundos. Quando o pedido do `refresh` falha, o Next recai em navegação completa, que sem rede é uma página de erro. Isso é provável logo depois de o iPhone reabrir o app. `navigator.onLine` sozinho não basta: diz que há rede, não que ela responde.
+- **Versão nova:** o Next compara o identificador do build e recarrega a página inteira.
+- **Automático:** `visibilitychange`, com a hora em que a página ficou oculta. Não dispara se houver `[role="dialog"]` ou `[role="alertdialog"]` aberto ou um campo com foco.
+
+### 37.4 O mascote
+
+- `components/mascote.jsx`: SVG redesenhado a partir de `scripts/icone-fonte.png`, com corpo, olhos, braço e três notas em grupos separados. Animação em CSS Module, só com `transform`. As cores são do desenho, não da interface, e por isso não viram tokens. O ícone do app não muda.
+- **No gesto:** 48 de largura, 2 acima da borda do conteúdo, no centro, recortado pelo espaço que se abre. O leque acompanha a distância entre 20 e 64 px. No ponto de disparo, um pulo e o braço sobe.
+- **No automático:** 32 de largura, no centro do cabeçalho fixo, encostado na borda de baixo.
+- Transições de 280 ms, `cubic-bezier(.2,.8,.2,1)`. `prefers-reduced-motion` remove transições e animações.
+- **Aviso:** a 16 da navegação inferior, 20 de cada lado, raio 14, fundo `--realce`, borda `--borda-campo`, 14 px, por 2,6 segundos.
+- Leitores de tela recebem "Atualizando" e o aviso por `role="status"`; o desenho é `aria-hidden`.
