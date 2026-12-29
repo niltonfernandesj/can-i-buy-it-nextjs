@@ -294,6 +294,9 @@ model ConsolidacaoDespesaPadrao {
 - **`usuarioId` é apenas autoria**, como em `Conta` e `Transacao`: os valores padrão são compartilhados entre os membros da família, coerente com o modelo de dados único da spec-01 §2.
 
 **Notas sobre `ConsolidacaoReceitaPadrao`:**
+
+> Removida no M48 (Task 179). Mantidas como registro; o que vale hoje está em §38.1.
+
 - **Não é uma `Transacao`.** Cogitado e descartado — reaproveitar `Transacao` obrigaria preencher `contaId`/`categoria`/`dataCompra`/`dataEfetiva`, nenhum dos quais tem correspondência conceitual real aqui (a mesma razão pela qual `ValorPadrao` já não é uma `Transacao`), e ainda exigiria filtrar essas linhas fora de toda consulta que hoje soma/lista `Transacao` (a tela `/transacoes`, `entradaReal` em `comporMes`) pra não aparecerem misturadas aos lançamentos comuns.
 - **Vínculo por `valorPadraoId` (FK), não por texto/descrição** — sobrevive a uma renomeação do item em Valores padrão; não há ambiguidade entre itens com a mesma descrição.
 - **Sem `usuarioId` próprio** — herda a autoria de `ValorPadrao` via `valorPadraoId`, mesmo raciocínio de dado compartilhado entre a família.
@@ -1017,7 +1020,7 @@ Casos adicionados no M27, cobrindo o estorno no crédito (Requisitos 3.11):
 
 ### 13.5 Consolidação mensal de receita padrão
 
-> **Substituído pelo M48 (§38).** Esta tabela deixa de ser usada e sai na Task 179. A decisão "Por que não virou `Transacao`", abaixo, deixa de valer: conta, dia e categoria agora existem no item, e o vínculo é por chave estrangeira.
+> **Substituído pelo M48 (§38).** Esta tabela foi removida na Task 179. A decisão "Por que não virou `Transacao`", abaixo, deixa de valer: conta, dia e categoria agora existem no item, e o vínculo é por chave estrangeira.
 
 Resolve Requisitos 3.8. `ConsolidacaoReceitaPadrao` (§3 — chamada `ConsolidacaoValorPadrao` até a Task 76, renomeada quando a consolidação de despesa tornou o nome genérico ambíguo) é uma tabela separada de `ValorPadrao` — não um campo nele, nem uma linha "especial" dentro dela — porque a lista de Valores padrão representa "vale todo mês, sempre"; misturar exceções pontuais na mesma tabela obrigaria toda leitura a discriminar "isso é regra geral ou exceção de um mês?". `comporMes` (§13.3) resolve por item: existe uma consolidação de receita para `(valorPadraoId, mesReferencia, anoReferencia)`? Usa o valor dela; senão, usa `ValorPadrao.valor`.
 
@@ -3369,7 +3372,7 @@ model ConsolidacaoValorPadrao {
 - **Migration só com colunas novas e anuláveis.** Nenhuma linha existente é alterada.
 - **`@@map` mantém o nome antigo dentro do banco.** A migration roda durante o build (`prisma migrate deploy`), com a versão anterior ainda no ar: renomear a tabela a derrubaria até o deploy terminar.
 - O nome `ConsolidacaoValorPadrao` já foi, até a Task 76, o da tabela de ajustes de receita. Não é a mesma.
-- **`ConsolidacaoReceitaPadrao`** deixa de ser lida e gravada, e é removida na Task 179, em outro deploy, pelo mesmo motivo.
+- **`ConsolidacaoReceitaPadrao`** deixou de ser lida e gravada, e foi removida na Task 179, em outro deploy, pelo mesmo motivo.
 
 | Mês de uma receita | Linha | `transacaoId` |
 |---|---|---|

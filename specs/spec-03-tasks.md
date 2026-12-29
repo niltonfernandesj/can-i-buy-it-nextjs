@@ -2249,15 +2249,16 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
-### M48 — Receita padrão vira lançamento
+### M48 — Receita padrão vira lançamento ✅
 
-**Status:** em andamento; falta a Task 179. Requisitos §3.31, Design §38.
+**Status:** concluído. Requisitos §3.31, Design §38.
 
 **Deploy em duas partes:** as Tasks 176 a 178 sobem juntas; a 179, num push posterior.
 
 ---
 
 **Task 176. Schema, rotina de lançamento e composição do mês**
+
 ✅ **Concluída** — commit `f73beee`
 
 `prisma/schema.prisma` e migration, `lib/receita-padrao.js`, `lib/lancar-receitas.js`, `lib/projecao.js`, `lib/consolidacao.js`, `lib/actions/valores-padrao.js` (só o nome do model), `page.jsx` de Visão mensal, Transações e Projeção. Requisitos §3.31.2, Design §38.1 a §38.4.
@@ -2269,6 +2270,7 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 ---
 
 **Task 177. Ajustar um mês, na Visão mensal e em Transações**
+
 ✅ **Concluída** — commit `efa5304`
 
 `app/(protegido)/visao-mensal/page.jsx`, `components/visao-mensal/entradas.jsx`, `components/visao-mensal/formulario-receita.jsx`, `lib/actions/valores-padrao.js`, `lib/actions/transacoes.js`, `app/(protegido)/transacoes/` (`page.jsx`, `detalhe-transacao.jsx`). Requisitos §3.31.4, Design §38.5.
@@ -2280,6 +2282,7 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 ---
 
 **Task 178. Cadastro de receita padrão com conta, dia, categoria e vigência**
+
 ✅ **Concluída** — commit `ca8ef06`
 
 `app/(protegido)/valores-padrao/` (`page.jsx`, `valores-padrao-client.jsx`), `lib/actions/valores-padrao.js`, `lib/actions/contas.js`. Requisitos §3.31.1, §3.31.3 e §3.31.5, Design §38.6.
@@ -2292,9 +2295,11 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 **Task 179. Remover a tabela de ajustes de receita**
 
+✅ **Concluída** — commit `5b5862f`
+
 `prisma/schema.prisma` e migration. Design §38.1.
 
-- `DROP TABLE "ConsolidacaoReceitaPadrao"`. Só depois de as Tasks 176 a 178 estarem no ar, e **depois de conferir se há linhas em produção**: havendo ajustes, o usuário decide antes.
+- `DROP TABLE "ConsolidacaoReceitaPadrao"`. Só depois de as Tasks 176 a 178 estarem no ar, e **depois de conferir se há linhas em produção**: havendo ajustes, o usuário decide antes. **Decidido:** ele não quer guardar nenhum, e a tabela sai sem essa conferência.
 
 *(Checkpoint: nenhuma referência ao model no código; migration aplicada em banco descartável; lint, testes e build.)*
 
