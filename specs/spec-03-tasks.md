@@ -2097,6 +2097,8 @@ Lista legível no celular, um mês por vez, com a busca em todos os meses. Mock 
 
 **Task 167. Tela nova: busca, filtros, mês e lista**
 
+✅ **Concluída** — commit `74165b9`
+
 `app/(protegido)/transacoes/` (`page.jsx`, `transacoes-client.jsx`, `filtros.jsx`, `lista.jsx`, `loading.jsx`; o detalhe atual vai para `detalhe-transacao.jsx`, sem alteração). Requisitos §3.26.1 a §3.26.3, Design §33.1 a §33.4, §33.6 e §33.7.
 
 - Um mês por vez, abrindo no atual, com arraste no celular.
