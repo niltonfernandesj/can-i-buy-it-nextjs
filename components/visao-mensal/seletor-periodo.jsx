@@ -49,7 +49,7 @@ const BotaoIcone = forwardRef(function BotaoIcone({ Icone, className, ...props }
       ref={ref}
       type="button"
       className={cn(
-        "grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-muted",
+        "grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-muted active:bg-muted",
         CLASSE_FOCO,
         className,
       )}

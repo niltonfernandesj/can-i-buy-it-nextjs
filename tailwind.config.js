@@ -1,6 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: ["class"],
+    // `hover:` só em aparelho com mouse. No toque, o navegador deixa o realce
+    // preso até o próximo toque em outro lugar.
+    future: { hoverOnlyWhenSupported: true },
     content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./components/**/*.{js,ts,jsx,tsx,mdx}",

@@ -2656,7 +2656,7 @@ A largura máxima sobe de `max-w-4xl` (896) para **1120**. Os blocos atuais que 
 
 - Trilho: fundo `--background`, raio 16, padding 4, espaço 4 entre os itens. Altura total 52.
 - Ordem: `‹`, meses, `›`, divisor vertical (1×24, `--border`), botão de calendário.
-- **Setas e calendário:** 44×44, redondos, ícone 20 com traço 1.8, hover `--muted`. Rótulos acessíveis: "Mês anterior", "Próximo mês", "Escolher outro mês".
+- **Setas e calendário:** 44×44, redondos, ícone 20 com traço 1.8, hover `--muted`; no toque, o mesmo fundo só enquanto o dedo está na seta. Rótulos acessíveis: "Mês anterior", "Próximo mês", "Escolher outro mês".
 - **Mês vizinho:** só o nome por extenso ("Novembro", **sem ano**), 15 px, peso 500, `--texto-secundario`, centralizado, `flex: 1`, altura mínima 44, raio 12. Hover: fundo `--muted` e texto `--foreground`. É um botão que vai direto àquele mês.
 - **Mês exibido:** nome e ano ("Dezembro 2026"), peso 600, `--foreground`, fundo `--realce`, `flex: 1.3`, `aria-current="date"`. Sempre no centro. Clicar nele não faz nada. **Sem roxo.**
 - Virada de ano: os vizinhos continuam sem ano ("Dezembro" ao lado de "Janeiro 2027").
