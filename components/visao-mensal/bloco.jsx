@@ -15,20 +15,29 @@ export const CLASSE_LINHA = cn(
   CLASSE_FOCO,
 );
 
+export const CLASSE_BLOCO = "rounded-[20px] bg-card px-5 py-2 leading-[1.4]";
+export const CLASSE_TITULO = "text-[16px] font-semibold leading-[1.4]";
+
+// Inline: como item flex, deslocaria a linha de base e o total.
+export function IconeTitulo({ Icone, cor }) {
+  return (
+    <Icone
+      aria-hidden="true"
+      strokeWidth={1.8}
+      className={cn("mr-2 inline h-[18px] w-[18px] align-[-3px]", cor)}
+    />
+  );
+}
+
 // O cabeçalho é igual em todos: título, total e divisória. Dentro do bloco, a
 // divisória separa tipos de informação, nunca itens iguais. `resumo` é um texto
 // no lugar do total, quando o bloco não soma dinheiro.
 export function Bloco({ titulo, Icone, corIcone, total, resumo, children }) {
   return (
-    <section aria-label={titulo} className="rounded-[20px] bg-card px-5 py-2 leading-[1.4]">
+    <section aria-label={titulo} className={CLASSE_BLOCO}>
       <div className="flex items-baseline justify-between gap-3 border-b py-2.5">
-        <h2 className="text-[16px] font-semibold leading-[1.4]">
-          {/* Inline: como item flex, deslocaria a linha de base e o total. */}
-          <Icone
-            aria-hidden="true"
-            strokeWidth={1.8}
-            className={cn("mr-2 inline h-[18px] w-[18px] align-[-3px]", corIcone)}
-          />
+        <h2 className={CLASSE_TITULO}>
+          <IconeTitulo Icone={Icone} cor={corIcone} />
           {titulo}
         </h2>
         {/* Negativo é estorno: a favor do usuário, em verde (Design §8.3.17). */}

@@ -10,6 +10,8 @@ import {
 import { tributos } from "@/lib/tributos";
 import { sincronizarIndice, sincronizarProjecao, sincronizarSerie } from "@/lib/series";
 import { hojeISO, paraDiaISO } from "@/lib/datas";
+import { carregarPassos } from "@/components/primeiros-passos/carregar";
+import { PrimeirosPassos } from "@/components/primeiros-passos/primeiros-passos";
 import { TituloTela } from "@/components/titulo-tela";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { Patrimonio } from "./patrimonio";
@@ -241,8 +243,11 @@ async function carregar(db) {
 }
 
 export default async function InvestimentosPage() {
-  const { db } = await acessoDaPagina();
-  const { contas, contasCorrentes, ativos } = await carregar(db);
+  const acesso = await acessoDaPagina();
+  const [{ contas, contasCorrentes, ativos }, passos] = await Promise.all([
+    carregar(acesso.db),
+    carregarPassos(acesso),
+  ]);
 
   const investido = contas.reduce((soma, c) => soma + c.investido, 0);
   const emConta = contas.reduce((soma, c) => soma + c.emConta, 0);
@@ -251,6 +256,7 @@ export default async function InvestimentosPage() {
     <Conteiner>
       <TituloTela soCelular>Investimentos</TituloTela>
       <div className="flex flex-col gap-5 max-md:pt-3.5">
+        {passos && <PrimeirosPassos {...passos} />}
         {contas.length > 0 && <Patrimonio investido={investido} parado={emConta} />}
         <ContasDeInvestimento contas={contas} contasCorrentes={contasCorrentes} />
         {contas.length > 0 && (

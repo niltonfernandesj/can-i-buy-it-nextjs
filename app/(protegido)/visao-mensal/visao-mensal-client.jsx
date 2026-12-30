@@ -4,10 +4,10 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { classeAnimacaoSwipe, useSwipeMes } from "@/components/deslize-mes";
+import { PrimeirosPassos } from "@/components/primeiros-passos/primeiros-passos";
 import { SeletorPeriodo, deslocarMes } from "@/components/visao-mensal/seletor-periodo";
 import { EsqueletoBlocos, EsqueletoDisponivel } from "@/components/visao-mensal/esqueleto";
 import { BlocoPrincipal } from "@/components/visao-mensal/bloco-principal";
-import { PrimeirosPassos } from "@/components/visao-mensal/primeiros-passos";
 import { SaidasDebito } from "@/components/visao-mensal/saidas-debito";
 import { Faturas } from "@/components/visao-mensal/faturas";
 import { Entradas } from "@/components/visao-mensal/entradas";
@@ -46,7 +46,8 @@ export function VisaoMensalClient({
   composicaoCredito,
   totalInvestimentos,
   disponivel,
-  primeirosPassos,
+  faltaReceita,
+  passos,
 }) {
   const router = useRouter();
   const [pendente, iniciar] = useTransition();
@@ -107,12 +108,13 @@ export function VisaoMensalClient({
         composicaoCredito={composicaoCredito}
         totalInvestimentos={totalInvestimentos}
         disponivel={disponivel}
-        faltaReceita={
-          primeirosPassos && !primeirosPassos.receita && composicaoEntradas.total === 0
-        }
+        faltaReceita={faltaReceita}
         chaveDeslize={transicao.chave}
         classeDeslize={classeDeslize}
       />
+
+      {/* Fora da chave por mês: não muda com ele, e recriado piscaria. */}
+      {passos && <PrimeirosPassos {...passos} />}
 
       {/* Daqui para baixo a chave por mês permanece: é ela que fecha um
           formulário aberto ao trocar de mês. */}
@@ -120,7 +122,6 @@ export function VisaoMensalClient({
         <EsqueletoBlocos key={chaveEsqueleto} className={classeEsqueleto} />
       ) : (
         <div key={`${mes}-${ano}`} className={cn("flex flex-col gap-5", classeDeslize)}>
-          {primeirosPassos && <PrimeirosPassos feitos={primeirosPassos} />}
           <SaidasDebito
             mes={mes}
             ano={ano}

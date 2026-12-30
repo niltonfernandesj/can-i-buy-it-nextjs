@@ -123,6 +123,7 @@ model Usuario {
   assistenteRascunho    Json? // o que foi preenchido até aqui; nunca a senha
   assistenteConcluidoEm DateTime? // null = ainda precisa do assistente
   passosDispensadosEm   DateTime? // null = mostra Primeiros passos
+  appInstaladoEm        DateTime? // primeira abertura pelo ícone, no celular
 
   contas        Conta[]
   transacoes    Transacao[]

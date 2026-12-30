@@ -1,6 +1,8 @@
 import { acessoDaPagina } from "@/lib/sessao";
 import { comporMes } from "@/lib/projecao";
 import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
+import { carregarPassos } from "@/components/primeiros-passos/carregar";
+import { PrimeirosPassos } from "@/components/primeiros-passos/primeiros-passos";
 import { TituloTela } from "@/components/titulo-tela";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { ProjecaoClient } from "./projecao-client";
@@ -24,18 +26,20 @@ function janela12Meses(hoje) {
 }
 
 export default async function ProjecaoPage() {
-  const { db } = await acessoDaPagina();
+  const acesso = await acessoDaPagina();
+  const { db } = acesso;
   const hoje = new Date();
   await lancarReceitasPendentes(db, hoje); // antes das consultas (Design §38.3)
   const pares = janela12Meses(hoje);
 
   const janelaOr = pares.map(({ mesReferencia, anoReferencia }) => ({ mesReferencia, anoReferencia }));
 
-  const [transacoes, valoresPadrao, consolidacoes, cartoes] = await Promise.all([
+  const [transacoes, valoresPadrao, consolidacoes, cartoes, passos] = await Promise.all([
     db.transacao.findMany({ where: { OR: janelaOr }, include: { conta: true } }),
     db.valorPadrao.findMany(),
     db.consolidacaoValorPadrao.findMany({ where: { OR: janelaOr } }),
     db.conta.findMany({ where: { tipo: "CARTAO_CREDITO" } }),
+    carregarPassos(acesso),
   ]);
 
   const meses = pares.map(({ mesReferencia, anoReferencia }) =>
@@ -53,9 +57,12 @@ export default async function ProjecaoPage() {
   return (
     <Conteiner>
       <TituloTela soCelular>Projeção</TituloTela>
-      {/* Conta não tem campo Decimal — cartoes vai direto ao cliente, sem conversão.
-          Alimenta o formulário de simulação da Task 63. */}
-      <ProjecaoClient meses={meses} cartoes={cartoes} />
+      <div className="flex flex-col gap-5">
+        {passos && <PrimeirosPassos {...passos} />}
+        {/* Conta não tem campo Decimal — cartoes vai direto ao cliente, sem conversão.
+            Alimenta o formulário de simulação da Task 63. */}
+        <ProjecaoClient meses={meses} cartoes={cartoes} />
+      </div>
     </Conteiner>
   );
 }

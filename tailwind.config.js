@@ -96,6 +96,7 @@ module.exports = {
   			},
   			'borda-campo': 'var(--borda-campo)',
   			'circulo-pendente': 'var(--circulo-pendente)',
+  			'circulo-feito': 'var(--circulo-feito)',
   			foco: 'var(--foco)',
   			barra: {
   				gasto: 'var(--barra-gasto)',
