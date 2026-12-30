@@ -40,7 +40,7 @@ export function MenuUsuario({ align = "start" }) {
             <DropdownMenuItem asChild>
               <Link href="/usuarios">
                 <Users className="h-4 w-4" />
-                Gerenciar usuários
+                Famílias
               </Link>
             </DropdownMenuItem>
           )}

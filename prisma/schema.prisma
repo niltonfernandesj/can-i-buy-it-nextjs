@@ -25,7 +25,7 @@ enum TipoConta {
 // taxonomia da família, não de uma pessoa (Design §18.1).
 model Categoria {
   id       String   @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   nome     String
   cor      String // slug da paleta (Design §18.4), não hexadecimal
@@ -92,9 +92,6 @@ enum MeioPagamento {
 // `familiaId`, e os vínculos entre elas são chaves compostas: o banco recusa um
 // lançamento que aponte para a conta de outra família. É para isso que existem
 // os `@@unique([id, familiaId])`.
-//
-// O `@default` das colunas é temporário: mantém a versão anterior gravando
-// durante o deploy, e sai na Task 185 (Design §39.3).
 model Familia {
   id       String   @id @default(cuid())
   nome     String
@@ -113,7 +110,7 @@ model Familia {
 
 model Usuario {
   id        String   @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   nome      String
   email     String   @unique
@@ -132,7 +129,7 @@ model Usuario {
 
 model Conta {
   id        String    @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario   @relation(fields: [usuarioId], references: [id])
@@ -162,7 +159,7 @@ model Conta {
 
 model Transacao {
   id        String  @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
@@ -212,7 +209,7 @@ model Transacao {
 
 model ValorPadrao {
   id        String  @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
@@ -255,7 +252,7 @@ model ValorPadrao {
 // durante o deploy (Design §38.1).
 model ConsolidacaoValorPadrao {
   id            String      @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   valorPadraoId String
   valorPadrao   ValorPadrao @relation(fields: [valorPadraoId, familiaId], references: [id, familiaId])
@@ -285,7 +282,7 @@ model ConsolidacaoValorPadrao {
 // saiu do bolso do usuário.
 model Ativo {
   id        String  @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
@@ -333,7 +330,7 @@ model Ativo {
 // vínculo com posição seria gravado e nunca lido.
 model MovimentoInvestimento {
   id        String  @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
@@ -365,7 +362,7 @@ model MovimentoInvestimento {
 // resgate é exato: base nova × fator(data do evento → hoje).
 model LiquidacaoAtivo {
   id      String @id @default(cuid())
-  familiaId String  @default("familia-principal")
+  familiaId String
   familia   Familia @relation(fields: [familiaId], references: [id])
   // Cascade: uma liquidação não significa nada sem a posição.
   ativoId String
