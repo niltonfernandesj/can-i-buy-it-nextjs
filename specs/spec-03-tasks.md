@@ -2305,9 +2305,9 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
-### M49 — Famílias
+### M49 — Famílias ✅
 
-**Status:** em andamento; falta a Task 185. Requisitos §3.32, Design §39.
+**Status:** concluído. Requisitos §3.32, Design §39.
 
 **Deploy em duas partes:** as Tasks 180 a 184 sobem juntas, e o app continua com uma família só; a 185, num push posterior, libera a criação de outras.
 
@@ -2372,6 +2372,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 ---
 
 **Task 185. Tela de famílias e fim do valor padrão de `familiaId`**
+
+✅ **Concluída** — commit `48da43b`
 
 `prisma/schema.prisma` e migration, `app/(protegido)/usuarios/`, `lib/actions/usuarios.js`, `lib/categorias.js`, `components/navegacao/menu-usuario.jsx`. Requisitos §3.32.2, Design §39.3 e §39.6. **Só depois de as Tasks 180 a 184 estarem no ar.**
 
