@@ -2384,7 +2384,7 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
-### M50 — Navegação no celular
+### M50 — Navegação no celular ✅
 
 **Task 186. Barra flutuante, botões do topo e seus menus**
 
