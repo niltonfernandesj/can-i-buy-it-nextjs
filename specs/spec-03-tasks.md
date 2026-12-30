@@ -2426,9 +2426,11 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
-### M51 — Troca de mês imediata
+### M51 — Troca de mês imediata ✅
 
 **Task 189. Mês na hora e esqueleto na Visão mensal**
+
+✅ **Concluída** — commit `89c49aa`
 
 `app/(protegido)/visao-mensal/`, `components/visao-mensal/` (`seletor-periodo.jsx`, `bloco-principal.jsx`, `esqueleto.jsx`) e `app/(protegido)/transacoes/transacoes-client.jsx`, que usava o mesmo hook. Requisitos §3.34, Design §41.
 
