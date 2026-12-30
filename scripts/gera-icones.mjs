@@ -21,7 +21,7 @@
 //   4. Força alfa 255 em todo pixel: o iOS pinta branco sob qualquer
 //      transparência, o que num ícone escuro criaria moldura branca.
 //
-// Gera também as imagens da tela de login (Design §42.1), com o mesmo recorte.
+// Gera também as imagens do login e do primeiro acesso (Design §42.1 e §43.5), com o mesmo recorte.
 
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -238,9 +238,9 @@ salvar("public/apple-touch-icon.png", resultado.png180);
 salvar("public/icon-192.png", resultado.png192);
 salvar("public/icon-512.png", resultado.png512);
 
-const LOGIN = "app/(auth)/login";
-salvar(`${LOGIN}/mascote.webp`, resultado.mascote);
-salvar(`${LOGIN}/olhos-fechados.webp`, resultado.olhosFechados);
+const MARCA = "components/painel-marca";
+salvar(`${MARCA}/mascote.webp`, resultado.mascote);
+salvar(`${MARCA}/olhos-fechados.webp`, resultado.olhosFechados);
 
 // Linhas entrelaçadas do fundo de uma cédula: anéis de seis linhas onduladas,
 // cada uma defasada da anterior. Coordenadas relativas, que ocupam menos.
@@ -253,7 +253,7 @@ const anel = (raio, onda, voltas) => [0,1,2,3,4,5].map((fase) => {
   const passos = pontos.slice(1).map(([x, y], i) => `${x - pontos[i][0]} ${y - pontos[i][1]}`);
   return `M${pontos[0].join(" ")}l${passos.join(" ").replaceAll(" -", "-")}z`;
 }).join("");
-writeFileSync(`${LOGIN}/cedula.svg`,
+writeFileSync(`${MARCA}/cedula.svg`,
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">' +
   `<path d="${anel(205, 34, 12)}${anel(320, 46, 18)}${anel(445, 48, 24)}" ` +
   'fill="none" stroke="#9ED3B2" stroke-opacity=".12" stroke-width="1.6"/></svg>\n');
@@ -262,6 +262,6 @@ console.log("fundo original:", `rgb(${resultado.velho})`, "áreas (externo, vão
 console.log("recorte:", JSON.stringify(resultado.recorte));
 console.log(`ocupação do conteúdo: ${resultado.ocupacaoAntes}% -> ${resultado.ocupacaoDepois}%`);
 console.log("gerados: public/apple-touch-icon.png (180), icon-192.png, icon-512.png");
-console.log(`gerados: ${LOGIN}/mascote.webp, olhos-fechados.webp e cedula.svg`);
+console.log(`gerados: ${MARCA}/mascote.webp, olhos-fechados.webp e cedula.svg`);
 
 await browser.close();

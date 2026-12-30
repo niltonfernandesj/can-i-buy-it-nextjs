@@ -1,5 +1,5 @@
-/* Tela de login (Design §42). As cores da área verde são do desenho, não da
-   interface, e por isso não são tokens. */
+/* Login e primeiro acesso (Design §42 e §43.5). As cores da área verde são do
+   desenho, não da interface, e por isso não são tokens. */
 .tela {
   display: flex;
   flex-direction: column;
@@ -87,7 +87,7 @@
   opacity: 1;
 }
 
-.entrando .corpo {
+.pulando .corpo {
   animation: pulo 0.62s infinite;
 }
 
