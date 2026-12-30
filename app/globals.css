@@ -94,6 +94,9 @@ body {
     --esqueleto: rgba(241, 246, 243, 0.14);
     /* Menus do celular (M50, Design §40.3): o vidro, o menu aberto, o item da
        tela atual e o botão do topo marcado. */
+    /* Da barra à borda de baixo. No iPhone ela desce sobre parte da área do
+       indicador de início, sem encostar nele; o inset inteiro a deixa alta. */
+    --folga-barra: max(12px, calc(env(safe-area-inset-bottom) - 10px));
     --vidro: rgba(34, 58, 46, 0.3);
     --vidro-menu: rgba(34, 58, 46, 0.86);
     --vidro-item: rgba(241, 246, 243, 0.12);

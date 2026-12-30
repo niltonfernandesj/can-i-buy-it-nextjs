@@ -36,9 +36,9 @@ const CLASSE_BOTAO_TOPO = cn(
 const CLASSE_ITEM =
   "min-h-12 gap-3.5 rounded-[18px] px-3 text-[16px] before:absolute before:inset-x-3 before:top-0 before:h-px before:bg-vidro-item first:before:hidden focus:bg-vidro-item focus:text-foreground [&>svg]:size-5 [&>svg]:text-texto-secundario";
 
-function Menu({ rotulo, Icone, marcado, align, botaoRef, onAbrir, children }) {
+function Menu({ rotulo, Icone, marcado, align, botaoRef, aberto, onMudar, children }) {
   return (
-    <DropdownMenu onOpenChange={onAbrir}>
+    <DropdownMenu open={aberto} onOpenChange={onMudar}>
       <DropdownMenuTrigger
         ref={botaoRef}
         aria-label={rotulo}
@@ -63,11 +63,18 @@ function Menu({ rotulo, Icone, marcado, align, botaoRef, onAbrir, children }) {
   );
 }
 
-function BotoesDoTopo({ pathname, onAbrir }) {
+// `aberto`: "configuracoes", "usuario" ou null. Um só estado para os dois: abrir
+// um fecha o outro.
+function BotoesDoTopo({ pathname, aberto, onMudar }) {
   const { data: session } = useSession();
   const [trocando, setTrocando] = useState(false);
   const botaoUsuario = useRef(null);
   const usuario = session?.user;
+  const controle = (nome) => ({
+    aberto: aberto === nome,
+    // O que se fecha não pode levar junto o que acabou de abrir.
+    onMudar: (abrir) => onMudar((atual) => (abrir ? nome : atual === nome ? null : atual)),
+  });
   const configuracoes = usuario?.ehAdmin ? [...CONFIGURACOES, FAMILIAS] : CONFIGURACOES;
 
   return (
@@ -77,7 +84,7 @@ function BotoesDoTopo({ pathname, onAbrir }) {
         Icone={Settings}
         align="start"
         marcado={configuracoes.some((d) => pathname.startsWith(d.href))}
-        onAbrir={onAbrir}
+        {...controle("configuracoes")}
       >
         {configuracoes.map(({ href, label, Icone }) => (
           <DropdownMenuItem key={href} asChild className={CLASSE_ITEM}>
@@ -94,7 +101,7 @@ function BotoesDoTopo({ pathname, onAbrir }) {
         Icone={User}
         align="end"
         botaoRef={botaoUsuario}
-        onAbrir={onAbrir}
+        {...controle("usuario")}
       >
         <DropdownMenuLabel className="px-3 pb-2 pt-2.5 leading-[1.4] [overflow-wrap:anywhere]">
           <span className="block text-[16px] font-semibold">{usuario?.name}</span>
@@ -139,7 +146,7 @@ function BarraInferior({ pathname, recolhida, onAbrir }) {
       // Só o foco do teclado: com o do toque, a barra abriria entre o dedo
       // encostar e soltar, e o toque cairia num link.
       onFocus={(e) => recolhida && e.target.matches(":focus-visible") && onAbrir()}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-between pb-[calc(12px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))]"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-between pb-[var(--folga-barra)] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))]"
     >
       <div
         className={cn(
@@ -261,7 +268,7 @@ function useRolagem(pathname) {
 export function MenusCelular() {
   const pathname = usePathname();
   const { rolou, recolhida, abrir } = useRolagem(pathname);
-  const [comMenu, setComMenu] = useState(false);
+  const [menuDoTopo, setMenuDoTopo] = useState(null);
 
   return (
     <div className="md:hidden">
@@ -276,16 +283,16 @@ export function MenusCelular() {
       />
       <div
         aria-hidden="true"
-        className="degrade-base pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[calc(104px+env(safe-area-inset-bottom))]"
+        className="degrade-base pointer-events-none fixed inset-x-0 bottom-0 z-40 h-[calc(92px+var(--folga-barra))]"
       />
       <div
         aria-hidden="true"
         className={cn(
           "pointer-events-none fixed inset-0 z-40 bg-black/45 transition-opacity duration-200 motion-reduce:transition-none",
-          !comMenu && "opacity-0",
+          !menuDoTopo && "opacity-0",
         )}
       />
-      <BotoesDoTopo pathname={pathname} onAbrir={setComMenu} />
+      <BotoesDoTopo pathname={pathname} aberto={menuDoTopo} onMudar={setMenuDoTopo} />
       <BarraInferior pathname={pathname} recolhida={recolhida} onAbrir={abrir} />
     </div>
   );

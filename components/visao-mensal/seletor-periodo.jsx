@@ -210,7 +210,9 @@ function LinhaMes({ mes, ano, onIrPara, ehTitulo }) {
       <div
         className={cn(
           "flex items-center justify-between md:hidden",
-          ehTitulo ? "mx-9" : "-mx-2.5",
+          // Largura fixa: as setas ficam longe dos botões do topo e não mudam
+          // de lugar com o tamanho do nome do mês.
+          ehTitulo ? "mx-auto w-[min(228px,100%-72px)]" : "-mx-2.5",
         )}
       >
         <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={mesAnterior} />
@@ -218,7 +220,7 @@ function LinhaMes({ mes, ano, onIrPara, ehTitulo }) {
           aria-live="polite"
           className="whitespace-nowrap text-[17px] font-semibold leading-[1.4] max-[359px]:text-[15px]"
         >
-          <SheetTrigger className={cn("h-11 rounded-xl px-1.5 max-[359px]:px-0", CLASSE_FOCO)}>
+          <SheetTrigger className={cn("h-11 rounded-xl px-1 max-[359px]:px-0", CLASSE_FOCO)}>
             {MESES[mes - 1]} {ano}
           </SheetTrigger>
         </Titulo>

@@ -228,7 +228,7 @@ export function AtualizarAoPuxar({ className, children }) {
       <div
         data-mascote="automatico"
         className={cn(
-          "vidro pointer-events-none fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-1/2 z-[51] -ml-[22px] grid h-11 w-11 place-items-center rounded-full transition-[transform,opacity] md:hidden",
+          "vidro pointer-events-none fixed bottom-[calc(72px+var(--folga-barra))] left-1/2 z-[51] -ml-[22px] grid h-11 w-11 place-items-center rounded-full transition-[transform,opacity] md:hidden",
           CLASSE_TRANSICAO,
           automatico ? "opacity-100" : "translate-y-3.5 opacity-0",
         )}
@@ -239,7 +239,7 @@ export function AtualizarAoPuxar({ className, children }) {
       <div role="status" className="md:hidden">
         {origem && <span className="sr-only">Atualizando</span>}
         {aviso && (
-          <p className="fixed inset-x-5 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[51] rounded-[14px] border border-borda-campo bg-realce px-4 py-3 text-[14px] leading-[1.4] duration-200 animate-in fade-in slide-in-from-bottom-3 motion-reduce:animate-none">
+          <p className="fixed inset-x-5 bottom-[calc(72px+var(--folga-barra))] z-[51] rounded-[14px] border border-borda-campo bg-realce px-4 py-3 text-[14px] leading-[1.4] duration-200 animate-in fade-in slide-in-from-bottom-3 motion-reduce:animate-none">
             {aviso}
           </p>
         )}

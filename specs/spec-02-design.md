@@ -3555,7 +3555,7 @@ Resolve a §3.33 dos Requisitos e substitui a §15.3. Sem mudança de schema, co
 - `components/navegacao/menus-celular.jsx` (novo, Client Component): barra inferior, "+", os dois botões do topo e seus menus, tudo `md:hidden`.
 - `components/navegacao/abas-dados.jsx` é apagado, com a propriedade `abas` de `AtualizarAoPuxar`.
 - `menu-usuario.jsx` fica só no computador, com "Famílias" onde está hoje. A janela "Trocar senha" é compartilhada e continua **fora** do menu, que ao fechar a desmontaria.
-- Os menus usam o `DropdownMenu` existente: foco, setas, Esc e toque fora já resolvidos. Ele vive num portal, então um toque ali não alcança o gesto de puxar (§37.1). **Diferença em relação ao mock:** com um menu aberto, tocar no outro botão só fecha o primeiro.
+- Os menus usam o `DropdownMenu` existente: foco, setas, Esc e toque fora já resolvidos. Ele vive num portal, então um toque ali não alcança o gesto de puxar (§37.1). **Um só estado para os dois**, em `MenusCelular`: abrir um fecha o outro. Com estados separados, os dois ficavam abertos juntos e a página parava de responder a toques, porque os botões do topo recebem toques mesmo com um menu aberto.
 
 ### 40.2 Medidas
 
@@ -3566,10 +3566,10 @@ Resolve a §3.33 dos Requisitos e substitui a §15.3. Sem mudança de schema, co
 | Botões do topo | 44 × 44, a 8 do topo e 12 dos lados |
 | Menu aberto | 236 de largura, raio 24, itens de 48, a 8 do botão |
 
-- Todas as distâncias às bordas somam o `env(safe-area-inset-*)` correspondente (§19.4).
+- As distâncias às bordas somam o `env(safe-area-inset-*)` correspondente (§19.4). **Exceção, embaixo:** `--folga-barra` vale o inset menos 10, com mínimo de 12, o que dá 24 no iPhone. Com a soma inteira (46), a barra ficou alta no aparelho. O mascote, o aviso, o degradê e o espaço no fim do conteúdo partem dessa mesma variável.
 - O contêiner da barra não recebe toques (`pointer-events-none`), só os botões: encolhida, o meio da tela fica livre.
-- **Primeira linha das telas:** 44 de altura, a 8 do topo, com 56 livres de cada lado. Vale para `LinhaMes` na Visão mensal e para os títulos das demais, hoje invisíveis no celular em Projeção, Investimentos e Transações. Em Transações, o título vem antes da busca, a linha do mês continua onde está e deixa de ser o `<h1>`.
-- O espaço no fim do conteúdo passa a **104** mais o inset, para o último controle não ficar sob a barra.
+- **Primeira linha das telas:** 44 de altura, a 8 do topo, com 56 livres de cada lado. Na Visão mensal, setas e mês ocupam **228** de largura fixa, no centro: ficam a 25 dos botões a 390 px, e as setas não mudam de lugar com o nome do mês. A linha vale para `LinhaMes` na Visão mensal e para os títulos das demais, hoje invisíveis no celular em Projeção, Investimentos e Transações. Em Transações, o título vem antes da busca, a linha do mês continua onde está e deixa de ser o `<h1>`.
+- O espaço no fim do conteúdo passa a **92** mais `--folga-barra`, para o último controle não ficar sob a barra.
 
 ### 40.3 O vidro
 
