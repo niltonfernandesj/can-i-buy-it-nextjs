@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
@@ -15,6 +15,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { TOPO_PX, aoRolar, menuAberto } from "@/lib/recolher-menu";
 import { cn } from "@/lib/utils";
 
 // Navegação do celular (Requisitos §3.33, Design §40): barra flutuante embaixo
@@ -124,40 +125,76 @@ function BotoesDoTopo({ pathname, onAbrir }) {
   );
 }
 
-function BarraInferior({ pathname }) {
+// Encolhida, a barra é o próprio item da tela atual, já sem os vizinhos: é o que
+// permite animar de um estado ao outro. Ele vira o botão que a reabre.
+function BarraInferior({ pathname, recolhida, onAbrir }) {
   const atual = BARRA.findIndex((d) => pathname.startsWith(d.href));
+  const [ultima, setUltima] = useState(0);
+  if (atual >= 0 && atual !== ultima) setUltima(atual);
+  const visivel = atual >= 0 ? atual : ultima;
 
   return (
     <nav
       aria-label="Principal"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-between gap-2 pb-[calc(12px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))]"
+      // Só o foco do teclado: com o do toque, a barra abriria entre o dedo
+      // encostar e soltar, e o toque cairia num link.
+      onFocus={(e) => recolhida && e.target.matches(":focus-visible") && onAbrir()}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex items-end justify-between pb-[calc(12px+env(safe-area-inset-bottom))] pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))]"
     >
-      <div className="vidro pointer-events-auto relative flex h-[60px] flex-1 rounded-[30px] p-1">
+      <div
+        className={cn(
+          "vidro pointer-events-auto relative flex overflow-hidden rounded-[30px] p-1 transition-[width,height]",
+          CLASSE_TRANSICAO,
+          recolhida ? "h-[46px] w-[46px]" : "h-[60px] w-[calc(100%-68px)]",
+        )}
+      >
         {atual >= 0 && (
           <span
             aria-hidden="true"
             style={{ transform: `translateX(${atual * 100}%)` }}
             className={cn(
-              "absolute inset-y-1 left-1 w-[calc((100%-8px)/3)] rounded-[26px] bg-vidro-item transition-transform",
+              "absolute inset-y-1 left-1 w-[calc((100%-8px)/3)] rounded-[26px] bg-vidro-item transition-[transform,opacity]",
               CLASSE_TRANSICAO,
+              recolhida && "opacity-0",
             )}
           />
         )}
-        {BARRA.map(({ href, labelCurto, Icone }, i) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={i === atual ? "page" : undefined}
-            className={cn(
-              "relative flex min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[26px]",
-              i === atual ? "text-foreground" : "text-texto-secundario",
-              CLASSE_FOCO,
-            )}
-          >
-            <Icone aria-hidden="true" className="h-[22px] w-[22px]" />
-            <span className="text-[10.5px] font-medium leading-[13px]">{labelCurto}</span>
-          </Link>
-        ))}
+        {BARRA.map(({ href, labelCurto, Icone }, i) => {
+          const reabre = recolhida && i === visivel;
+          return (
+            <Link
+              key={href}
+              href={href}
+              role={reabre ? "button" : undefined}
+              aria-label={reabre ? "Abrir menu" : undefined}
+              aria-current={i === atual && !reabre ? "page" : undefined}
+              onClick={(e) => {
+                if (!reabre) return;
+                e.preventDefault();
+                onAbrir();
+              }}
+              className={cn(
+                "relative flex min-w-0 flex-1 flex-col items-center justify-center rounded-[26px] transition-[flex-grow,opacity,visibility]",
+                CLASSE_TRANSICAO,
+                i === atual || reabre ? "text-foreground" : "text-texto-secundario",
+                recolhida && !reabre && "invisible flex-[0_1_0%] opacity-0",
+                CLASSE_FOCO,
+                "focus-visible:outline-offset-[-3px]",
+              )}
+            >
+              <Icone aria-hidden="true" className="h-[22px] w-[22px] flex-none" />
+              <span
+                className={cn(
+                  "whitespace-nowrap text-[10.5px] font-medium leading-[13px] transition-[height,margin,opacity]",
+                  CLASSE_TRANSICAO,
+                  recolhida ? "h-0 opacity-0" : "mt-[3px] h-[13px]",
+                )}
+              >
+                {labelCurto}
+              </span>
+            </Link>
+          );
+        })}
       </div>
 
       <Link
@@ -165,7 +202,9 @@ function BarraInferior({ pathname }) {
         aria-label="Nova transação"
         aria-current={pathname.startsWith("/lancamento") ? "page" : undefined}
         className={cn(
-          "pointer-events-auto grid h-[60px] w-[60px] flex-none place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_28px_rgba(0,0,0,.42)] hover:bg-primary-hover",
+          "pointer-events-auto grid flex-none place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_28px_rgba(0,0,0,.42)] transition-[width,height] hover:bg-primary-hover",
+          CLASSE_TRANSICAO,
+          recolhida ? "h-[46px] w-[46px]" : "h-[60px] w-[60px]",
           CLASSE_FOCO,
         )}
       >
@@ -175,21 +214,54 @@ function BarraInferior({ pathname }) {
   );
 }
 
-function useRolou() {
+// Renderiza só quando algo muda, e não a cada evento de rolagem.
+function useRolagem(pathname) {
   const [rolou, setRolou] = useState(false);
-  useEffect(() => {
-    const medir = () => setRolou(window.scrollY > 8);
-    medir();
-    window.addEventListener("scroll", medir, { passive: true });
-    return () => window.removeEventListener("scroll", medir);
+  const [recolhida, setRecolhida] = useState(false);
+  const menuRef = useRef(menuAberto());
+  // Ao voltar para uma tela, o navegador restaura a rolagem sozinho, e isso não
+  // pode encolher a barra: só conta depois de um gesto de quem usa.
+  const houveGestoRef = useRef(false);
+
+  const abrir = useCallback(() => {
+    menuRef.current = menuAberto(window.scrollY);
+    setRecolhida(false);
   }, []);
-  return rolou;
+
+  useEffect(() => {
+    houveGestoRef.current = false;
+    abrir();
+  }, [abrir, pathname]);
+
+  useEffect(() => {
+    function marcarGesto() {
+      houveGestoRef.current = true;
+    }
+    function medir() {
+      const maximo = document.documentElement.scrollHeight - window.innerHeight;
+      menuRef.current = houveGestoRef.current
+        ? aoRolar(menuRef.current, window.scrollY, maximo)
+        : menuAberto(window.scrollY);
+      setRecolhida(menuRef.current.recolhido);
+      setRolou(window.scrollY > TOPO_PX);
+    }
+    medir();
+    const gestos = ["touchstart", "wheel", "keydown"];
+    gestos.forEach((g) => window.addEventListener(g, marcarGesto, { passive: true }));
+    window.addEventListener("scroll", medir, { passive: true });
+    return () => {
+      gestos.forEach((g) => window.removeEventListener(g, marcarGesto));
+      window.removeEventListener("scroll", medir);
+    };
+  }, []);
+
+  return { rolou, recolhida, abrir };
 }
 
 export function MenusCelular() {
   const pathname = usePathname();
-  const rolou = useRolou();
-  const [menuAberto, setMenuAberto] = useState(false);
+  const { rolou, recolhida, abrir } = useRolagem(pathname);
+  const [comMenu, setComMenu] = useState(false);
 
   return (
     <div className="md:hidden">
@@ -210,11 +282,11 @@ export function MenusCelular() {
         aria-hidden="true"
         className={cn(
           "pointer-events-none fixed inset-0 z-40 bg-black/45 transition-opacity duration-200 motion-reduce:transition-none",
-          !menuAberto && "opacity-0",
+          !comMenu && "opacity-0",
         )}
       />
-      <BotoesDoTopo pathname={pathname} onAbrir={setMenuAberto} />
-      <BarraInferior pathname={pathname} />
+      <BotoesDoTopo pathname={pathname} onAbrir={setComMenu} />
+      <BarraInferior pathname={pathname} recolhida={recolhida} onAbrir={abrir} />
     </div>
   );
 }

@@ -3585,7 +3585,7 @@ Resolve a §3.33 dos Requisitos e substitui a §15.3. Sem mudança de schema, co
 - A decisão é pura e fica em `lib/recolher-menu.js`, com testes: recebe o estado, a posição e o máximo da rolagem e devolve o novo estado. Desce **14** px seguidos: encolhe. Sobe **10** px ou fica a até **8** do topo: volta. Inverter o sentido zera a conta.
 - A posição é limitada entre zero e o máximo **antes** da conta: o elástico do iPhone nas duas pontas passa dos limites e, sem isso, abriria a barra no fim da página.
 - Ouvinte de `scroll` passivo no documento. O React só renderiza quando o estado muda, e não a cada evento.
-- Volta ao trocar de rota e quando o foco do teclado entra na barra.
+- Volta ao trocar de rota e quando o foco do teclado entra na barra. Ao voltar para uma tela, o navegador restaura a rolagem sozinho: depois de cada troca, a conta só começa com um gesto (toque, roda ou tecla).
 - **Um conteúdo que diminui sem o dedo** (recolher um bloco, filtrar) também gera `scroll`. Se a página deixar de rolar, a barra volta.
 - Encolhida, os itens ocultos saem do foco e dos leitores de tela; o círculo se chama "Abrir menu".
 - Animação de 320 ms, `cubic-bezier(.2,.8,.2,1)`.
