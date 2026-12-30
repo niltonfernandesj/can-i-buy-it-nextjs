@@ -2416,6 +2416,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 **Task 188. Mesmos grupos na barra lateral do computador**
 
+✅ **Concluída** — commit `fb9d962`
+
 `components/navegacao/`. Requisitos §3.33.5, Design §40.7.
 
 - Transações desce para depois da divisória; Famílias sai do menu do usuário e vai para o fim do mesmo grupo.
