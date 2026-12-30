@@ -744,6 +744,8 @@ Esses cinco pontos devem virar tasks próprias no spec-03 antes ou durante o mar
 - NextAuth Credentials Provider: valida email/senha (bcrypt) contra a tabela `Usuario`.
 - Sessão JWT (mais simples que sessão em banco para este porte de app).
 - Middleware protege todas as rotas exceto `/login`. **A rota `/cadastro` deixa de existir** — ver seção 17.
+> **Revisado no M49 (§39):** os dados são filtrados por família.
+
 - **Sem filtro de dados por usuário** nas queries (exceto para saber "quem lançou") — todos os usuários autenticados veem o mesmo conjunto de dados, conforme decidido nos Requisitos. Essa decisão depende criticamente do cadastro fechado (spec-01 §2).
 
 ## 10. Pendências resolvidas nesta fase
@@ -1474,6 +1476,8 @@ Para `glob` (via `eslint-config-next`): a vulnerabilidade é na **CLI** do pacot
 
 ### 17.7 Achados avaliados e conscientemente não tratados
 
+> **Revisado no M49 (§39):** a verificação de propriedade passa a existir, por família. Dentro da família, a decisão abaixo continua valendo.
+
 | Achado | Por que não vira task |
 |---|---|
 | **Ausência de verificação de propriedade** em `editarConta`/`apagarConta` e nas ações de transação | Adicionar checagem por `usuarioId` **contradiria a spec-01 §2**: o modelo familiar exige que qualquer membro edite o que outro lançou. O risco real vinha do cadastro aberto (17.2), não da falta da checagem. Fechado o cadastro, toda sessão autenticada é, por definição, um membro da família |
@@ -1498,6 +1502,8 @@ model Categoria {
   valoresPadrao ValorPadrao[]
 }
 ```
+
+> **Revisado no M49 (§39.2):** a categoria passa a ser de uma família, e o nome é único dentro dela.
 
 **Sem `usuarioId`, diferente de `Conta` e `ValorPadrao`.** Categoria é uma taxonomia compartilhada, não um dado de alguém. A razão concreta vem da migração: as sete categorias atuais são usadas por transações de **vários usuários**, então não existe dono natural a atribuir — qualquer escolha seria arbitrária e o campo nasceria vestigial. Como a aplicação já não isola dados por usuário (spec-01 §2), `usuarioId` aqui só registraria autoria de criação, informação que ninguém consome.
 
@@ -3435,3 +3441,100 @@ O total é igual antes e depois de lançar; só passa de `estimado` para `real`,
 - Criar, editar e apagar também revalidam `/transacoes`.
 - A página ganha `dynamic = "force-dynamic"`: o lançamento do mês nasce em outra tela, sem `revalidatePath`, e a página gerada no build não saberia dele. Pelo mesmo motivo chama `router.refresh()` ao montar: o Next reaproveita por 30 s a tela guardada no navegador.
 - `apagarConta`: a mensagem passa a citar "transações ou receitas padrão vinculadas a ela".
+
+---
+
+## 39. Famílias (M49)
+
+Resolve a §3.32 dos Requisitos. Revê a decisão de não isolar dados (§9, §17.1 e §17.7), que só valia para uma família.
+
+### 39.1 Escolha
+
+**Um banco e um app, com `familiaId` em toda tabela de dados.** O filtro é aplicado num ponto só, e o banco recusa vínculo entre famílias.
+
+| Alternativa | Por que não |
+|---|---|
+| Regras no Postgres (RLS) | Cada consulta teria de rodar numa transação que define a família, com outro usuário de banco. Usa o mesmo `familiaId`: pode ser somada depois sem refazer nada |
+| Um schema ou um banco por família | Migrations e conexões multiplicadas, para um punhado de famílias |
+| Uma cópia do app por família | Uma URL e uma configuração por família; juntar os bancos depois seria caro |
+| Compartilhar conta a conta | Todo total dependeria de quem está olhando |
+
+O mecanismo abaixo foi provado num banco descartável antes desta spec: 36 tentativas de ler, alterar ou vincular dados de outra família, todas barradas, com o Prisma 5.22 em uso.
+
+### 39.2 Schema
+
+```prisma
+model Familia {
+  id       String   @id @default(cuid())
+  nome     String
+  criadoEm DateTime @default(now())
+}
+
+model Conta {
+  familiaId String
+  familia   Familia @relation(fields: [familiaId], references: [id])
+  // ...
+  @@unique([id, familiaId]) // alvo das chaves compostas
+}
+
+model Transacao {
+  conta Conta @relation("ContaPrincipal", fields: [contaId, familiaId], references: [id, familiaId])
+  // idem categoria e contaInvestimento
+}
+```
+
+- `familiaId` obrigatório em `Usuario`, `Conta`, `Categoria`, `Transacao`, `ValorPadrao`, `ConsolidacaoValorPadrao`, `Ativo`, `MovimentoInvestimento` e `LiquidacaoAtivo`. Também nas três em que seria derivável, para a regra ser uma só: **toda tabela de dados tem a coluna**.
+- Sem `familiaId`: `TaxaDiaria`, `IndiceMensal` e `ProjecaoIndice`, que são dados públicos.
+- **Chave estrangeira composta** em todo vínculo entre tabelas de dados: um lançamento não consegue apontar para conta ou categoria de outra família, mesmo com erro no código. Os `onDelete` atuais não mudam. O vínculo com `Usuario`, que só registra autoria, continua simples.
+- `Categoria`: `nome` deixa de ser único no banco inteiro e passa a ser único por família.
+- `usuarioId` continua registrando quem criou. Nunca é usado como filtro.
+
+### 39.3 Migration em duas partes
+
+A migration roda no build, com a versão anterior ainda no ar (§38.1).
+
+1. **Primeiro deploy.** Cria `Familia` com uma linha de id fixo, `familia-principal`, e as colunas como `NOT NULL DEFAULT 'familia-principal'`. Tudo o que existe vai para ela, e a versão anterior continua gravando durante o build. Troca as chaves estrangeiras e o índice de `Categoria`.
+2. **Segundo deploy.** Remove o `DEFAULT`. Com ele, um esquecimento no código gravaria na primeira família em silêncio; sem ele, a gravação falha.
+
+**A tela que cria famílias só existe no segundo deploy.** Assim, nunca há duas famílias enquanto o `DEFAULT` existe nem antes de todo o código filtrar.
+
+### 39.4 Acesso ao banco
+
+**`lib/familia.js` — `dbDaFamilia(familiaId)`**: o cliente do Prisma com uma extensão que, em toda operação:
+
+- acrescenta `familiaId` ao `where` de leituras, alterações e exclusões, inclusive em `findUnique` e dentro de `$transaction`;
+- grava `familiaId` no `data` de `create`, `createMany`, `update` e `upsert`, **sobrescrevendo** o que vier na chamada;
+- **recusa** tabela sem `familiaId` e operação que não conheça. Uma operação nova falha até ser tratada, em vez de passar sem filtro.
+
+Um `id` de outra família se comporta como inexistente: as mensagens "não encontrada" atuais já servem, sem revelar que ele existe.
+
+Limite conhecido: gravação aninhada (`create` dentro de `create`) e SQL cru não passam pela extensão. O app não usa nenhum dos dois; a primeira falharia pela coluna obrigatória, e o segundo fica proibido pela regra do §39.5.
+
+**`lib/sessao.js` — `obterAcesso()`**: devolve `{ usuario, db }`, com o `db` já preso à família, ou `null`. Usa `cache()` do React para não repetir a consulta na mesma página.
+
+- A família vem do **banco**, a cada requisição, e não do token: sessões abertas antes do M49 continuam valendo, e o token não guarda um dado que pode mudar. Custa uma consulta por chave primária.
+- Páginas usam `acessoDaPagina()`, que redireciona para `/login` se não houver acesso. O middleware continua, como primeira barreira.
+- Nas ações, `const { db, usuario } = acesso` substitui o `db` importado, e o corpo das funções quase não muda.
+- Funções de `lib/` que consultam o banco (`consolidacao.js`, `lancar-receitas.js`) passam a **receber** o `db`. A rotina de receitas lança só as da família de quem abriu.
+
+**Páginas estáticas.** Contas, Categorias e Lançamento são geradas uma vez e servidas iguais para todos (Full Route Cache): mostrariam a uma família os dados da outra, mesmo com as consultas filtradas. Ler a sessão já as torna dinâmicas; ganham também `dynamic = "force-dynamic"`, explícito.
+
+### 39.5 Para não esquecer depois
+
+- **Lint:** `no-restricted-imports` proíbe `@/lib/db` fora de uma lista curta: `lib/familia.js`, `lib/sessao.js`, `lib/auth.js`, `lib/series.js` e `lib/actions/usuarios.js`, com a página que a usa. `npm run lint` já é obrigatório.
+- **Teste sobre o schema:** toda tabela tem `familiaId` ou está na lista das públicas. Uma tabela nova sem decisão quebra o teste.
+- **Testes da extensão**, por operação: filtro acrescentado, `familiaId` forjado sobrescrito, tabela e operação desconhecidas recusadas.
+- `sincronizarSerie`, `sincronizarIndice` e `sincronizarProjecao` saem de `lib/actions/investimentos.js` para `lib/series.js`. São as únicas que usam tabelas públicas e, por estarem num arquivo `"use server"`, hoje são endpoints sem checagem de sessão.
+
+### 39.6 Famílias, pessoas e senha
+
+- **`/usuarios`** mantém o endereço; título e item do menu viram "Famílias". Um card por família: nome com lápis, pessoas com os selos atuais e "Adicionar pessoa". A do administrador vem primeiro; as demais, por criação. Aparência atual da tela, ainda não redesenhada.
+- `criarFamilia({ nome, pessoa })` cria família, categorias e pessoa **numa transação**: e-mail repetido não deixa família vazia. `renomearFamilia(id, nome)`. `criarUsuario` passa a exigir `familiaId`. Todas abrem com `exigirAdmin()`, que passa a ler `ehAdmin` do banco.
+- As sete categorias iniciais ficam numa constante em `lib/categorias.js`, com nomes, cores e ordem da migration do M25.
+- **`trocarSenha({ atual, nova })`** age só sobre o usuário da sessão. Senha atual errada conta no limite de tentativas do §17.3. Abre numa janela a partir do menu do usuário.
+- **Login:** a busca por e-mail ignora caixa, sem alterar os e-mails gravados.
+- Ao sair, `signOut` já recarrega a página inteira, o que descarta as telas guardadas no navegador. O QA confirma com duas famílias no mesmo aparelho.
+
+### 39.7 Endpoint de teste do MCP
+
+`app/api/mcp-teste` e as duas exceções do middleware são removidos. Não alcança dados e exige token, mas é uma porta pública sem uso. O lançamento por agente, se for retomado, nasce com a família em conta.

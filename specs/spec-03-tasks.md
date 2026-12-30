@@ -2305,6 +2305,72 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
+### M49 — Famílias
+
+**Status:** especificado. Requisitos §3.32, Design §39.
+
+**Deploy em duas partes:** as Tasks 180 a 184 sobem juntas, e o app continua com uma família só; a 185, num push posterior, libera a criação de outras.
+
+---
+
+**Task 180. Schema: família e chaves compostas**
+
+`prisma/schema.prisma` e migration. Design §39.2 e §39.3.
+
+- `Familia`, `familiaId` com `DEFAULT 'familia-principal'` nas nove tabelas, chaves compostas e categoria única por família.
+
+*(Checkpoint: migration aplicada numa cópia do banco local, com contagem, soma e conteúdo das demais colunas idênticos antes e depois, e sem diferença para o schema. A versão anterior do código lê e grava depois da migration. O banco recusa lançamento, valor padrão, ativo, movimento e liquidação apontando para outra família. Testes, lint e build.)*
+
+---
+
+**Task 181. Acesso por família e leituras**
+
+`lib/familia.js`, `lib/sessao.js`, `lib/series.js`, `lib/consolidacao.js`, `lib/lancar-receitas.js` e as páginas de `app/(protegido)/`. Design §39.4 e §39.5.
+
+- Extensão, `obterAcesso`, `acessoDaPagina`, páginas e funções de leitura usando o acesso, séries fora de `lib/actions/investimentos.js`, testes da extensão e do schema.
+
+*(Checkpoint: em banco descartável com duas famílias de dados parecidos e valores inconfundíveis, abrir as oito telas de dados com cada uma: nada da outra aparece, nem em totais, busca, filtros, listas de conta e categoria ou HTML da página. Contas, Categorias e Lançamento dinâmicas no relatório do build. A rotina de receitas lança só as da família que abriu. Com uma família só, todas as telas com os mesmos números de antes, comparadas numa cópia do banco local. Sessão aberta antes da mudança continua válida.)*
+
+---
+
+**Task 182. Gravações por família**
+
+`lib/actions/` (`transacoes.js`, `contas.js`, `categorias.js`, `valores-padrao.js`, `investimentos.js`) e `.eslintrc.json`. Design §39.4 e §39.5.
+
+- Ações usando o acesso, e a regra de lint que proíbe `@/lib/db` fora da lista.
+
+*(Checkpoint: **cada** Server Action chamada pela família A com ids da B, alterando a requisição: recusada, com o banco da B idêntico antes e depois. `familiaId` forjado não tem efeito. As mesmas ações com dados próprios funcionam como antes, nos fluxos de lançar, parcelar, editar, apagar, pagar despesa, ajustar receita, aportar, resgatar, registrar e liquidar. Duas famílias com a categoria "Mercado"; nome repetido na mesma família recusado. Um `import` de `@/lib/db` fora da lista faz o lint falhar.)*
+
+---
+
+**Task 183. Trocar a própria senha e login sem diferenciar caixa**
+
+`lib/actions/usuarios.js`, `lib/auth.js`, `components/navegacao/menu-usuario.jsx` e a janela nova. Requisitos §3.32.3, Design §39.6.
+
+- "Trocar senha" no menu, para todos, e e-mail sem diferença de maiúsculas no login.
+
+*(Checkpoint, só com usuários criados pelo QA: troca com a senha atual certa, e o login aceita só a nova; atual errada, nova curta e repetição diferente recusadas; cinco erros bloqueiam. A ação não altera outro usuário. Login com o e-mail em maiúsculas. A 390 px, janela dentro da tela.)*
+
+---
+
+**Task 184. Remover o endpoint de teste do MCP**
+
+`app/api/mcp-teste/route.js` e `middleware.js`. Design §39.7.
+
+*(Checkpoint: `/api/mcp-teste` sem sessão redireciona para o login; ícones e manifesto continuam abertos; login e telas funcionando.)*
+
+---
+
+**Task 185. Tela de famílias e fim do valor padrão de `familiaId`**
+
+`prisma/schema.prisma` e migration, `app/(protegido)/usuarios/`, `lib/actions/usuarios.js`, `lib/categorias.js`, `components/navegacao/menu-usuario.jsx`. Requisitos §3.32.2, Design §39.3 e §39.6. **Só depois de as Tasks 180 a 184 estarem no ar.**
+
+- `DROP DEFAULT` nas nove tabelas, tela "Famílias", criação de família com categorias e primeira pessoa, e "Adicionar pessoa".
+
+*(Checkpoint: gravação sem `familiaId` recusada pelo banco. Criar família pela tela, entrar com a pessoa nova e percorrer todas as telas vazias, sem erro; cadastrar conta, lançar, receber salário e registrar um ativo, com a primeira família idêntica antes e depois. E-mail repetido não deixa família vazia. Segunda pessoa na família vê o que a primeira lançou. Quem não é administrador não abre a tela nem chama as ações. Sair e entrar com outra família no mesmo navegador não mostra nada da anterior, nem voltando a página. A 1280 e 390 px.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2357,3 +2423,4 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 | M46 | Escopo item 6.1 revisado — redesenho de Investimentos: patrimônio com barra, contas e carteira na linguagem visual do M41, detalhe da posição e formulários com a aparência da edição de transação (spec-01 §3.29) |
 | M47 | Requisitos não funcionais — uso instalado no iPhone (spec-01 §4), complementando o M26: puxar para atualizar e atualização ao voltar para o app (spec-01 §3.30) |
 | M48 | Escopo item 12 revisado — receita padrão vira lançamento no mês atual e fica como previsão nos futuros, com conta, dia, categoria, início e fim opcional, no mesmo mecanismo das despesas padrão (spec-01 §3.31). Revoga a limitação de reescrever meses passados, aceita na §3.5, e substitui o ajuste do §3.8 |
+| M49 | Requisitos §2 revisado — o app atende várias famílias, isoladas entre si, criadas só pelo administrador, com categorias próprias e troca da própria senha (spec-01 §3.32). Revoga a decisão de não isolar dados (Design §9 e §17.7) |

@@ -8,11 +8,13 @@
 
 ## 1. Visão geral
 
-Aplicação web para acompanhamento de finanças pessoais de uso familiar, substituindo uma planilha do Google Sheets atualmente usada para esse fim. Cada membro da família lança suas próprias transações, mas todos enxergam os mesmos dados (visão compartilhada).
+Aplicação web para acompanhamento de finanças pessoais de uso familiar, substituindo uma planilha do Google Sheets atualmente usada para esse fim. Cada membro da família lança suas próprias transações, mas todos enxergam os mesmos dados (visão compartilhada). Desde o M49 o app atende **várias famílias**, cada uma isolada das outras (§3.32).
 
 ## 2. Usuários
 
-- Uso familiar (não é um produto multi-tenant para o público).
+> **Revisado no M49 (§3.32):** onde esta seção diz "todos os usuários", leia "todos da mesma família". Uma família não vê nem altera nada de outra.
+
+- Uso familiar, por algumas famílias convidadas (não é um produto aberto ao público).
 - Cada pessoa tem login próprio (email + senha).
 - **Não há cadastro público.** Não existe rota de autoatendimento: novos usuários são criados **por um administrador**, de dentro da aplicação, numa tela restrita a ele.
 - **Administrador** é um usuário marcado como tal. Além de tudo que um usuário comum faz, ele pode criar e editar usuários. Não há exclusão de usuários — revogar acesso é trocar a senha, o que preserva a autoria dos lançamentos já feitos.
@@ -1347,6 +1349,47 @@ Considerados e recusados: entrada recorrente em Nova transação, com 12 meses c
 
 ---
 
+### 3.32 Especificação — Famílias (M49)
+
+O app passa a atender outras famílias, cada uma com seus próprios gastos e investimentos. Até aqui, quem entrava via e editava tudo.
+
+**Família** é o grupo que divide os mesmos dados. Serve para um casal, uma casa inteira ou uma pessoa só. "Conta conjunta" foi descartado porque "conta" já é a conta bancária do app.
+
+#### 3.32.1 As regras
+
+- Toda pessoa pertence a **uma** família, e só a uma.
+- Dentro da família nada muda: todos veem e editam tudo, inclusive o que o outro lançou.
+- **Entre famílias, nada é visível nem alterável**: contas, lançamentos, categorias, valores padrão, investimentos, totais. Vale para a tela e para chamadas feitas por fora dela.
+- **Categorias são de cada família.** Renomear, desativar ou apagar uma não afeta as outras. Duas famílias podem ter "Mercado"; a mesma família, não.
+- Taxas e índices do mercado (CDI, Selic, IPCA) continuam comuns: são dados públicos.
+- Tudo o que já existe fica com a primeira família, sem mudança de valor em nenhuma tela.
+
+#### 3.32.2 Quem cria famílias e acessos
+
+- **Só o administrador**, na tela que hoje é a de usuários e passa a se chamar **"Famílias"**. Continua sem cadastro público.
+- A tela lista as famílias, cada uma com suas pessoas. **"Nova família"** pede o nome da família e nome, e-mail e senha da primeira pessoa. **"Adicionar pessoa"** cria outro acesso na mesma família. Dá para renomear a família e, como hoje, editar o nome e trocar a senha de uma pessoa.
+- Antes de criar um acesso, a tela avisa: "Esta pessoa vai ver e editar todos os dados da família **X**, e nada das outras."
+- Uma família nova começa com sete categorias: Mercado, Lazer, Saúde, Transporte, Moradia, Salário e Outros. Começa sem contas, lançamentos ou valores padrão.
+- O administrador **não vê pelo app** os dados das outras famílias, nem totais. Quem tem acesso direto ao banco continua podendo consultá-los, e isso deve ser dito a quem receber um acesso.
+
+#### 3.32.3 Trocar a própria senha
+
+- Todos ganham **"Trocar senha"** no menu do usuário: senha atual, nova e repetição da nova, com o mínimo de 6 caracteres de hoje.
+- Sem isso, o administrador saberia a senha de todos para sempre. Ele define uma senha provisória e pede a troca.
+- O login passa a ignorar maiúsculas e minúsculas no e-mail. Hoje "Ana@…" não entra se o cadastro é "ana@…".
+
+#### 3.32.4 Fora do escopo
+
+- **Uma pessoa em duas famílias** e troca de família dentro do app.
+- **Dados privados dentro da família**, como uma conta que só um dos dois vê.
+- **Convite por e-mail, cadastro próprio e "esqueci a senha"**: quem esquecer pede ao administrador.
+- **Mover uma pessoa de família, apagar família ou pessoa e exportar os dados de uma família.**
+- **Encerrar as sessões abertas ao trocar a senha**: valem por até 7 dias, como hoje (Design §17.5).
+
+Considerados e recusados: um banco por família, uma cópia do app por família, um schema por família e compartilhamento conta a conta (Design §39.1).
+
+---
+
 ## 4. Requisitos não funcionais
 
 - **Stack sugerida:** Next.js (full-stack) + banco de dados leve (SQLite via Prisma/Drizzle) + NextAuth (ou equivalente) para autenticação. A ser confirmado na fase de Design.
@@ -1360,6 +1403,7 @@ Considerados e recusados: entrada recorrente em Nova transação, com 12 meses c
 - **Segurança:** a aplicação hospeda dados financeiros reais de uma família numa URL pública. Portanto:
   - Nenhuma rota que crie usuários pode ser exposta (seção 2).
   - Toda Server Action verifica sessão antes de ler ou escrever.
+  - Nenhuma leitura ou gravação alcança dados de outra família, e o banco recusa um registro que aponte para outra (§3.32.1).
   - Dependências com falhas conhecidas de severidade alta ou crítica são **avaliadas antes de publicar** — `npm audit` faz parte da revisão. "Tratar" nem sempre significa atualizar na hora: quando a única correção disponível exige um salto de major com esforço próprio (ex.: `next-auth` fixa só no Auth.js v5), a decisão consciente de adiar — registrada com o motivo em spec-02 §17.6 e o trabalho futuro em spec-01 §7 — conta como tratamento. O que não é aceitável é a falha ficar sem avaliação nenhuma.
   - Dados que dependem de regras de cálculo já aplicadas (ex.: `mesReferencia` derivado do fechamento do cartão) não podem ser invalidados por uma edição posterior da configuração que os originou.
   - Sessões têm duração limitada, proporcional ao risco de um token vazado.
