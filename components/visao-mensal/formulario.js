@@ -40,3 +40,11 @@ export const CLASSE_BOTAO_ESQUERDA = cn(
   "h-11 basis-full rounded-[10px] text-left text-[14px] transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-40 md:mr-auto md:basis-auto md:px-1",
   CLASSE_FOCO,
 );
+
+// Ação à esquerda com contorno, quando a cor sozinha não diz que é um botão: em
+// texto neutro e sem fundo, ela se confunde com a nota do formulário. No celular fica
+// embaixo dos outros dois, que dividem a largura.
+export const CLASSE_BOTAO_CONTORNO = cn(
+  CLASSE_BOTAO,
+  "border border-borda-campo hover:bg-realce max-md:order-last max-md:basis-full md:mr-auto",
+);

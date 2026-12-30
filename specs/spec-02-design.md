@@ -2942,6 +2942,8 @@ Mesmo card do §32.6. Igual no computador e no celular, exceto pelo formulário.
 **Formulário de ajuste** — abaixo da linha, com o espaçamento, os campos e os botões do §32.6. Um aberto por vez; tocar de novo na linha fecha.
 
 - Um campo só, "Valor neste mês", ocupando **uma coluna** da grade de campos: 225,7 de largura a 1280, 238 a 800 e 149 a 390.
+> Revisto no M48: valor inicial, nota e ação à esquerda estão em §38.5.
+
 - Abre em R$ 0,00. "Salvar" fica desabilitado enquanto for zero, com opacidade .4.
 - Nota abaixo do campo: "Vale só para este mês. O valor padrão não muda.", 13 px, `--texto-secundario`.
 - Botões "Cancelar" e "Salvar" à direita. Havendo ajuste, "Usar padrão (R$ 6.200,00)" à esquerda, 14 px, em `--texto-secundario` — **não** na cor de alerta, porque não apaga nenhum lançamento. No celular ocupa a linha de cima, como no §32.6. Executa no primeiro toque, como hoje.
@@ -3416,9 +3418,10 @@ O total é igual antes e depois de lançar; só passa de `estimado` para `real`,
 - `itensReceitaPadrao`: receitas vigentes no mês, mais as que têm registro nele. Lançada traz descrição, valor e data da transação. Se a transação está em outro mês, a linha não aparece.
 - `buscarEntradas` exclui só transações com registro **no mesmo mês**; uma movida de mês continua listada onde está.
 - Linha: data em 13 px `--muted-foreground` ao lado do nome quando lançada; "não recebida", na mesma posição, sem valor somado. Medidas do §32.11 inalteradas.
-- Formulário do §32.11, com nota por situação: "Altera o lançamento deste mês.", "Cria o lançamento deste mês. O valor padrão não muda.". A ação à esquerda executa no primeiro toque, em `--texto-secundario`: digitar o valor de novo a desfaz.
+- Formulário do §32.11, aberto com o valor atual do mês (o padrão, se não recebida). Nota por situação: "Altera o lançamento deste mês.", "Cria o lançamento deste mês. O valor padrão não muda." e, com o campo zerado, "Com R$ 0,00, a receita fica como não recebida, sem lançamento.". Zerar uma lançada pede confirmação, com o texto das despesas.
+- "Voltar à previsão (R$ X)" só em mês futuro com registro. É um botão com contorno (`--borda-campo`, sem fundo): só em texto, parecia informação. Executa no primeiro toque. No celular fica em largura total embaixo de "Cancelar" e "Salvar", que dividem a linha de cima ao meio.
 - Receita incompleta: linha sem lápis e que não abre, com um espaço da mesma largura no lugar dele, para os valores ficarem alinhados.
-- `ajustarReceitaPadrao({ valorPadraoId, mes, ano, valor })` substitui `consolidarReceitaPadrao`: atualiza a transação do registro ou cria os dois. `desfazerReceitaPadrao` substitui a de remover: até o mês atual, zera `transacaoId` **antes** de apagar a transação, para o `Cascade` não levar o registro (mesma ordem do §13.6); em mês futuro, apaga a transação e o registro sai junto.
+- `ajustarReceitaPadrao({ valorPadraoId, mes, ano, valor })` substitui `consolidarReceitaPadrao`: atualiza a transação do registro ou cria os dois; com valor zero, apaga a transação e deixa o registro sem ela. `desfazerReceitaPadrao` substitui a de remover: até o mês atual, zera `transacaoId` **antes** de apagar a transação, para o `Cascade` não levar o registro (mesma ordem do §13.6); em mês futuro, apaga a transação e o registro sai junto, ou só o registro, se o mês estava zerado.
 - `apagarTransacao` aplica `desfazerReceitaPadrao` quando a transação veio de uma receita. A regra fica no servidor; o detalhe em Transações só muda o rótulo e o texto da confirmação.
 
 ### 38.6 Valores padrão

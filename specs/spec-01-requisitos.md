@@ -1322,12 +1322,12 @@ Pela linha da receita no bloco Entradas da Visão mensal:
 
 | Situação | O que o lápis faz | Ação à esquerda |
 |---|---|---|
-| Lançada, mês atual ou passado | Altera o valor do lançamento | "Não recebi neste mês" |
+| Lançada, mês atual ou passado | Altera o valor do lançamento | — |
 | Lançada, mês futuro | Altera o valor do lançamento | "Voltar à previsão (R$ 7.000,00)" |
 | Previsão, mês futuro | **Cria o lançamento** daquele mês com o valor digitado | — |
-| Não recebida | Cria o lançamento com o valor digitado | — |
+| Não recebida | Cria o lançamento com o valor digitado | Em mês futuro, "Voltar à previsão (R$ 7.000,00)" |
 
-- **"Não recebi neste mês"** apaga o lançamento e mantém o mês resolvido: ele não volta sozinho. A linha fica com "não recebida" e sem somar. É o equivalente ao R$ 0,00 das despesas.
+- **Salvar com R$ 0,00 é "não recebi"**, como nas despesas: apaga o lançamento, com confirmação, e mantém o mês resolvido, que não volta sozinho. A linha fica com "não recebida" e sem somar. Vale também para mês futuro, como uma licença sem salário. O campo abre com o valor atual, para o zero nunca vir de um toque distraído.
 - Em **Transações**, apagar esse lançamento tem o mesmo efeito, e o botão muda de nome: "Não recebi neste mês" no mês atual e nos passados, "Voltar à previsão" nos futuros.
 - Um mês já ajustado mantém seu valor quando o cadastro muda.
 - Se a data do lançamento for levada para outro mês, ele soma no mês da data e aparece lá entre as "outras entradas".
