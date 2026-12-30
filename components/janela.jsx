@@ -27,7 +27,8 @@ export function Janela({ titulo, etiqueta, subtitulo, aoDevolverFoco, children }
   return (
     <DialogContent
       aria-describedby={undefined}
-      className={cn(CLASSE_JANELA, CLASSE_FECHAR, "md:max-w-[520px]")}
+      // Sem contorno: no toque o foco vai para a janela, que não é um controle.
+      className={cn(CLASSE_JANELA, CLASSE_FECHAR, "outline-none md:max-w-[520px]")}
       // No toque, focar o primeiro campo abriria o teclado sobre o formulário.
       onOpenAutoFocus={(e) => {
         if (!window.matchMedia("(pointer: coarse)").matches) return;
