@@ -3648,7 +3648,7 @@ Tudo em `app/(auth)/login/`: `page.jsx`, `login.module.css` e três imagens. **A
 
 ### 42.3 Comportamento
 
-- **Topo recolhido** (abaixo de 768 px): mascote com 88 px, nome com 28 px e sem a frase. Liga ao entrar num campo e desliga **250 ms depois** de sair. Sem a espera, o botão mudaria de lugar entre o toque e o clique.
+- **Topo recolhido** (abaixo de 768 px): mascote com 88 px (60 em telas de até 740 px de altura, com menos margem no topo), nome com 28 px e sem a frase. Liga ao entrar num campo e desliga **250 ms depois** de sair. Sem a espera, o botão mudaria de lugar entre o toque e o clique.
 - **Olhos:** a segunda imagem aparece com o campo de senha em foco e a senha oculta.
 - **Mostrar senha:** troca o `type` do campo. O botão não tira o foco do campo, para o teclado não fechar.
 - **Entrando:** o botão fica desabilitado até a Visão mensal abrir, e não só até a resposta da verificação.

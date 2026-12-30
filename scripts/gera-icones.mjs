@@ -20,6 +20,8 @@
 //      a linha do contorno.
 //   4. Força alfa 255 em todo pixel: o iOS pinta branco sob qualquer
 //      transparência, o que num ícone escuro criaria moldura branca.
+//
+// Gera também as imagens da tela de login (Design §42.1), com o mesmo recorte.
 
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -114,6 +116,50 @@ const resultado = await page.evaluate(async (s) => {
     }
   }
 
+  // Tela de login: o personagem sem fundo e, no mesmo quadro, os olhos fechados.
+  const q = { x: minX - 2, y: minY - 2, w: maxX - minX + 5, h: maxY - minY + 5 };
+  const quadro = (origem) => {
+    const c = document.createElement("canvas");
+    c.width = 720; c.height = Math.round((720 * q.h) / q.w);
+    const ctx = c.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(origem, q.x, q.y, q.w, q.h, 0, 0, c.width, c.height);
+    return c.toDataURL("image/webp", 0.92);
+  };
+
+  // Cada olho é coberto, linha a linha, pela transição entre as cores do corpo
+  // dos dois lados dele; por cima, o traço do olho fechado.
+  const OLHOS_X = [552, 762.5], OLHO_Y = 635;
+  const palpebras = document.createElement("canvas");
+  palpebras.width = W; palpebras.height = H;
+  const pctx = palpebras.getContext("2d");
+  const remendo = pctx.createImageData(W, H);
+  const corEm = (x, y) => [0,1,2].map((k) => {
+    let soma = 0;
+    for (let v = -2; v <= 2; v++) for (let u = 0; u < 4; u++) soma += d[((y+v)*W+x+u)*4+k];
+    return soma / 20;
+  });
+  for (const olho of OLHOS_X) {
+    for (let y = OLHO_Y - 48; y <= OLHO_Y + 48; y++) {
+      const raio = 40 * Math.sqrt(1 - ((y - OLHO_Y) / 49) ** 2);
+      const de = Math.floor(olho - raio), ate = Math.ceil(olho + raio);
+      const esq = corEm(de - 4, y), dir = corEm(ate + 1, y);
+      for (let x = de; x <= ate; x++) {
+        const u = (x - de) / (ate - de), i = (y * W + x) * 4;
+        for (let k = 0; k < 3; k++) remendo.data[i+k] = Math.round(esq[k] + (dir[k] - esq[k]) * u);
+        remendo.data[i+3] = 255;
+      }
+    }
+  }
+  pctx.putImageData(remendo, 0, 0);
+  pctx.strokeStyle = "#10140A"; pctx.lineWidth = 12; pctx.lineCap = "round";
+  for (const olho of OLHOS_X) {
+    pctx.beginPath();
+    pctx.moveTo(olho - 29, OLHO_Y - 3);
+    pctx.quadraticCurveTo(olho, OLHO_Y + 29, olho + 29, OLHO_Y - 3);
+    pctx.stroke();
+  }
+
   // Recorte quadrado centrado NO CONTEÚDO (não na imagem: as cédulas puxam o
   // eixo para a esquerda). Alvo: conteúdo ocupando ~80% do lado, contra os
   // 70,7% originais — presença equivalente à dos ícones nativos vizinhos.
@@ -172,6 +218,8 @@ const resultado = await page.evaluate(async (s) => {
 
   return {
     velho, areas,
+    mascote: quadro(base),
+    olhosFechados: quadro(palpebras),
     bbox: { minX, minY, maxX, maxY },
     recorte: { x0, y0, lado },
     ocupacaoAntes: (Math.max(maxX-minX, maxY-minY) / W * 100).toFixed(1),
@@ -183,16 +231,37 @@ const resultado = await page.evaluate(async (s) => {
 }, b64);
 
 mkdirSync("public", { recursive: true });
-const salvar = (nome, dataUrl) => {
-  writeFileSync(`public/${nome}`, Buffer.from(dataUrl.split(",")[1], "base64"));
+const salvar = (caminho, dataUrl) => {
+  writeFileSync(caminho, Buffer.from(dataUrl.split(",")[1], "base64"));
 };
-salvar("apple-touch-icon.png", resultado.png180);
-salvar("icon-192.png", resultado.png192);
-salvar("icon-512.png", resultado.png512);
+salvar("public/apple-touch-icon.png", resultado.png180);
+salvar("public/icon-192.png", resultado.png192);
+salvar("public/icon-512.png", resultado.png512);
+
+const LOGIN = "app/(auth)/login";
+salvar(`${LOGIN}/mascote.webp`, resultado.mascote);
+salvar(`${LOGIN}/olhos-fechados.webp`, resultado.olhosFechados);
+
+// Linhas entrelaçadas do fundo de uma cédula: anéis de seis linhas onduladas,
+// cada uma defasada da anterior. Coordenadas relativas, que ocupam menos.
+const anel = (raio, onda, voltas) => [0,1,2,3,4,5].map((fase) => {
+  const pontos = Array.from({ length: 361 }, (_, grau) => {
+    const t = (grau * Math.PI) / 180;
+    const r = raio + onda * Math.sin(voltas * t + (fase * Math.PI) / 3);
+    return [Math.round(500 + r * Math.cos(t)), Math.round(500 + r * Math.sin(t))];
+  });
+  const passos = pontos.slice(1).map(([x, y], i) => `${x - pontos[i][0]} ${y - pontos[i][1]}`);
+  return `M${pontos[0].join(" ")}l${passos.join(" ").replaceAll(" -", "-")}z`;
+}).join("");
+writeFileSync(`${LOGIN}/cedula.svg`,
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">' +
+  `<path d="${anel(205, 34, 12)}${anel(320, 46, 18)}${anel(445, 48, 24)}" ` +
+  'fill="none" stroke="#9ED3B2" stroke-opacity=".12" stroke-width="1.6"/></svg>\n');
 
 console.log("fundo original:", `rgb(${resultado.velho})`, "áreas (externo, vãos):", resultado.areas.join(", "));
 console.log("recorte:", JSON.stringify(resultado.recorte));
 console.log(`ocupação do conteúdo: ${resultado.ocupacaoAntes}% -> ${resultado.ocupacaoDepois}%`);
 console.log("gerados: public/apple-touch-icon.png (180), icon-192.png, icon-512.png");
+console.log(`gerados: ${LOGIN}/mascote.webp, olhos-fechados.webp e cedula.svg`);
 
 await browser.close();
