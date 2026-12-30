@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { filtrarTransacoes, montarBusca, montarMes } from "@/lib/lista-transacoes";
 import { MESES } from "@/lib/datas";
 import { classeAnimacaoSwipe, useSwipeMes } from "@/components/deslize-mes";
-import { SeletorPeriodo, useNavegacaoPeriodo } from "@/components/visao-mensal/seletor-periodo";
+import { SeletorPeriodo, deslocarMes } from "@/components/visao-mensal/seletor-periodo";
 import { CLASSE_CARD_TOPO, Filtros } from "./filtros";
 import { ListaTransacoes } from "./lista";
 import { DetalheTransacaoDialog } from "./detalhe-transacao";
@@ -47,17 +47,16 @@ export function TransacoesClient({ transacoes, contas, categorias, mesAtual, ano
     window.scrollTo(0, 0);
   }
 
-  const { mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano, irPara);
-
   // Durante a busca não há mês exibido para trocar.
-  function arrastar(direcao, trocarMes) {
+  function arrastar(direcao, n) {
     if (buscando) return;
     direcaoRef.current = direcao;
-    trocarMes();
+    const alvo = deslocarMes(mes, ano, n);
+    irPara(alvo.mes, alvo.ano);
   }
   const { onTouchStart, onTouchEnd } = useSwipeMes(
-    () => arrastar("anterior", mesAnterior),
-    () => arrastar("proxima", mesSeguinte),
+    () => arrastar("anterior", -1),
+    () => arrastar("proxima", 1),
   );
 
   const passam = filtrarTransacoes(transacoes, { busca, ...filtros });

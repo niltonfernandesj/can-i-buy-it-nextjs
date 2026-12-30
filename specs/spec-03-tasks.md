@@ -2426,6 +2426,16 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
+### M51 — Troca de mês imediata
+
+**Task 189. Mês na hora e esqueleto na Visão mensal**
+
+`app/(protegido)/visao-mensal/`, `components/visao-mensal/` (`seletor-periodo.jsx`, `bloco-principal.jsx`, `esqueleto.jsx`) e `app/(protegido)/transacoes/transacoes-client.jsx`, que usava o mesmo hook. Requisitos §3.34, Design §41.
+
+*(Checkpoint, com a resposta do servidor atrasada de propósito: mês trocado antes dos dados pelas setas, arrasto, faixa e grade; três toques rápidos avançam três meses, com uma só entrada no histórico; ir e voltar durante a espera termina no mês certo. Resposta rápida não mostra esqueleto. Esqueleto na mesma altura e posição da tela pronta, foco mantido na seta. Valores finais iguais aos de abrir o mês direto. Transações continua trocando de mês. A 390 e 1280 px.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2480,3 +2490,4 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 | M48 | Escopo item 12 revisado — receita padrão vira lançamento no mês atual e fica como previsão nos futuros, com conta, dia, categoria, início e fim opcional, no mesmo mecanismo das despesas padrão (spec-01 §3.31). Revoga a limitação de reescrever meses passados, aceita na §3.5, e substitui o ajuste do §3.8 |
 | M49 | Requisitos §2 revisado — o app atende várias famílias, isoladas entre si, criadas só pelo administrador, com categorias próprias e troca da própria senha (spec-01 §3.32). Revoga a decisão de não isolar dados (Design §9 e §17.7) |
 | M50 | Escopo item 10 revisado — navegação no celular: barra flutuante e translúcida com Mês, Projeção e Investir, que encolhe ao rolar, e configurações e usuário em botões no topo (spec-01 §3.33). Substitui a navegação mobile do M17 |
+| M51 | Escopo item 7 revisado — a troca de mês na Visão mensal responde no toque, com esqueleto enquanto os dados chegam (spec-01 §3.34) |

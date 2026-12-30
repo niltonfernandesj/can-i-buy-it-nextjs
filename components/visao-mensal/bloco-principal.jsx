@@ -94,7 +94,8 @@ function Legenda({ partes }) {
 
 // `chaveDeslize` só muda no arrasto lateral, para repetir o deslize. Nas setas
 // ela fica igual e a barra não é recriada: é o que permite animar a largura
-// entre um mês e outro (Design §32.5).
+// entre um mês e outro (Design §32.5). `esqueleto` toma o lugar do conteúdo
+// enquanto o mês pedido carrega; o seletor continua ativo.
 export function BlocoPrincipal({
   seletor,
   entradas,
@@ -104,6 +105,7 @@ export function BlocoPrincipal({
   disponivel,
   chaveDeslize,
   classeDeslize,
+  esqueleto,
 }) {
   const barra = montarBarra({
     debito: composicaoDebito,
@@ -116,39 +118,41 @@ export function BlocoPrincipal({
   return (
     <section aria-label="Disponível no mês" className={CLASSE_BLOCO_PRINCIPAL}>
       {seletor}
-      <div
-        key={chaveDeslize}
-        className={cn("flex flex-col gap-3.5 md:gap-7", classeDeslize)}
-      >
-        <div>
-          {/* Um <h1> por largura: no celular ele é o mês (LinhaMes). */}
-          <h1 className="hidden text-[16px] font-normal leading-[1.4] text-texto-secundario md:block">
-            Disponível
-          </h1>
-          <div className="text-[15px] leading-[1.4] text-texto-secundario md:hidden">
-            Disponível
-          </div>
-          <div aria-live="polite">
-            {/* Negativo segue na cor padrão: aqui é déficit, contra o usuário,
-                e o verde dos agregados negativos diria o oposto. */}
-            <div className="whitespace-nowrap text-[46px] font-bold leading-[1.1] tracking-[-0.035em] tabular-nums md:text-[clamp(46px,5vw,60px)]">
-              {formatarReais(barra.disponivel)}
+      {esqueleto || (
+        <div
+          key={chaveDeslize}
+          className={cn("flex flex-col gap-3.5 md:gap-7", classeDeslize)}
+        >
+          <div>
+            {/* Um <h1> por largura: no celular ele é o mês (LinhaMes). */}
+            <h1 className="hidden text-[16px] font-normal leading-[1.4] text-texto-secundario md:block">
+              Disponível
+            </h1>
+            <div className="text-[15px] leading-[1.4] text-texto-secundario md:hidden">
+              Disponível
             </div>
-            <div
-              className={cn(
-                "mt-1.5 text-[14px] leading-[1.4] md:text-[15px]",
-                barra.deficit ? "text-texto-alerta" : "text-texto-secundario",
-              )}
-            >
-              {barra.deficit
-                ? `As saídas passam das entradas, de ${formatarReais(entradas)}`
-                : `de ${formatarReais(entradas)} que entram no mês`}
+            <div aria-live="polite">
+              {/* Negativo segue na cor padrão: aqui é déficit, contra o usuário,
+                  e o verde dos agregados negativos diria o oposto. */}
+              <div className="whitespace-nowrap text-[46px] font-bold leading-[1.1] tracking-[-0.035em] tabular-nums md:text-[clamp(46px,5vw,60px)]">
+                {formatarReais(barra.disponivel)}
+              </div>
+              <div
+                className={cn(
+                  "mt-1.5 text-[14px] leading-[1.4] md:text-[15px]",
+                  barra.deficit ? "text-texto-alerta" : "text-texto-secundario",
+                )}
+              >
+                {barra.deficit
+                  ? `As saídas passam das entradas, de ${formatarReais(entradas)}`
+                  : `de ${formatarReais(entradas)} que entram no mês`}
+              </div>
             </div>
           </div>
+          <Barra partes={barra.partes} marcador={barra.marcador} />
+          <Legenda partes={barra.partes} />
         </div>
-        <Barra partes={barra.partes} marcador={barra.marcador} />
-        <Legenda partes={barra.partes} />
-      </div>
+      )}
     </section>
   );
 }

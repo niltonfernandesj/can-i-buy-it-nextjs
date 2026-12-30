@@ -3604,3 +3604,19 @@ O WebKit de teste não desenha o desfoque nas capturas, e há relatos de falha d
 ### 40.7 Grupos no computador
 
 `GRUPO_DADOS` fica com os três destinos da barra do celular. `GRUPO_AJUSTES` recebe Transações, na frente, e Famílias, no fim, com `soAdmin`. `destinosDeAjustes(usuario)` tira o que a pessoa não pode ver, e serve à barra lateral e à engrenagem: os dois tamanhos de tela não têm como divergir. Esconder o link não é a proteção: a página e as ações continuam conferindo o papel (§39.6).
+
+---
+
+## 41. Troca de mês imediata (M51)
+
+Resolve a §3.34 dos Requisitos. Sem mudança de schema, consulta ou Server Action.
+
+**Causa:** trocar só os `searchParams` não remonta a rota. O `loading.jsx` não entra, e o Next mantém a tela antiga inteira até a resposta.
+
+- `VisaoMensalClient` guarda o **mês pedido** em estado e navega dentro de `useTransition`. Enquanto `isPending`, o seletor mostra o mês pedido; depois, o das `props`. O estado muda fora da transição: dentro dela, só apareceria no fim.
+- Setas, arrasto e faixa partem do mês **exibido**. O Next descarta a navegação anterior quando chega outra, então só a última é aplicada e entra no histórico.
+- A tela vai ao topo no pedido, e não na chegada dos dados, quando o Next a levaria num salto.
+- **150 ms** de espera antes do esqueleto. O Next guarda cada mês visitado por 30 segundos, e esses chegam antes disso.
+- `components/visao-mensal/esqueleto.jsx` atende também o `loading.jsx`. O seletor fica fora dele e não é recriado, o que mantém o foco na seta.
+- Com o esqueleto, a barra é recriada e a animação de largura do §32.5 não acontece; sem ele, continua.
+- `useNavegacaoPeriodo` sai: a conta de mês fica em `deslocarMes`, e `SeletorPeriodo` sempre recebe `onIrPara`.

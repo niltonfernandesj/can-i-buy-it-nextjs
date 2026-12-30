@@ -1,7 +1,6 @@
 "use client";
 
 import { forwardRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import { MESES } from "@/lib/datas";
@@ -14,31 +13,8 @@ import {
 } from "@/components/ui/popover";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
-// Sem `onIrPara`, o mês fica na URL da Visão mensal. Transações passa a sua
-// função porque lá o mês é estado do cliente (Design §33.1).
-export function useNavegacaoPeriodo(mes, ano, onIrPara) {
-  const router = useRouter();
-
-  function irPara(novoMes, novoAno) {
-    if (onIrPara) return onIrPara(novoMes, novoAno);
-    router.push(`/visao-mensal?mes=${novoMes}&ano=${novoAno}`);
-  }
-
-  function mesAnterior() {
-    if (mes === 1) irPara(12, ano - 1);
-    else irPara(mes - 1, ano);
-  }
-
-  function mesSeguinte() {
-    if (mes === 12) irPara(1, ano + 1);
-    else irPara(mes + 1, ano);
-  }
-
-  return { irPara, mesAnterior, mesSeguinte };
-}
-
 // Mês deslocado de n, atravessando a virada de ano nos dois sentidos.
-function deslocarMes(mes, ano, n) {
+export function deslocarMes(mes, ano, n) {
   const indice = ano * 12 + (mes - 1) + n;
   return { mes: (indice % 12) + 1, ano: Math.floor(indice / 12) };
 }
@@ -126,8 +102,12 @@ function GradeMeses({ mes, ano, onEscolher, classeSeta }) {
 // Computador (Design §32.3): o mês exibido no centro e os vizinhos dos lados,
 // ±1 entre 768 e 1000px, ±2 a partir de 1001px.
 function FaixaMeses({ mes, ano, onIrPara }) {
-  const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano, onIrPara);
   const [aberto, setAberto] = useState(false);
+
+  function mudar(n) {
+    const alvo = deslocarMes(mes, ano, n);
+    onIrPara(alvo.mes, alvo.ano);
+  }
 
   return (
     <Popover open={aberto} onOpenChange={setAberto}>
@@ -136,7 +116,7 @@ function FaixaMeses({ mes, ano, onIrPara }) {
           aria-label="Mês"
           className="hidden items-center gap-1 rounded-2xl bg-background p-1 md:flex"
         >
-          <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={mesAnterior} />
+          <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={() => mudar(-1)} />
           <div className="flex min-w-0 flex-1 gap-1 text-[15px] leading-[1.4]">
             {/* A chave é a posição, não o mês: o botão clicado continua no
                 lugar e com o foco, pronto para avançar de novo. */}
@@ -158,7 +138,7 @@ function FaixaMeses({ mes, ano, onIrPara }) {
                 <button
                   key={n}
                   type="button"
-                  onClick={() => irPara(alvo.mes, alvo.ano)}
+                  onClick={() => onIrPara(alvo.mes, alvo.ano)}
                   className={cn(
                     "min-h-11 min-w-0 flex-1 whitespace-nowrap rounded-xl px-1.5 text-center font-medium text-texto-secundario hover:bg-muted hover:text-foreground",
                     CLASSE_FOCO,
@@ -170,7 +150,7 @@ function FaixaMeses({ mes, ano, onIrPara }) {
               );
             })}
           </div>
-          <BotaoIcone Icone={ChevronRight} aria-label="Próximo mês" onClick={mesSeguinte} />
+          <BotaoIcone Icone={ChevronRight} aria-label="Próximo mês" onClick={() => mudar(1)} />
           <span aria-hidden="true" className="h-6 w-px flex-none bg-border" />
           <PopoverTrigger asChild>
             <BotaoIcone Icone={Calendar} aria-label="Escolher outro mês" />
@@ -189,7 +169,7 @@ function FaixaMeses({ mes, ano, onIrPara }) {
           classeSeta="hover:bg-controle-hover"
           onEscolher={(novoMes, novoAno) => {
             setAberto(false);
-            irPara(novoMes, novoAno);
+            onIrPara(novoMes, novoAno);
           }}
         />
       </PopoverContent>
@@ -201,9 +181,13 @@ function FaixaMeses({ mes, ano, onIrPara }) {
 // `ehTitulo`, é o <h1> da tela nesta largura e fica entre os botões fixos do
 // topo (Design §40.2); no computador, o <h1> é "Disponível".
 function LinhaMes({ mes, ano, onIrPara, ehTitulo }) {
-  const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano, onIrPara);
   const [aberto, setAberto] = useState(false);
   const Titulo = ehTitulo ? "h1" : "h2";
+
+  function mudar(n) {
+    const alvo = deslocarMes(mes, ano, n);
+    onIrPara(alvo.mes, alvo.ano);
+  }
 
   return (
     <Sheet open={aberto} onOpenChange={setAberto}>
@@ -215,7 +199,7 @@ function LinhaMes({ mes, ano, onIrPara, ehTitulo }) {
           ehTitulo ? "mx-auto mb-3.5 w-[min(228px,100%-72px)]" : "-mx-2.5",
         )}
       >
-        <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={mesAnterior} />
+        <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={() => mudar(-1)} />
         <Titulo
           aria-live="polite"
           className="whitespace-nowrap text-[17px] font-semibold leading-[1.4] max-[359px]:text-[15px]"
@@ -224,7 +208,7 @@ function LinhaMes({ mes, ano, onIrPara, ehTitulo }) {
             {MESES[mes - 1]} {ano}
           </SheetTrigger>
         </Titulo>
-        <BotaoIcone Icone={ChevronRight} aria-label="Próximo mês" onClick={mesSeguinte} />
+        <BotaoIcone Icone={ChevronRight} aria-label="Próximo mês" onClick={() => mudar(1)} />
       </div>
       <SheetContent
         side="bottom"
@@ -241,7 +225,7 @@ function LinhaMes({ mes, ano, onIrPara, ehTitulo }) {
             classeSeta="hover:bg-muted"
             onEscolher={(novoMes, novoAno) => {
               setAberto(false);
-              irPara(novoMes, novoAno);
+              onIrPara(novoMes, novoAno);
             }}
           />
         </div>

@@ -1429,6 +1429,19 @@ A barra lateral segue os mesmos grupos: antes da divisória, Visão mensal, Proj
 
 Vistos em mock e recusados: barra que some por completo, item "Mais" na barra, pouca transparência e botões do topo que somem ao rolar. **Fora do escopo:** abrir um lançamento para edição direto da Visão mensal.
 
+### 3.34 Especificação — Troca de mês imediata (M51)
+
+Na Visão mensal, a tela inteira ficava parada, inclusive o nome do mês, até os dados do mês novo chegarem. Um segundo toque rápido na seta se perdia.
+
+- **O mês exibido muda no instante** do toque na seta, do arrasto lateral ou da escolha na grade.
+- **Toques seguidos contam todos**: três toques avançam três meses, e só o último é carregado na tela.
+- Se os dados demoram, o Disponível, a barra e os blocos viram **esqueleto**. O seletor continua ativo. Um mês que chega em instantes não mostra esqueleto, para não piscar.
+- No arrasto, o esqueleto desliza na direção do gesto; o conteúdo, ao chegar depois dele, não desliza de novo.
+- Escolher o mês que já está na tela não faz nada.
+- Vale no celular e no computador. Em Transações a troca já era imediata.
+
+**Fora do escopo:** buscar antes os meses vizinhos, que encurtaria a espera e triplicaria as consultas por visita.
+
 ---
 
 ## 4. Requisitos não funcionais
@@ -1684,6 +1697,7 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Sem "Vale até", a receita segue indefinidamente; com ele, nenhum mês posterior conta com ela.
 - [ ] Uma receita até fevereiro e outra a partir de março somam uma única vez em cada mês.
 - [ ] O total de Entradas do mês é o mesmo antes e depois de a receita virar lançamento.
+- [ ] Na Visão mensal, o nome do mês muda no toque, antes dos dados; toques seguidos avançam um mês cada; o esqueleto só aparece se a resposta demorar, e nunca há valores de um mês sob o nome de outro depois dele.
 
 ## 7. Perguntas em aberto / decisões futuras
 
