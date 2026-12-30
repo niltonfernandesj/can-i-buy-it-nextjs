@@ -3737,7 +3737,7 @@ A migration grava a data atual em `assistenteConcluidoEm` e `passosDispensadosEm
 ### 43.7 Lançamento sem conta (M54)
 
 - **Meio inicial:** `CREDITO` se houver algum cartão; senão, `DEBITO`.
-- **Aviso:** quando `contasDoMeio(form.meio)` está vazio, no lugar dos chips de Conta. Vale para saída, entrada e a conta de origem do investimento. "Lançar" fica desabilitado.
+- **Aviso:** quando `contasDoMeio(form.meio)` está vazio, no lugar dos chips de Conta. Vale para saída e entrada, os dois tipos da tela desde o M34. "Lançar" fica desabilitado.
 - **Ida:** `/contas?nova=cartao` ou `/contas?nova=corrente`. A página aceita só esses dois valores e passa o tipo a `ContasClient`, que começa com aquele formulário aberto. Qualquer outro é ignorado.
 - **Volta:** `criarConta` passa a devolver também o `id`. Com `nova` na URL, criar leva a `/lancamento?conta=<id>` e cancelar, a `/lancamento`, sempre com `router.replace`: o Voltar do aparelho não reabre o formulário. Sem `nova`, Contas funciona como hoje.
 - **Conta escolhida:** `/lancamento` procura o `id` entre as contas que já carregou da família, e o meio vem do tipo dela. Um `id` desconhecido, ou de conta de investimento, é ignorado.

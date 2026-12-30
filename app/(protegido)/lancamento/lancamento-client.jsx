@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -109,8 +110,6 @@ function Chips({ opcoes, valorAtual, onSelecionar }) {
 const BOTAO_DIA = "flex w-10 shrink-0 items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
 const FORM_INICIAL = {
   tipo: "SAIDA",
-  meio: "CREDITO",
-  contaId: "",
   categoriaId: "",
   valorCentavos: 0,
   numeroParcelas: 1,
@@ -118,25 +117,60 @@ const FORM_INICIAL = {
   dataCompra: hojeISO(),
 };
 
-export function LancamentoClient({ contas, categorias }) {
-  const [form, setForm] = useState(() => ({
-    ...FORM_INICIAL,
-    contaId: contas.find((c) => c.tipo === "CARTAO_CREDITO")?.id ?? "",
-    // "Outros" era o default histórico do enum; se tiver sido renomeada ou
-    // desativada, cai na primeira categoria ativa.
-    categoriaId: (categorias.find((c) => c.nome === "Outros") ?? categorias[0])?.id ?? "",
-  }));
+const TIPO_DO_MEIO = { CREDITO: "CARTAO_CREDITO", DEBITO: "CONTA_CORRENTE" };
+
+const SEM_CONTA = {
+  CREDITO: {
+    aviso: "Você ainda não cadastrou um cartão de crédito.",
+    link: "Cadastrar cartão",
+    href: "/contas?nova=cartao",
+  },
+  DEBITO: {
+    aviso: "Você ainda não cadastrou uma conta corrente.",
+    link: "Cadastrar conta",
+    href: "/contas?nova=corrente",
+  },
+};
+
+function AvisoSemConta({ meio }) {
+  const { aviso, link, href } = SEM_CONTA[meio];
+  return (
+    <div className="flex flex-col items-start gap-1 rounded-md border border-input px-3.5 pb-1.5 pt-3 text-sm text-muted-foreground">
+      <p>{aviso}</p>
+      <Link
+        href={href}
+        className="flex min-h-11 items-center gap-1.5 text-base font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-primary-hover"
+      >
+        {link}
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
+    </div>
+  );
+}
+
+/** `contaInicial`: a que acabou de ser criada, na volta de Contas (Design §43.7). */
+export function LancamentoClient({ contas, categorias, contaInicial }) {
+  const [form, setForm] = useState(() => {
+    const conta =
+      contas.find((c) => c.id === contaInicial) ??
+      contas.find((c) => c.tipo === "CARTAO_CREDITO") ??
+      contas[0];
+    return {
+      ...FORM_INICIAL,
+      meio: conta?.tipo === "CARTAO_CREDITO" ? "CREDITO" : "DEBITO",
+      contaId: conta?.id ?? "",
+      // "Outros" era o default histórico do enum; se tiver sido renomeada ou
+      // desativada, cai na primeira categoria ativa.
+      categoriaId: (categorias.find((c) => c.nome === "Outros") ?? categorias[0])?.id ?? "",
+    };
+  });
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
   const [carregando, setCarregando] = useState(false);
   const valorInputRef = useRef(null);
 
-  const contasParaSelecao = contas.filter((c) => c.tipo !== "CONTA_INVESTIMENTO");
-
-  function contasDoMeio(meio) {
-    const tipoConta = meio === "CREDITO" ? "CARTAO_CREDITO" : "CONTA_CORRENTE";
-    return contasParaSelecao.filter((c) => c.tipo === tipoConta);
-  }
+  const contasDoMeio = (meio) => contas.filter((c) => c.tipo === TIPO_DO_MEIO[meio]);
+  const contasVisiveis = contasDoMeio(form.meio);
 
   // Estorno (spec-01 §3.11) é Entrada no crédito — e não existe parcelado, daí
   // o stepper de parcelas depender também do Tipo, não só do Meio.
@@ -146,8 +180,7 @@ export function LancamentoClient({ contas, categorias }) {
 
   function selecionarMeio(meio) {
     const contaAindaValida =
-      contas.find((c) => c.id === form.contaId)?.tipo ===
-      (meio === "CREDITO" ? "CARTAO_CREDITO" : "CONTA_CORRENTE");
+      contas.find((c) => c.id === form.contaId)?.tipo === TIPO_DO_MEIO[meio];
 
     setForm({
       ...form,
@@ -271,11 +304,15 @@ export function LancamentoClient({ contas, categorias }) {
 
           <div className="flex flex-col gap-2">
             <Label>Conta</Label>
-            <Chips
-              opcoes={contasDoMeio(form.meio).map((c) => ({ valor: c.id, rotulo: c.nome }))}
-              valorAtual={form.contaId}
-              onSelecionar={selecionarConta}
-            />
+            {contasVisiveis.length > 0 ? (
+              <Chips
+                opcoes={contasVisiveis.map((c) => ({ valor: c.id, rotulo: c.nome }))}
+                valorAtual={form.contaId}
+                onSelecionar={selecionarConta}
+              />
+            ) : (
+              <AvisoSemConta meio={form.meio} />
+            )}
           </div>
 
           <div className="flex flex-col gap-2">
@@ -363,7 +400,7 @@ export function LancamentoClient({ contas, categorias }) {
           {erro && <p className="text-sm text-texto-alerta">{erro}</p>}
           {sucesso && <p className="text-sm text-entrada">{sucesso}</p>}
 
-          <Button type="submit" disabled={carregando}>
+          <Button type="submit" disabled={carregando || contasVisiveis.length === 0}>
             {carregando ? "Salvando..." : "Lançar"}
           </Button>
         </form>

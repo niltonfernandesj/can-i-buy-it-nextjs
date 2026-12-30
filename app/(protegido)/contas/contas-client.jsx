@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { criarConta, editarConta, apagarConta } from "@/lib/actions/contas";
@@ -228,18 +228,33 @@ function SecaoContas({
   );
 }
 
-export function ContasClient({ contas }) {
+/**
+ * `nova`: o tipo que falta a quem veio do Lançamento. O formulário já abre, e
+ * criar ou cancelar leva de volta (Design §43.7).
+ */
+export function ContasClient({ contas, nova }) {
   const router = useRouter();
   const [editandoId, setEditandoId] = useState(null);
-  const [criandoTipo, setCriandoTipo] = useState(null);
+  const [criandoTipo, setCriandoTipo] = useState(nova ?? null);
+
+  // O foco traz o formulário à vista quando há contas demais antes dele.
+  useEffect(() => {
+    if (nova) document.getElementById("nome")?.focus();
+  }, [nova]);
 
   async function handleCriar(dados) {
     const resultado = await criarConta(dados);
     if (!resultado?.error) {
       setCriandoTipo(null);
-      router.refresh();
+      if (nova) router.replace(`/lancamento?conta=${resultado.id}`);
+      else router.refresh();
     }
     return resultado;
+  }
+
+  function cancelarCriacao() {
+    setCriandoTipo(null);
+    if (nova) router.replace("/lancamento");
   }
 
   async function handleEditarSalvar(id, dados) {
@@ -283,7 +298,7 @@ export function ContasClient({ contas }) {
         onCancelarEdicao={() => setEditandoId(null)}
         onApagar={handleApagar}
         onIniciarCriacao={() => setCriandoTipo("CONTA_CORRENTE")}
-        onCancelarCriacao={() => setCriandoTipo(null)}
+        onCancelarCriacao={cancelarCriacao}
         onCriar={handleCriar}
         onEditarSalvar={handleEditarSalvar}
       />
@@ -299,7 +314,7 @@ export function ContasClient({ contas }) {
         onCancelarEdicao={() => setEditandoId(null)}
         onApagar={handleApagar}
         onIniciarCriacao={() => setCriandoTipo("CARTAO_CREDITO")}
-        onCancelarCriacao={() => setCriandoTipo(null)}
+        onCancelarCriacao={cancelarCriacao}
         onCriar={handleCriar}
         onEditarSalvar={handleEditarSalvar}
       />
@@ -314,7 +329,7 @@ export function ContasClient({ contas }) {
         onCancelarEdicao={() => setEditandoId(null)}
         onApagar={handleApagar}
         onIniciarCriacao={() => setCriandoTipo("CONTA_INVESTIMENTO")}
-        onCancelarCriacao={() => setCriandoTipo(null)}
+        onCancelarCriacao={cancelarCriacao}
         onCriar={handleCriar}
         onEditarSalvar={handleEditarSalvar}
       />

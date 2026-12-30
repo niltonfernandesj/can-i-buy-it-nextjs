@@ -5,7 +5,13 @@ import { TituloTela } from "@/components/titulo-tela";
 // Gerada no build, seria a mesma para todas as famílias (Design §39.4).
 export const dynamic = "force-dynamic";
 
-export default async function ContasPage() {
+// `?nova=`: vinda do Lançamento, com um formulário já aberto (Design §43.7).
+const TIPO_DA_NOVA = new Map([
+  ["cartao", "CARTAO_CREDITO"],
+  ["corrente", "CONTA_CORRENTE"],
+]);
+
+export default async function ContasPage({ searchParams }) {
   const { db } = await acessoDaPagina();
   const contas = await db.conta.findMany({
     orderBy: { criadoEm: "asc" },
@@ -15,7 +21,7 @@ export default async function ContasPage() {
   return (
     <main className="mx-auto max-w-3xl p-8 max-md:pb-0 max-md:pt-2">
       <TituloTela>Contas</TituloTela>
-      <ContasClient contas={contas} />
+      <ContasClient contas={contas} nova={TIPO_DA_NOVA.get(searchParams?.nova)} />
     </main>
   );
 }

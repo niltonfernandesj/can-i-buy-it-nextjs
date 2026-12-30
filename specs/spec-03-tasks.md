@@ -2532,7 +2532,7 @@ Requisitos §3.36, Design §43. Ajustes pedidos depois do primeiro uso do M53. A
 
 - Aviso com link para o cadastro, volta com a conta escolhida, e Débito como início para quem não tem cartão.
 
-*(Checkpoint: sem cartão, abre em Débito; em Crédito, o aviso aparece e "Lançar" fica desabilitado. Ida e volta com cartão e com conta corrente, criando e cancelando, e um lançamento gravado na conta nova. Entrada e investimento com o mesmo aviso. `nova` e `conta` inválidos ignorados, inclusive o id de uma conta de outra família. Com contas dos dois tipos, Lançamento e Contas como hoje. A 390 e 1280 px, em Chromium e WebKit.)*
+*(Checkpoint: sem cartão, abre em Débito; em Crédito, o aviso aparece e "Lançar" fica desabilitado. Ida e volta com cartão e com conta corrente, criando e cancelando, e um lançamento gravado na conta nova. Entrada com o mesmo aviso. `nova` e `conta` inválidos ignorados, inclusive o id de uma conta de outra família. Com contas dos dois tipos, Lançamento e Contas como hoje. A 390 e 1280 px, em Chromium e WebKit.)*
 
 ---
 
