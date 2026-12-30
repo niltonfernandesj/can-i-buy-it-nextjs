@@ -82,7 +82,7 @@ Aplicação web para acompanhamento de finanças pessoais de uso familiar, subst
       - **Dados** — Visão mensal, Transações e Projeção.
       - **Ajustes** — Contas e Valores padrão.
     - Não há área independente para Investimentos (tratado como bloco dentro da Visão mensal).
-    - **No mobile**, o menu inferior tem três alvos: o grupo Dados, a ação "Nova transação" em destaque no centro, e o grupo Ajustes. Dentro do grupo Dados, as três telas são alternadas por **abas fixas no topo do conteúdo**, a um único toque de distância uma da outra. O grupo Ajustes abre uma folha inferior com seus dois destinos.
+    - **No mobile (revisado — M50):** uma barra flutuante embaixo com Mês, Projeção e Investir, o botão de nova transação ao lado e, no topo, configurações à esquerda e usuário à direita. Ver a seção 3.33.
     - **No desktop**, a barra lateral exibe os cinco destinos simultaneamente, com os dois grupos separados apenas por um **divisor** (sem rótulos de grupo).
     - Uma ação global "+ Nova transação" fica acessível a partir de qualquer área, abrindo diretamente o formulário completo de lançamento (sem etapa de pré-seleção de tipo).
     - Um menu do usuário logado, acessível a partir de qualquer área, exibe o nome do usuário autenticado e permite fazer logoff da aplicação, redirecionando para a tela de login.
@@ -1268,7 +1268,7 @@ Instalado na tela inicial do iPhone, o app não tem o "puxar para atualizar" do 
 **Só no celular (abaixo de 768 px), em todas as telas internas:**
 
 - **Gesto:** com a tela no topo, puxar para baixo abre um espaço em que aparece o mascote; soltar depois do ponto de disparo atualiza, soltar antes não faz nada. As notas na mão dele se abrem em leque até esse ponto, e ele pula enquanto os dados chegam.
-- **Automático:** ao voltar para o app depois de **1 minuto ou mais** em segundo plano, os dados são buscados de novo. A tela não se mexe: o mascote aparece pequeno no cabeçalho.
+- **Automático:** ao voltar para o app depois de **1 minuto ou mais** em segundo plano, os dados são buscados de novo. A tela não se mexe: o mascote aparece pequeno, logo acima da barra inferior (até o M50, no cabeçalho).
 - **Só os dados mudam.** Mês, busca, filtros, grupos abertos, posição da tela e o que está digitado continuam como estavam. A exceção é a primeira atualização depois de uma versão nova do app: a página recarrega inteira para trazê-la.
 - O automático **não dispara** com uma janela aberta nem com o cursor num campo, justamente por essa exceção.
 - **Sem conexão**, o gesto avisa "Sem internet. Os valores são da última atualização." e nada muda. No automático, silêncio.
@@ -1387,6 +1387,44 @@ O app passa a atender outras famílias, cada uma com seus próprios gastos e inv
 - **Encerrar as sessões abertas ao trocar a senha**: valem por até 7 dias, como hoje (Design §17.5).
 
 Considerados e recusados: um banco por família, uma cópia do app por família, um schema por família e compartilhamento conta a conta (Design §39.1).
+
+### 3.33 Especificação — Navegação no celular (M50)
+
+Hoje os menus ocupam até 180 px dos 844 da tela: cabeçalho só com o nome do usuário, abas e barra inferior. Passam a flutuar sobre o conteúdo, translúcidos, e a encolher durante a leitura. **Só no celular (abaixo de 768 px)**; no computador nada muda.
+
+#### 3.33.1 Onde cada coisa fica
+
+| Lugar | Conteúdo |
+|---|---|
+| Barra inferior | **Mês**, **Projeção** e **Investir**, com ícone e nome |
+| Ao lado da barra | Botão redondo **"+"**, nova transação |
+| Topo, à esquerda | Engrenagem: **Transações**, **Contas**, **Categorias**, **Valores padrão** e **Famílias** |
+| Topo, à direita | Usuário: nome e e-mail, **Trocar senha** e **Sair** |
+
+- **Transações sai da barra**: o histórico é consultado pouco. Continua sendo a única tela que corrige ou apaga um lançamento, agora a dois toques.
+- **Famílias** continua aparecendo só para o administrador.
+- As abas, o cabeçalho e a folha "Ajustes" deixam de existir.
+
+#### 3.33.2 Os botões do topo
+
+- Ficam na **mesma linha do mês ou do título da tela**, sem gastar altura.
+- **Permanecem visíveis durante a rolagem.** O conteúdo passa por baixo deles.
+- Cada um abre um menu logo abaixo de si. Tocar fora ou escolher um item fecha.
+- Toda tela tem seu título nessa linha; na Visão mensal, o título é o mês. Os textos dos títulos são os de hoje.
+
+#### 3.33.3 A barra ao rolar
+
+- **Rolar para baixo encolhe** a barra até um círculo com o ícone da tela atual. O "+" diminui e continua no lugar.
+- **Volta** ao rolar para cima, ao chegar ao topo, ao tocar no círculo e ao trocar de tela. O toque no círculo só abre a barra, sem navegar.
+- Numa tela fora da barra, nenhum item fica marcado, e o círculo mostra a última das três visitadas (Mês, se nenhuma foi). Em Transações, Contas, Categorias, Valores padrão e Famílias, a engrenagem fica marcada.
+
+#### 3.33.4 Aparência
+
+- Vidro translúcido, com o conteúdo desfocado por trás; o menu aberto é mais opaco, porque tem texto para ler.
+- Com "Reduzir transparência" no aparelho, ou sem suporte ao desfoque, os menus ficam opacos. Com "Reduzir movimento", mudam sem animação.
+- O mascote da atualização automática e o aviso de falta de internet aparecem **logo acima da barra**, porque o centro do topo agora tem o mês.
+
+Vistos em mock e recusados: barra que some por completo, item "Mais" na barra, pouca transparência e botões do topo que somem ao rolar. **Fora do escopo:** abrir um lançamento para edição direto da Visão mensal.
 
 ---
 
@@ -1523,8 +1561,11 @@ Considerados e recusados: um banco por família, uma cópia do app por família,
 - [ ] A simulação distribui as parcelas pelos meses de referência corretos, respeitando o dia de fechamento do cartão escolhido.
 - [ ] A simulação não é persistida: ao sair e voltar à tela de Projeção, os números voltam ao estado sem simulação.
 - [ ] A simulação não cria transações reais.
-- [ ] No mobile, o menu inferior apresenta três alvos: grupo Dados, ação "Nova transação" ao centro e grupo Ajustes.
-- [ ] Dentro do grupo Dados no mobile, alternar entre Visão mensal, Transações e Projeção custa um único toque.
+- [ ] No mobile, a barra inferior apresenta Mês, Projeção e Investir, a um toque uma da outra, e o botão de nova transação ao lado.
+- [ ] No mobile, a engrenagem leva a Transações, Contas, Categorias e Valores padrão (e a Famílias, só para o administrador); o botão do usuário, a Trocar senha e Sair.
+- [ ] Rolar para baixo encolhe a barra inferior; rolar para cima, chegar ao topo, tocar nela ou trocar de tela a traz de volta. Os botões do topo ficam sempre visíveis.
+- [ ] No mobile, nenhum controle fica coberto pelos menus com a tela rolada até o fim, e o aviso de falta de internet não cobre a barra.
+- [ ] A navegação do computador não muda com o M50.
 - [ ] No desktop, a barra lateral exibe os cinco destinos, com os dois grupos separados por um divisor.
 - [ ] A aplicação é exibida em tema escuro, com todos os elementos legíveis sobre o novo fundo.
 - [ ] A aplicação está publicada e acessível via Vercel.

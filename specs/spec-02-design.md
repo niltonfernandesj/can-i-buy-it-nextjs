@@ -1240,6 +1240,8 @@ O botão "+ Nova transação" permanece no topo e o menu do usuário no rodapé 
 
 ### 15.3 Mobile
 
+**Substituída pela §40 (M50).** O texto abaixo descreve a navegação do M17 ao M49.
+
 A barra inferior passa de quatro alvos para **três**:
 
 | Posição | Alvo | Comportamento |
@@ -3343,7 +3345,7 @@ Resolve a §3.30 dos Requisitos. Sem mudança de schema, consulta ou Server Acti
 
 - `components/mascote.jsx`: SVG redesenhado a partir de `scripts/icone-fonte.png`, com corpo, olhos, braço e três notas em grupos separados. Animação em CSS Module, só com `transform`. As cores são do desenho, não da interface, e por isso não viram tokens. O ícone do app não muda.
 - **No gesto:** 48 de largura, 2 acima da borda do conteúdo, no centro, recortado pelo espaço que se abre. O leque acompanha a distância entre 20 e 64 px. No ponto de disparo, um pulo e o braço sobe.
-- **No automático:** 32 de largura, no centro do cabeçalho fixo, encostado na borda de baixo.
+- **No automático:** 32 de largura, no centro do cabeçalho fixo, encostado na borda de baixo. **Desde o M50**, acima da barra inferior (§40.5).
 - Transições de 280 ms, `cubic-bezier(.2,.8,.2,1)`. `prefers-reduced-motion` remove transições e animações.
 - **Aviso:** a 16 da navegação inferior, 20 de cada lado, raio 14, fundo `--realce`, borda `--borda-campo`, 14 px, por 2,6 segundos.
 - Leitores de tela recebem "Atualizando" e o aviso por `role="status"`; o desenho é `aria-hidden`.
@@ -3538,3 +3540,61 @@ Limite conhecido: gravação aninhada (`create` dentro de `create`) e SQL cru n�
 ### 39.7 Endpoint de teste do MCP
 
 `app/api/mcp-teste` e as duas exceções do middleware são removidos. Não alcança dados e exige token, mas é uma porta pública sem uso. O lançamento por agente, se for retomado, nasce com a família em conta.
+
+---
+
+## 40. Navegação no celular (M50)
+
+Resolve a §3.33 dos Requisitos e substitui a §15.3. Sem mudança de schema, consulta ou Server Action, e sem dependência nova.
+
+**Mock normativo:** https://claude.ai/artifact/CRhTjFqjdWyWLcizTAiXas, versão de referência `1798594954-6ade`, nas opções **"Menu novo"** e **"Topo fica ao rolar"**: posições, medidas, cores e tempos. Não são normativos: a faixa de simulação, os dados e títulos de exemplo e a rolagem interna (no app, quem rola é o documento).
+
+### 40.1 Componentes
+
+- `components/navegacao/navegacao-principal.jsx`: as listas de destinos e a barra lateral do computador, que não mudam. A barra inferior, o cabeçalho e o `Sheet` saem daqui.
+- `components/navegacao/menus-celular.jsx` (novo, Client Component): barra inferior, "+", os dois botões do topo e seus menus, tudo `md:hidden`.
+- `components/navegacao/abas-dados.jsx` é apagado, com a propriedade `abas` de `AtualizarAoPuxar`.
+- `menu-usuario.jsx` fica só no computador, com "Famílias" onde está hoje. A janela "Trocar senha" é compartilhada e continua **fora** do menu, que ao fechar a desmontaria.
+- Os menus usam o `DropdownMenu` existente: foco, setas, Esc e toque fora já resolvidos. Ele vive num portal, então um toque ali não alcança o gesto de puxar (§37.1). **Diferença em relação ao mock:** com um menu aberto, tocar no outro botão só fecha o primeiro.
+
+### 40.2 Medidas
+
+| Elemento | Medida |
+|---|---|
+| Barra | 60 de altura, a 12 das bordas, raio 30; "+" de 60, a 8 dela |
+| Encolhida | 46 × 46; "+" de 46 |
+| Botões do topo | 44 × 44, a 8 do topo e 12 dos lados |
+| Menu aberto | 236 de largura, raio 24, itens de 48, a 8 do botão |
+
+- Todas as distâncias às bordas somam o `env(safe-area-inset-*)` correspondente (§19.4).
+- O contêiner da barra não recebe toques (`pointer-events-none`), só os botões: encolhida, o meio da tela fica livre.
+- **Primeira linha das telas:** 44 de altura, a 8 do topo, com 56 livres de cada lado. Vale para `LinhaMes` na Visão mensal e para os títulos das demais, hoje invisíveis no celular em Projeção, Investimentos e Transações. Em Transações, o título vem antes da busca, a linha do mês continua onde está e deixa de ser o `<h1>`.
+- O espaço no fim do conteúdo passa a **104** mais o inset, para o último controle não ficar sob a barra.
+
+### 40.3 O vidro
+
+- Tokens em `globals.css` com `rgba()` literal, porque `/NN` não funciona aqui: `--vidro: rgba(34, 58, 46, .3)`, `--vidro-menu: rgba(34, 58, 46, .86)`, borda interna e o realce do item ativo.
+- Desfoque de 9 px na barra e nos botões e 18 px no menu, com `saturate(1.7)`.
+- **Valores escritos por extenso, com `-webkit-` e sem prefixo**, numa classe própria: Safaris anteriores ao 18 só aceitam a forma prefixada e ignoram variáveis dentro dela.
+- `@supports not` e `prefers-reduced-transparency` trocam por `#16261E`, opaco.
+- Um degradê de `--background` para transparente atrás da barra e, com a tela rolada, atrás dos botões do topo. Sem ele, o texto que passa ao lado disputa com os controles.
+- A janela modal e o aviso continuam por cima dos menus.
+
+### 40.4 Recolher ao rolar
+
+- A decisão é pura e fica em `lib/recolher-menu.js`, com testes: recebe o estado, a posição e o máximo da rolagem e devolve o novo estado. Desce **14** px seguidos: encolhe. Sobe **10** px ou fica a até **8** do topo: volta. Inverter o sentido zera a conta.
+- A posição é limitada entre zero e o máximo **antes** da conta: o elástico do iPhone nas duas pontas passa dos limites e, sem isso, abriria a barra no fim da página.
+- Ouvinte de `scroll` passivo no documento. O React só renderiza quando o estado muda, e não a cada evento.
+- Volta ao trocar de rota e quando o foco do teclado entra na barra.
+- **Um conteúdo que diminui sem o dedo** (recolher um bloco, filtrar) também gera `scroll`. Se a página deixar de rolar, a barra volta.
+- Encolhida, os itens ocultos saem do foco e dos leitores de tela; o círculo se chama "Abrir menu".
+- Animação de 320 ms, `cubic-bezier(.2,.8,.2,1)`.
+- A última tela da barra é guardada em memória e se perde ao recarregar, quando vale Mês.
+
+### 40.5 Mascote e avisos
+
+O mascote automático (§37.4) sai do cabeçalho, que deixa de existir, para um círculo de vidro de 44, centrado, a 12 acima da barra. O aviso "Sem internet" fica à mesma distância. No gesto de puxar, o mascote não muda de lugar: o espaço se abre no centro, entre os botões do topo.
+
+### 40.6 O que só o iPhone confirma
+
+O WebKit de teste não desenha o desfoque nas capturas, e há relatos de falha do Safari do iOS 26 com elementos fixos embaixo. Por isso o marco só fecha depois da conferência do usuário no aparelho, **com o app instalado**: desfoque visível, barra parada no lugar ao rolar, distância do indicador de início e retorno do segundo plano.

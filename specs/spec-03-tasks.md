@@ -2381,6 +2381,33 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 *(Checkpoint: gravação sem `familiaId` recusada pelo banco. Criar família pela tela, entrar com a pessoa nova e percorrer todas as telas vazias, sem erro; cadastrar conta, lançar, receber salário e registrar um ativo, com a primeira família idêntica antes e depois. E-mail repetido não deixa família vazia. Segunda pessoa na família vê o que a primeira lançou. Quem não é administrador não abre a tela nem chama as ações. Sair e entrar com outra família no mesmo navegador não mostra nada da anterior, nem voltando a página. A 1280 e 390 px.)*
 
+
+---
+
+### M50 — Navegação no celular
+
+**Task 186. Barra flutuante, botões do topo e seus menus**
+
+`components/navegacao/`, `components/atualizar-ao-puxar.jsx`, `app/(protegido)/layout.jsx`, a primeira linha das telas de `app/(protegido)/`, `components/visao-mensal/seletor-periodo.jsx`, `app/globals.css` e `tailwind.config.js`. Requisitos §3.33.1, §3.33.2 e §3.33.4; Design §40.1 a §40.3 e §40.5.
+
+- Barra com Mês, Projeção e Investir, "+", engrenagem e usuário. Saem o cabeçalho, as abas e a folha "Ajustes".
+- Título ou mês na linha dos botões em todas as telas; novo espaço no fim do conteúdo.
+- Mascote automático e aviso de falta de internet acima da barra.
+- A barra ainda não encolhe.
+
+*(Checkpoint: a 360, 375 e 390 px, título e mês entre os botões sem encostar neles, também com "Todos os meses" e o mês de nome mais longo; nenhum controle sob a barra com cada tela rolada até o fim. Todos os destinos alcançáveis, item ou engrenagem marcados na tela certa, "Famílias" só para o administrador. Trocar senha abre pelo menu e devolve o foco ao botão. Puxar para atualizar, automático e sem internet continuam. Com transparência reduzida, menus opacos. A 1280 px, telas iguais às de antes.)*
+
+---
+
+**Task 187. Encolher a barra ao rolar**
+
+`lib/recolher-menu.js` com testes e `components/navegacao/menus-celular.jsx`. Requisitos §3.33.3; Design §40.4.
+
+- Encolhe ao descer; volta ao subir, no topo, ao toque, ao trocar de tela e ao receber foco.
+- Os botões do topo ficam.
+
+*(Checkpoint: cada forma de voltar, uma a uma; tocar no círculo não navega; fora das três telas, o círculo mostra a última visitada; rolar além do fim não abre a barra; página curta nunca encolhe; recolher um bloco até a página caber na tela traz a barra. Encolhida, um toque no meio da faixa inferior chega ao conteúdo. Com "Reduzir movimento", sem animação. O usuário confere no iPhone, com o app instalado, a lista do Design §40.6 antes de o marco fechar.)*
+
 ---
 
 ## Resumo de rastreabilidade
@@ -2436,3 +2463,4 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 | M47 | Requisitos não funcionais — uso instalado no iPhone (spec-01 §4), complementando o M26: puxar para atualizar e atualização ao voltar para o app (spec-01 §3.30) |
 | M48 | Escopo item 12 revisado — receita padrão vira lançamento no mês atual e fica como previsão nos futuros, com conta, dia, categoria, início e fim opcional, no mesmo mecanismo das despesas padrão (spec-01 §3.31). Revoga a limitação de reescrever meses passados, aceita na §3.5, e substitui o ajuste do §3.8 |
 | M49 | Requisitos §2 revisado — o app atende várias famílias, isoladas entre si, criadas só pelo administrador, com categorias próprias e troca da própria senha (spec-01 §3.32). Revoga a decisão de não isolar dados (Design §9 e §17.7) |
+| M50 | Escopo item 10 revisado — navegação no celular: barra flutuante e translúcida com Mês, Projeção e Investir, que encolhe ao rolar, e configurações e usuário em botões no topo (spec-01 §3.33). Substitui a navegação mobile do M17 |
