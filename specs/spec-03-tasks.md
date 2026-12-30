@@ -2438,6 +2438,16 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
+### M52 — Tela de login
+
+**Task 190. Login em duas metades, com o mascote do ícone**
+
+`app/(auth)/login/` e `scripts/gera-icones.mjs`. Requisitos §3.35, Design §42.
+
+*(Checkpoint: imagens carregam sem sessão; ícones do app gerados pelo script continuam idênticos. Entrada certa leva à Visão mensal, errada mostra o erro e mantém os campos. Mostrar e ocultar a senha sem perder o valor nem o foco; olhos fechados só com a senha oculta em foco. Topo recolhe ao focar, e o toque em "Entrar" com um campo em foco funciona. "Entrar" acima do teclado a 390 px. Sem rolagem lateral a 320, 360, 390, 768 e 1280 px. Sem animação com `prefers-reduced-motion`. Chromium e WebKit.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2493,3 +2503,4 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 | M49 | Requisitos §2 revisado — o app atende várias famílias, isoladas entre si, criadas só pelo administrador, com categorias próprias e troca da própria senha (spec-01 §3.32). Revoga a decisão de não isolar dados (Design §9 e §17.7) |
 | M50 | Escopo item 10 revisado — navegação no celular: barra flutuante e translúcida com Mês, Projeção e Investir, que encolhe ao rolar, e configurações e usuário em botões no topo (spec-01 §3.33). Substitui a navegação mobile do M17 |
 | M51 | Escopo item 7 revisado — a troca de mês na Visão mensal responde no toque, com esqueleto enquanto os dados chegam (spec-01 §3.34) |
+| M52 | Escopo item 1 revisado — tela de login com a identidade do app: duas metades, mascote do ícone, mostrar senha e orientação para quem a esqueceu (spec-01 §3.35) |

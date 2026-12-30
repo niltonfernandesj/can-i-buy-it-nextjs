@@ -1809,7 +1809,7 @@ O uso é **só em iPhone**. Todo navegador no iOS — inclusive o Chrome — é 
 
 `app/manifest.js` (rota de metadados do Next 14, que serve `/manifest.webmanifest`), com `name: "Pode Comprá?"`, `short_name: "Pó Comprá?"`, `start_url`, `display: "standalone"`, `background_color` e `theme_color` alinhados aos tokens do tema escuro (§16.1), mais os `icons` de 192 e 512.
 
-**Os ícones vêm de uma arte única** (`icone-fonte.png`, na raiz), processada por `scripts/gera-icones.mjs`: troca do fundo quase preto original pelo `#1B1B1F` dos cards (degradê verde a partir da Task 155, abaixo), recorte centrado no conteúdo (as cédulas puxam o eixo à esquerda, então centralizar pela imagem entortaria o personagem) elevando a ocupação de 70,7% para 80%, e redução por halving sucessivo — reduzir de 1108 para 180 num passo só serrilha a linha do contorno. O script fica versionado para que os PNGs não sejam binários sem procedência.
+**Os ícones vêm de uma arte única** (`icone-fonte.png`, na raiz), processada por `scripts/gera-icones.mjs`: troca do fundo quase preto original pelo `#1B1B1F` dos cards (degradê verde a partir da Task 155, abaixo), recorte centrado no conteúdo (as cédulas puxam o eixo à esquerda, então centralizar pela imagem entortaria o personagem) elevando a ocupação de 70,7% para 80%, e redução por halving sucessivo — reduzir de 1108 para 180 num passo só serrilha a linha do contorno. O script fica versionado para que os PNGs não sejam binários sem procedência. Desde o M52, ele gera também as imagens da tela de login (§42.1).
 
 **Fundo com luz de cima (Task 155).** Escolha do usuário entre quatro opções: em vez de uma cor lisa, um degradê vertical, do topo à base do ícone, com interpolação linear entre as paradas:
 
@@ -3620,3 +3620,36 @@ Resolve a §3.34 dos Requisitos. Sem mudança de schema, consulta ou Server Acti
 - `components/visao-mensal/esqueleto.jsx` atende também o `loading.jsx`. O seletor fica fora dele e não é recriado, o que mantém o foco na seta.
 - Com o esqueleto, a barra é recriada e a animação de largura do §32.5 não acontece; sem ele, continua.
 - `useNavegacaoPeriodo` sai: a conta de mês fica em `deslocarMes`, e `SeletorPeriodo` sempre recebe `onIrPara`.
+
+---
+
+## 42. Tela de login (M52)
+
+Resolve a §3.35 dos Requisitos. Só apresentação: `signIn`, limite de tentativas (§17.3) e middleware não mudam. Mock aprovado: https://claude.ai/artifact/KM51ZSHUp4opZJUPv4Bxmv
+
+### 42.1 Arquivos
+
+Tudo em `app/(auth)/login/`: `page.jsx`, `login.module.css` e três imagens. **As imagens são importadas pelo código, e não postas em `public/`:** o middleware redirecionaria `public/` para o próprio login (§19.3), enquanto `_next/static` já é liberado. O nome com hash também dispensa cuidar de cache.
+
+| Imagem | O que é |
+|---|---|
+| `mascote.webp` | Personagem de `scripts/icone-fonte.png`, 720 px de largura, fundo transparente |
+| `olhos-fechados.webp` | Mesmo quadro, só com o remendo na cor do corpo e o traço dos olhos fechados |
+| `cedula.svg` | Três anéis de seis linhas onduladas e defasadas |
+
+`scripts/gera-icones.mjs` gera as três, com o mesmo recorte do ícone (§19.2). O `Mascote` em SVG (§37.4) continua no puxar para atualizar, que depende das partes separadas.
+
+### 42.2 Área verde
+
+- Luz: `radial-gradient` centrado no mascote, `#205238`, `#153A27` a 210 px e `#0E2519` a 460 px (330 e 700 px no computador). As cores são do desenho, não da interface, e ficam no CSS Module.
+- Textura: 840 px (1150 no computador), no mesmo centro, em camada própria com `opacity: .5`.
+- Mascote: 210 px, ou 24,9% da altura em telas baixas; 350 px no computador, limitado a 62% da coluna e 46% da altura. No celular, os pés ficam na borda do painel. No computador, uma sombra oval embaixo.
+- No celular, a área verde passa 30 px por baixo do painel, para aparecer nos cantos arredondados.
+
+### 42.3 Comportamento
+
+- **Topo recolhido** (abaixo de 768 px): mascote com 88 px, nome com 28 px e sem a frase. Liga ao entrar num campo e desliga **250 ms depois** de sair. Sem a espera, o botão mudaria de lugar entre o toque e o clique.
+- **Olhos:** a segunda imagem aparece com o campo de senha em foco e a senha oculta.
+- **Mostrar senha:** troca o `type` do campo. O botão não tira o foco do campo, para o teclado não fechar.
+- **Entrando:** o botão fica desabilitado até a Visão mensal abrir, e não só até a resposta da verificação.
+- Campos e botão com 52 px, sobre `CLASSE_CAMPO` e `CLASSE_BOTAO_PRINCIPAL`. Os campos têm 16 px de fonte: abaixo disso, o iPhone amplia a tela ao focar.

@@ -1444,6 +1444,18 @@ Na Visão mensal, a tela inteira ficava parada, inclusive o nome do mês, até o
 
 ---
 
+### 3.35 Especificação — Tela de login (M52)
+
+Era o cartão padrão da biblioteca de componentes, sem nome, ícone nem mascote. Passa a ter a cara do app. **A forma de entrar não muda:** mesma validação, mesmo limite de tentativas (item 1), sem cadastro público e sem recuperação automática de senha (§3.32).
+
+- **Duas metades.** No celular, a área verde fica em cima, com nome, frase e mascote, e o painel do formulário embaixo. A partir de 768 px, lado a lado, com a mesma largura.
+- **Textos:** "Pode Comprá?" e "Bora ver se dá."
+- **Fundo:** verde fechado, com a luz atrás do mascote e, por cima, as linhas entrelaçadas do fundo de uma cédula, bem fracas.
+- **Mascote:** a arte do ícone, sem o fundo. Fecha os olhos enquanto a senha é digitada escondida e pula enquanto a entrada é verificada. Quem pede menos movimento no aparelho não vê animação.
+- **Teclado aberto, no celular:** o topo encolhe, e o botão "Entrar" continua visível.
+- **Formulário:** Email, Senha com botão de mostrar e ocultar, "Entrar" e "Esqueceu a senha? Fale com o administrador."
+- **Erro:** "Email ou senha inválidos." abaixo dos campos, que ficam marcados e mantêm o que foi digitado.
+
 ## 4. Requisitos não funcionais
 
 - **Stack sugerida:** Next.js (full-stack) + banco de dados leve (SQLite via Prisma/Drizzle) + NextAuth (ou equivalente) para autenticação. A ser confirmado na fase de Design.
@@ -1698,6 +1710,11 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Uma receita até fevereiro e outra a partir de março somam uma única vez em cada mês.
 - [ ] O total de Entradas do mês é o mesmo antes e depois de a receita virar lançamento.
 - [ ] Na Visão mensal, o nome do mês muda no toque, antes dos dados; toques seguidos avançam um mês cada; o esqueleto só aparece se a resposta demorar, e nunca há valores de um mês sob o nome de outro depois dele.
+- [ ] A tela mostra o nome, a frase e o mascote, em duas metades: empilhadas no celular e lado a lado no computador.
+- [ ] O mascote aparece para quem ainda não entrou.
+- [ ] O botão de mostrar a senha alterna entre mostrar e ocultar, sem perder o que foi digitado.
+- [ ] Credenciais erradas mostram o erro junto dos campos, que mantêm os valores; credenciais certas levam à Visão mensal.
+- [ ] Com um campo em uso no celular, o botão "Entrar" fica acima do teclado.
 
 ## 7. Perguntas em aberto / decisões futuras
 
