@@ -2388,6 +2388,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 **Task 186. Barra flutuante, botões do topo e seus menus**
 
+✅ **Concluída** — commit `cc19be9`
+
 `components/navegacao/`, `components/atualizar-ao-puxar.jsx`, `app/(protegido)/layout.jsx`, a primeira linha das telas de `app/(protegido)/`, `components/visao-mensal/seletor-periodo.jsx`, `app/globals.css` e `tailwind.config.js`. Requisitos §3.33.1, §3.33.2 e §3.33.4; Design §40.1 a §40.3 e §40.5.
 
 - Barra com Mês, Projeção e Investir, "+", engrenagem e usuário. Saem o cabeçalho, as abas e a folha "Ajustes".
@@ -2400,6 +2402,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 ---
 
 **Task 187. Encolher a barra ao rolar**
+
+✅ **Concluída** — commit `ca57d78`
 
 `lib/recolher-menu.js` com testes e `components/navegacao/menus-celular.jsx`. Requisitos §3.33.3; Design §40.4.
 
