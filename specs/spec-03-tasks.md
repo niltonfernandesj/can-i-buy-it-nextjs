@@ -2450,13 +2450,15 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
-### M53 — Primeiro acesso
+### M53 — Primeiro acesso ✅
 
 Requisitos §3.36, Design §43. As tasks sobem juntas ou em ordem: a 191 e a 192 não mudam nada na tela.
 
 ---
 
 **Task 191. Schema e senha provisória**
+
+✅ **Concluída** — commit `c932318`
 
 `prisma/schema.prisma` e migration, `lib/actions/usuarios.js`. Design §43.1 e §43.4.
 
@@ -2468,6 +2470,8 @@ Requisitos §3.36, Design §43. As tasks sobem juntas ou em ordem: a 191 e a 192
 
 **Task 192. Área verde do login como componente**
 
+✅ **Concluída** — commit `8adfcbb`
+
 `components/painel-marca/`, `app/(auth)/login/` e `scripts/gera-icones.mjs`. Design §43.5.
 
 *(Checkpoint: login idêntico antes e depois, comparado por imagem a 390 e 1280 px, com campo em foco e com erro; o roteiro do M52 passa inteiro em Chromium e WebKit; imagens e ícones gerados iguais aos atuais.)*
@@ -2475,6 +2479,8 @@ Requisitos §3.36, Design §43. As tasks sobem juntas ou em ordem: a 191 e a 192
 ---
 
 **Task 193. Assistente**
+
+✅ **Concluída** — commit `b5e6a22`
 
 `app/(assistente)/primeiro-acesso/`, `lib/sessao.js`, `lib/primeiro-acesso.js` e testes, `lib/actions/primeiro-acesso.js`, `contas.js` e `valores-padrao.js`, `app/(protegido)/usuarios/familias-client.jsx`. Requisitos §3.36.1 a §3.36.3, Design §43.2, §43.3 e §43.5.
 
@@ -2485,6 +2491,8 @@ Requisitos §3.36, Design §43. As tasks sobem juntas ou em ordem: a 191 e a 192
 ---
 
 **Task 194. Primeiros passos**
+
+✅ **Concluída** — commit `19b4dce`
 
 `components/visao-mensal/primeiros-passos.jsx`, `bloco-principal.jsx`, `app/(protegido)/visao-mensal/` e `lib/actions/primeiro-acesso.js`. Requisitos §3.36.4, Design §43.6.
 
