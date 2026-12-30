@@ -250,7 +250,7 @@ export default async function InvestimentosPage() {
   return (
     <Conteiner>
       <TituloTela soCelular>Investimentos</TituloTela>
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-5 max-md:pt-3.5">
         {contas.length > 0 && <Patrimonio investido={investido} parado={emConta} />}
         <ContasDeInvestimento contas={contas} contasCorrentes={contasCorrentes} />
         {contas.length > 0 && (
