@@ -1,3 +1,29 @@
 {
-  "extends": "next/core-web-vitals"
+  "extends": "next/core-web-vitals",
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["**/lib/db", "./db", "../db"],
+            "message": "Este `db` enxerga todas as famílias. Use o de obterAcesso() ou acessoDaPagina(), de lib/sessao.js (Design §39.5)."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "lib/familia.js",
+        "lib/sessao.js",
+        "lib/auth.js",
+        "lib/series.js",
+        "lib/actions/usuarios.js",
+        "app/(protegido)/usuarios/page.jsx"
+      ],
+      "rules": { "no-restricted-imports": "off" }
+    }
+  ]
 }
