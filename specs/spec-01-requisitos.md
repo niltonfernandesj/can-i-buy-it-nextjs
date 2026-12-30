@@ -1374,7 +1374,7 @@ O app passa a atender outras famílias, cada uma com seus próprios gastos e inv
 #### 3.32.3 Trocar a própria senha
 
 - Todos ganham **"Trocar senha"** no menu do usuário: senha atual, nova e repetição da nova, com o mínimo de 6 caracteres de hoje.
-- Sem isso, o administrador saberia a senha de todos para sempre. Ele define uma senha provisória e pede a troca.
+- Sem isso, o administrador saberia a senha de todos para sempre. Ele define uma senha provisória e pede a troca. **Desde o M53, o app exige a troca** (§3.36.3).
 - O login passa a ignorar maiúsculas e minúsculas no e-mail. Hoje "Ana@…" não entra se o cadastro é "ana@…".
 
 #### 3.32.4 Fora do escopo
@@ -1455,6 +1455,62 @@ Era o cartão padrão da biblioteca de componentes, sem nome, ícone nem mascote
 - **Teclado aberto, no celular:** o topo encolhe, e o botão "Entrar" continua visível.
 - **Formulário:** Email, Senha com botão de mostrar e ocultar, "Entrar" e "Esqueceu a senha? Fale com o administrador."
 - **Erro:** "Email ou senha inválidos." abaixo dos campos, que ficam marcados e mantêm o que foi digitado.
+
+### 3.36 Especificação — Primeiro acesso (M53)
+
+Quem recebe um acesso cai hoje numa Visão mensal zerada, sem indicação de por onde começar. E continua com a senha que o administrador criou, porque nada pede a troca.
+
+#### 3.36.1 O assistente
+
+Abre no lugar do app até ser concluído, com o visual da tela de login (§3.35). São quatro etapas depois da abertura:
+
+| Etapa | Título | O que pede | Pode pular? |
+|---|---|---|---|
+| Abertura | "Oi, {nome}!" | Nada: lista as quatro etapas | |
+| 1. Senha | "Crie a sua senha" | Nova senha e repetição | Não |
+| 2. Conta | "Onde cai o seu dinheiro?" | Nome da conta corrente. Opcional: um cartão, com fechamento e vencimento | Não |
+| 3. Receita | "Você tem alguma receita recorrente?" | O que é ("Salário" já preenchido), valor e dia | "Fazer depois" |
+| 4. Gastos | "Você tem gastos recorrentes?" | Um ou mais gastos no débito, Pix ou dinheiro, com nome e valor | "Fazer depois" |
+
+- A abertura lista: "Criar a sua senha", "Cadastrar sua primeira conta bancária", "Cadastrar seus rendimentos recorrentes" e "Cadastrar seus gastos recorrentes".
+- **Senha:** mínimo de 6 caracteres e diferente da que a pessoa recebeu. A provisória não é pedida de novo.
+- **Gastos:** Aluguel, Condomínio, Energia, Água, Internet e Escola são sugestões de um toque; "Outro" abre uma linha em branco.
+- **Avisos:** "Você pode alterar ou cadastrar outras receitas recorrentes depois." e o equivalente para gastos.
+- **Voltar** em todas as etapas, sem perder o que foi preenchido. De volta à senha, a tela diz que ela já está criada e só a troca se a pessoa preencher de novo.
+- Quem fecha o app no meio **retoma de onde parou**, em qualquer aparelho.
+- Conta, cartão, receita e gastos só passam a existir no fim, todos juntos. No "Tudo pronto!", a Visão mensal abre com o disponível calculado.
+- **Categorias preenchidas pelo app**, e editáveis depois em Valores padrão: Salário para a receita; Moradia para aluguel, condomínio, energia, água e internet; Outros para o restante.
+- A receita vale a partir do mês atual, sem data de fim (§3.31). Os gastos são despesas padrão no débito (§3.9).
+
+#### 3.36.2 Quem entra numa família que já usa o app
+
+Se a família já tem alguma conta, a pessoa vê só a abertura, que diz o nome da família e que todos veem e lançam juntos, e a etapa da senha.
+
+#### 3.36.3 Senha provisória
+
+- Toda senha definida pelo administrador para **outra** pessoa é provisória, na criação do acesso e na redefinição.
+- Com senha provisória, a pessoa não usa o app antes de criar a sua. Na redefinição, vê só a etapa da senha.
+- A tela Famílias avisa, junto do campo: "Provisória: a pessoa cria a própria senha ao entrar."
+
+#### 3.36.4 Primeiros passos
+
+Bloco na Visão mensal do mês atual, abaixo do disponível, para quem passou pelo assistente completo.
+
+- Mostra **só o que falta**, com a contagem no cabeçalho ("4 de 6"). A conta já entra como feita.
+- Itens: rendimentos recorrentes, cartão de crédito, gastos recorrentes, primeiro gasto e, no celular, app na tela inicial. Cada um leva à tela onde se faz; o último abre as instruções do aparelho.
+- Cada item se marca sozinho, pelo que a família já tem cadastrado.
+- Some ao completar ou em **"Dispensar"**, e não volta.
+- Enquanto faltar a receita, a linha abaixo do disponível diz "Falta dizer quanto entra no mês".
+
+#### 3.36.5 Quem já usa o app
+
+Nada muda: não vê o assistente nem os primeiros passos, e a senha atual não é tratada como provisória.
+
+#### 3.36.6 Fora do escopo
+
+- Tutorial das telas, cadastro de investimentos no assistente e rever o assistente depois de concluído.
+- Gastos recorrentes no crédito: ficam em Valores padrão.
+- Envio do acesso por e-mail e "esqueci a senha" (§3.32.4).
 
 ## 4. Requisitos não funcionais
 
@@ -1715,6 +1771,14 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] O botão de mostrar a senha alterna entre mostrar e ocultar, sem perder o que foi digitado.
 - [ ] Credenciais erradas mostram o erro junto dos campos, que mantêm os valores; credenciais certas levam à Visão mensal.
 - [ ] Com um campo em uso no celular, o botão "Entrar" fica acima do teclado.
+- [ ] Quem entra pela primeira vez passa pelo assistente antes de qualquer tela, e não sai dele sem criar a senha e, em família sem conta, a primeira conta.
+- [ ] A senha recebida do administrador deixa de funcionar depois do primeiro acesso, e não é aceita como senha nova.
+- [ ] Voltar entre as etapas, ou fechar o app e abrir de novo, não perde o que foi preenchido nem cria registro repetido.
+- [ ] Concluído o assistente, a Visão mensal mostra o disponível com a receita e os gastos informados.
+- [ ] Pular receita e gastos leva à Visão mensal, e os dois aparecem em Primeiros passos.
+- [ ] Quem entra numa família com contas vê só a abertura e a senha.
+- [ ] Primeiros passos marca cada item sozinho, some ao completar e não volta depois de dispensado.
+- [ ] Quem já usava o app antes do M53 não vê nada disso.
 
 ## 7. Perguntas em aberto / decisões futuras
 

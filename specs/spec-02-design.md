@@ -1809,7 +1809,7 @@ O uso é **só em iPhone**. Todo navegador no iOS — inclusive o Chrome — é 
 
 `app/manifest.js` (rota de metadados do Next 14, que serve `/manifest.webmanifest`), com `name: "Pode Comprá?"`, `short_name: "Pó Comprá?"`, `start_url`, `display: "standalone"`, `background_color` e `theme_color` alinhados aos tokens do tema escuro (§16.1), mais os `icons` de 192 e 512.
 
-**Os ícones vêm de uma arte única** (`icone-fonte.png`, na raiz), processada por `scripts/gera-icones.mjs`: troca do fundo quase preto original pelo `#1B1B1F` dos cards (degradê verde a partir da Task 155, abaixo), recorte centrado no conteúdo (as cédulas puxam o eixo à esquerda, então centralizar pela imagem entortaria o personagem) elevando a ocupação de 70,7% para 80%, e redução por halving sucessivo — reduzir de 1108 para 180 num passo só serrilha a linha do contorno. O script fica versionado para que os PNGs não sejam binários sem procedência. Desde o M52, ele gera também as imagens da tela de login (§42.1).
+**Os ícones vêm de uma arte única** (`icone-fonte.png`, na raiz), processada por `scripts/gera-icones.mjs`: troca do fundo quase preto original pelo `#1B1B1F` dos cards (degradê verde a partir da Task 155, abaixo), recorte centrado no conteúdo (as cédulas puxam o eixo à esquerda, então centralizar pela imagem entortaria o personagem) elevando a ocupação de 70,7% para 80%, e redução por halving sucessivo — reduzir de 1108 para 180 num passo só serrilha a linha do contorno. O script fica versionado para que os PNGs não sejam binários sem procedência. Desde o M52, ele gera também as imagens da tela de login (§42.1). No M53, elas passam para `components/painel-marca/` (§43.5).
 
 **Fundo com luz de cima (Task 155).** Escolha do usuário entre quatro opções: em vez de uma cor lisa, um degradê vertical, do topo à base do ícone, com interpolação linear entre as paradas:
 
@@ -3653,3 +3653,71 @@ Tudo em `app/(auth)/login/`: `page.jsx`, `login.module.css` e três imagens. **A
 - **Mostrar senha:** troca o `type` do campo. O botão não tira o foco do campo, para o teclado não fechar.
 - **Entrando:** o botão fica desabilitado até a Visão mensal abrir, e não só até a resposta da verificação.
 - Campos e botão com 52 px, sobre `CLASSE_CAMPO` e `CLASSE_BOTAO_PRINCIPAL`. Os campos têm 16 px de fonte: abaixo disso, o iPhone amplia a tela ao focar.
+
+---
+
+## 43. Primeiro acesso (M53)
+
+Resolve a §3.36 dos Requisitos.
+
+**Mock normativo:** https://claude.ai/artifact/4frnHKozRZsAHjn1HDr1MS, versão de referência `1798650832-ca6c`: textos, ordem e aparência das etapas e do bloco Primeiros passos. A Visão mensal em volta é simplificada e não vale como referência.
+
+### 43.1 Schema
+
+```prisma
+model Usuario {
+  senhaProvisoria       Boolean   @default(false)
+  assistenteRascunho    Json?     // o que foi preenchido até aqui; nunca a senha
+  assistenteConcluidoEm DateTime? // null = ainda precisa do assistente
+  passosDispensadosEm   DateTime? // null = mostra Primeiros passos
+}
+```
+
+A migration grava a data atual em `assistenteConcluidoEm` e `passosDispensadosEm` de quem já existe. Vai num deploy só: a versão anterior ignora as colunas novas. Uma pessoa criada por ela durante o build veria o assistente, o que está certo.
+
+### 43.2 Quem é levado ao assistente
+
+- `obterAcesso()` passa a trazer os campos novos. `acessoDaPagina()` redireciona para **`/primeiro-acesso`** se `senhaProvisoria` ou se `assistenteConcluidoEm` for nulo. Toda página protegida já passa por ela, então o ponto é um só.
+- A página fica em `app/(assistente)/primeiro-acesso/`, fora de `(protegido)`: sem menus nem puxar para atualizar. O middleware já exige sessão nela. Usa `obterAcesso()` direto e, sem nada pendente, redireciona para a Visão mensal.
+- **É um caminho, não uma barreira de segurança:** as Server Actions não recusam quem ainda não concluiu. A pessoa já está autenticada e só alcança os dados da própria família.
+
+| Situação | Etapas |
+|---|---|
+| Assistente pendente, família sem conta | Abertura, senha, conta, receita, gastos |
+| Assistente pendente, família com conta | Abertura e senha |
+| Assistente concluído, senha provisória | Só a senha |
+
+### 43.3 Rascunho e gravação
+
+`lib/actions/primeiro-acesso.js`:
+
+- **`criarSenha({ nova })`** não pede a atual, e por isso só é aceita com `senhaProvisoria` ou assistente pendente. Fora disso, vale `trocarSenha` (§39.6): sem a restrição, uma sessão aberta num aparelho alheio trocaria a senha. Recusa a mesma senha já gravada. Marca `senhaProvisoria = false`.
+- **`salvarRascunho(dados)`** a cada etapa: `{ etapa, conta, cartao, receita, gastos }`. Guarda só os campos conhecidos, com limite de tamanho e de 30 gastos.
+- **`concluirAssistente(dados)`** valida tudo de novo e, numa transação, cria conta, cartão, receita e gastos, limpa o rascunho e grava `assistenteConcluidoEm`. A transação começa marcando a conclusão com `updateMany` onde ela ainda é nula: um segundo toque não altera linha nenhuma e não cria nada. Com a família já em uso, só conclui, e grava também `passosDispensadosEm`.
+
+**Por que rascunho, e não gravar a cada etapa:** voltar teria de editar ou apagar o que já foi criado, e quem parasse no meio deixaria a família com dados pela metade.
+
+- As validações de conta e de valor padrão saem das ações atuais para funções comuns, em vez de copiadas.
+- **Categoria** pelo nome, entre as ativas da família: a indicada na §3.36.1; na falta dela, Outros; na falta de Outros, a primeira. Sem nenhuma, cria Outros. A escolha é uma função pura em `lib/primeiro-acesso.js`, com testes, junto das etapas de cada situação e dos itens de Primeiros passos.
+- O lançamento da receita no mês continua sendo da rotina do §38.3, ao abrir a Visão mensal.
+
+### 43.4 Senha provisória nas ações existentes
+
+`criarUsuario` e `criarFamilia` gravam `senhaProvisoria = true`. `editarUsuario` também, se vier senha e o alvo **não** for o próprio administrador. `trocarSenha` grava `false`.
+
+### 43.5 Aparência
+
+- A área verde do login (fundo, textura, mascote, olhos e pulo) vira **`components/painel-marca/`**, com as três imagens do §42.1, e o login passa a usá-la sem mudar de aparência. `scripts/gera-icones.mjs` grava no endereço novo.
+- **Celular:** mascote de 128 px nas etapas e 210 na abertura e no fim; com um campo em foco, 52 px e sem a frase. **A partir de 768 px:** duas metades, mascote de até 300 px.
+- Barra de progresso de quatro partes acima do título, ausente quando só há a senha. Voltar em círculo de 44 px, no canto da área verde.
+- O mascote pula uma vez a cada etapa e sem parar no "Tudo pronto!", que dura 1,7 s. Fecha os olhos com um campo de senha oculto em foco.
+- Ao trocar de etapa, o foco vai para o título, para o leitor de tela anunciá-la. O erro aparece junto dos campos e some quando a pessoa corrige.
+- Campos de 52 px e valor com `CampoValor`.
+
+### 43.6 Primeiros passos
+
+- `components/visao-mensal/primeiros-passos.jsx`, com o `Bloco` do §32.6 e o texto "N de M" em `resumo`. Só no mês atual.
+- A página só consulta quando `passosDispensadosEm` é nulo: existe receita padrão, cartão, despesa padrão e lançamento de saída que não seja investimento.
+- Destinos: `/valores-padrao`, `/contas` e `/lancamento`.
+- **App na tela inicial:** só abaixo de 768 px. Feito quando o app está aberto como instalado (`display-mode: standalone` ou `navigator.standalone`). O navegador não sabe se o app foi instalado, então ali o item continua até ser dispensado. Abre uma `Janela` com o passo a passo do iPhone ou do Android.
+- `dispensarPassos()` grava a data ao tocar em "Dispensar" e também quando tudo está feito **no app instalado**. No computador, onde o último item não aparece, o bloco só deixa de ser mostrado.

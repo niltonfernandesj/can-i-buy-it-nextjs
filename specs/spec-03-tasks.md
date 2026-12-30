@@ -2450,6 +2450,48 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
+### M53 — Primeiro acesso
+
+Requisitos §3.36, Design §43. As tasks sobem juntas ou em ordem: a 191 e a 192 não mudam nada na tela.
+
+---
+
+**Task 191. Schema e senha provisória**
+
+`prisma/schema.prisma` e migration, `lib/actions/usuarios.js`. Design §43.1 e §43.4.
+
+- Quatro colunas em `Usuario`, quem já existe marcado como concluído, e a senha provisória nas ações atuais.
+
+*(Checkpoint: migration numa cópia do banco local, com as demais colunas idênticas antes e depois e sem diferença para o schema; a versão anterior do código lê e grava depois dela. Criar pessoa, criar família e redefinir a senha de outra pessoa marcam como provisória; o administrador mudar a própria e `trocarSenha` não. Sem mudança em nenhuma tela.)*
+
+---
+
+**Task 192. Área verde do login como componente**
+
+`components/painel-marca/`, `app/(auth)/login/` e `scripts/gera-icones.mjs`. Design §43.5.
+
+*(Checkpoint: login idêntico antes e depois, comparado por imagem a 390 e 1280 px, com campo em foco e com erro; o roteiro do M52 passa inteiro em Chromium e WebKit; imagens e ícones gerados iguais aos atuais.)*
+
+---
+
+**Task 193. Assistente**
+
+`app/(assistente)/primeiro-acesso/`, `lib/sessao.js`, `lib/primeiro-acesso.js` e testes, `lib/actions/primeiro-acesso.js`, `contas.js` e `valores-padrao.js`, `app/(protegido)/usuarios/familias-client.jsx`. Requisitos §3.36.1 a §3.36.3, Design §43.2, §43.3 e §43.5.
+
+- Desvio das páginas, as três situações, rascunho, gravação no fim e o aviso na tela Famílias.
+
+*(Checkpoint, em banco descartável: família nova do início ao fim, com cada linha conferida no banco e o disponível certo na Visão mensal; o mesmo pulando receita e gastos. Família com conta e senha redefinida veem só as etapas delas. Voltar e alterar tudo grava a última versão, uma vez só; dois toques em "Concluir" não duplicam; fechar em cada etapa e abrir de novo retoma nela. Toda página protegida desvia; quem já usava não é desviado. `criarSenha` recusada fora do primeiro acesso e com a senha recebida; a antiga deixa de entrar. Rascunho sem senha, e dados forjados recusados. Nada criado em outra família. Criar e editar conta e valor padrão nas telas atuais como antes. A 320, 390, 768 e 1280 px, em Chromium e WebKit, botão acima do teclado a 390 px, sem animação com `prefers-reduced-motion`.)*
+
+---
+
+**Task 194. Primeiros passos**
+
+`components/visao-mensal/primeiros-passos.jsx`, `bloco-principal.jsx`, `app/(protegido)/visao-mensal/` e `lib/actions/primeiro-acesso.js`. Requisitos §3.36.4, Design §43.6.
+
+*(Checkpoint: cada item some ao ser feito na tela de destino, e a contagem acompanha; dispensar e completar não voltam, nem em outro aparelho. Só no mês atual. Instruções diferentes no iPhone e no Android; item ausente no computador e feito no app instalado. Sem receita, a frase do disponível muda. Quem já usava o app e quem entrou numa família com dados não veem o bloco, e a página deles não faz as consultas a mais. A 390 e 1280 px.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2506,3 +2548,4 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 | M50 | Escopo item 10 revisado — navegação no celular: barra flutuante e translúcida com Mês, Projeção e Investir, que encolhe ao rolar, e configurações e usuário em botões no topo (spec-01 §3.33). Substitui a navegação mobile do M17 |
 | M51 | Escopo item 7 revisado — a troca de mês na Visão mensal responde no toque, com esqueleto enquanto os dados chegam (spec-01 §3.34) |
 | M52 | Escopo item 1 revisado — tela de login com a identidade do app: duas metades, mascote do ícone, mostrar senha e orientação para quem a esqueceu (spec-01 §3.35) |
+| M53 | Requisitos §3.32 e Escopo item 1 revisados — primeiro acesso: senha própria obrigatória, assistente para conta, receita e gastos recorrentes, e lista de primeiros passos (spec-01 §3.36) |
