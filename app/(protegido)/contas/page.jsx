@@ -1,5 +1,6 @@
 import { acessoDaPagina } from "@/lib/sessao";
 import { ContasClient } from "./contas-client";
+import { TituloTela } from "@/components/titulo-tela";
 
 // Gerada no build, seria a mesma para todas as famílias (Design §39.4).
 export const dynamic = "force-dynamic";
@@ -12,8 +13,8 @@ export default async function ContasPage() {
   });
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Contas</h1>
+    <main className="mx-auto max-w-3xl p-8 max-md:pb-0 max-md:pt-2">
+      <TituloTela>Contas</TituloTela>
       <ContasClient contas={contas} />
     </main>
   );

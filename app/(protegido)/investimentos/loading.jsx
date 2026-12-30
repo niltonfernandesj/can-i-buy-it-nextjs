@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { TituloTela } from "@/components/titulo-tela";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 
 // Mesmas alturas da tela pronta com duas contas e três grupos recolhidos
@@ -24,6 +25,7 @@ function BlocoCarregando({ className, linhas }) {
 export default function InvestimentosLoading() {
   return (
     <Conteiner>
+      <TituloTela soCelular>Investimentos</TituloTela>
       <div className="flex flex-col gap-5">
         <section className="flex flex-col gap-3.5 md:gap-6 md:rounded-3xl md:bg-card md:p-[clamp(20px,3vw,36px)]">
           <div>

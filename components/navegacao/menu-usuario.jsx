@@ -14,7 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function MenuUsuario({ align = "start" }) {
+// Só no computador; no celular, o menu está em menus-celular.jsx.
+export function MenuUsuario() {
   const { data: session } = useSession();
   const [trocando, setTrocando] = useState(false);
   const botao = useRef(null);
@@ -29,7 +30,7 @@ export function MenuUsuario({ align = "start" }) {
           <User className="h-4 w-4" />
           {session?.user?.name ?? "Usuário"}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align={align}>
+        <DropdownMenuContent align="start">
           <DropdownMenuLabel className="font-normal text-muted-foreground">
             {session?.user?.email}
           </DropdownMenuLabel>

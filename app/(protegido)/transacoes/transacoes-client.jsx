@@ -124,9 +124,9 @@ export function TransacoesClient({ transacoes, contas, categorias, mesAtual, ano
           />
           {buscando ? (
             <>
-              <h1 className="flex h-11 items-center justify-center text-[17px] font-semibold leading-[1.4] md:hidden">
+              <h2 className="flex h-11 items-center justify-center text-[17px] font-semibold leading-[1.4] md:hidden">
                 Todos os meses
-              </h1>
+              </h2>
               <p className="hidden h-[52px] items-center justify-center rounded-2xl bg-background text-[15px] font-semibold leading-[1.4] md:flex">
                 Todos os meses
               </p>

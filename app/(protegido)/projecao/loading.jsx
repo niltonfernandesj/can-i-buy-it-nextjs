@@ -1,10 +1,12 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { TituloTela } from "@/components/titulo-tela";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 
 // Mesmas alturas da tela pronta (Design §34.6), para ela não saltar.
 export default function ProjecaoLoading() {
   return (
     <Conteiner>
+      <TituloTela soCelular>Projeção</TituloTela>
       <div className="flex flex-col gap-5">
         <section className="hidden h-[358.2px] flex-col rounded-[20px] bg-card px-5 py-2 md:flex">
           <div className="flex h-[43.4px] flex-none items-center border-b">

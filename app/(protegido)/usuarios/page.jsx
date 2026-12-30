@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { acessoDaPagina } from "@/lib/sessao";
 import { db } from "@/lib/db";
 import { FamiliasClient } from "./familias-client";
+import { TituloTela } from "@/components/titulo-tela";
 
 export default async function FamiliasPage() {
   // Camada 2 de 3 (spec-02 §17.2) — a real proteção está em exigirAdmin(),
@@ -29,8 +30,8 @@ export default async function FamiliasPage() {
   const outras = familias.filter((f) => f.id !== usuario.familiaId);
 
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Famílias</h1>
+    <main className="mx-auto max-w-2xl p-8 max-md:pb-0 max-md:pt-2">
+      <TituloTela>Famílias</TituloTela>
       <FamiliasClient familias={[...minha, ...outras]} usuarioAtualId={usuario.id} />
     </main>
   );

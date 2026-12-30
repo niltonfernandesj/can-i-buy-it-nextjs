@@ -1,5 +1,6 @@
 import { acessoDaPagina } from "@/lib/sessao";
 import { LancamentoClient } from "./lancamento-client";
+import { TituloTela } from "@/components/titulo-tela";
 
 // Gerada no build, seria a mesma para todas as famílias (Design §39.4).
 export const dynamic = "force-dynamic";
@@ -13,8 +14,8 @@ export default async function LancamentoPage() {
   ]);
 
   return (
-    <main className="mx-auto max-w-2xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Lançamento</h1>
+    <main className="mx-auto max-w-2xl p-8 max-md:pb-0 max-md:pt-2">
+      <TituloTela>Lançamento</TituloTela>
       <LancamentoClient contas={contas} categorias={categorias} />
     </main>
   );

@@ -1,6 +1,7 @@
 import { acessoDaPagina } from "@/lib/sessao";
 import { resumirRegistros } from "@/lib/receita-padrao";
 import { ValoresPadraoClient } from "./valores-padrao-client";
+import { TituloTela } from "@/components/titulo-tela";
 
 // O lançamento do mês nasce em outra tela, sem revalidatePath: gerada no build,
 // esta página não saberia dele (Design §38.6).
@@ -22,8 +23,8 @@ export default async function ValoresPadraoPage() {
   ]);
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Valores padrão</h1>
+    <main className="mx-auto max-w-3xl p-8 max-md:pb-0 max-md:pt-2">
+      <TituloTela>Valores padrão</TituloTela>
       <ValoresPadraoClient
         // Decimal do Prisma não é serializável para um Client Component.
         valoresPadrao={valoresPadrao.map((v) => ({

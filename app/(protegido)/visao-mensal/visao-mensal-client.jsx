@@ -73,7 +73,7 @@ export function VisaoMensalClient({
       onTouchEnd={onTouchEnd}
     >
       <BlocoPrincipal
-        seletor={<SeletorPeriodo mes={mes} ano={ano} />}
+        seletor={<SeletorPeriodo mes={mes} ano={ano} ehTitulo />}
         entradas={composicaoEntradas.total}
         composicaoDebito={composicaoDebito}
         composicaoCredito={composicaoCredito}

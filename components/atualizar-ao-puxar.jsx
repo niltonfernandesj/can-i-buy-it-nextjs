@@ -47,7 +47,7 @@ function emUso() {
  * do segundo plano (Requisitos §3.30, Design §37). Janelas e menus ficam em
  * portais, fora dele, então um toque ali não chega ao gesto.
  */
-export function AtualizarAoPuxar({ abas, className, children }) {
+export function AtualizarAoPuxar({ className, children }) {
   const router = useRouter();
   const [pendente, iniciar] = useTransition();
   // null | "gesto" | "automatico"
@@ -204,7 +204,6 @@ export function AtualizarAoPuxar({ abas, className, children }) {
 
   return (
     <div ref={raizRef} className={className}>
-      {abas}
       <div className="relative">
         <div
           ref={vaoRef}
@@ -225,22 +224,22 @@ export function AtualizarAoPuxar({ abas, className, children }) {
         </div>
       </div>
 
-      {/* No cabeçalho fixo, que tem o meio vazio: a tela não se mexe sozinha. */}
+      {/* Fixo acima da barra: a tela não se mexe sozinha (Design §40.5). */}
       <div
         data-mascote="automatico"
         className={cn(
-          "pointer-events-none fixed left-1/2 top-[env(safe-area-inset-top)] z-[51] -ml-4 flex h-[3.25rem] w-8 items-end pb-px transition-[transform,opacity] md:hidden",
+          "vidro pointer-events-none fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-1/2 z-[51] -ml-[22px] grid h-11 w-11 place-items-center rounded-full transition-[transform,opacity] md:hidden",
           CLASSE_TRANSICAO,
           automatico ? "opacity-100" : "translate-y-3.5 opacity-0",
         )}
       >
-        <Mascote estado={automatico ? "pulando" : undefined} className="w-full" />
+        <Mascote estado={automatico ? "pulando" : undefined} className="w-8" />
       </div>
 
       <div role="status" className="md:hidden">
         {origem && <span className="sr-only">Atualizando</span>}
         {aviso && (
-          <p className="fixed inset-x-5 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[51] rounded-[14px] border border-borda-campo bg-realce px-4 py-3 text-[14px] leading-[1.4] duration-200 animate-in fade-in slide-in-from-bottom-3 motion-reduce:animate-none">
+          <p className="fixed inset-x-5 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-[51] rounded-[14px] border border-borda-campo bg-realce px-4 py-3 text-[14px] leading-[1.4] duration-200 animate-in fade-in slide-in-from-bottom-3 motion-reduce:animate-none">
             {aviso}
           </p>
         )}

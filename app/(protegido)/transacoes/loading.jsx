@@ -1,10 +1,12 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { TituloTela } from "@/components/titulo-tela";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 
 // Mesmas alturas da tela pronta (Design §33.6), para ela não saltar.
 export default function TransacoesLoading() {
   return (
     <Conteiner>
+      <TituloTela soCelular>Transações</TituloTela>
       <div className="flex flex-col gap-3 md:gap-5">
         <div className="flex flex-col gap-3 md:gap-4 md:rounded-[24px] md:bg-card md:p-5">
           <div className="flex gap-2 md:flex-wrap md:gap-3">

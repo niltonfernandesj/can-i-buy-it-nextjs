@@ -10,6 +10,7 @@ import {
 import { tributos } from "@/lib/tributos";
 import { sincronizarIndice, sincronizarProjecao, sincronizarSerie } from "@/lib/series";
 import { hojeISO, paraDiaISO } from "@/lib/datas";
+import { TituloTela } from "@/components/titulo-tela";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { Patrimonio } from "./patrimonio";
 import { ContasDeInvestimento } from "./contas";
@@ -248,7 +249,7 @@ export default async function InvestimentosPage() {
 
   return (
     <Conteiner>
-      <h1 className="sr-only">Investimentos</h1>
+      <TituloTela soCelular>Investimentos</TituloTela>
       <div className="flex flex-col gap-5">
         {contas.length > 0 && <Patrimonio investido={investido} parado={emConta} />}
         <ContasDeInvestimento contas={contas} contasCorrentes={contasCorrentes} />

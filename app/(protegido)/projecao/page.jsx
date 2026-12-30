@@ -1,6 +1,7 @@
 import { acessoDaPagina } from "@/lib/sessao";
 import { comporMes } from "@/lib/projecao";
 import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
+import { TituloTela } from "@/components/titulo-tela";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { ProjecaoClient } from "./projecao-client";
 
@@ -51,7 +52,7 @@ export default async function ProjecaoPage() {
 
   return (
     <Conteiner>
-      <h1 className="sr-only">Projeção</h1>
+      <TituloTela soCelular>Projeção</TituloTela>
       {/* Conta não tem campo Decimal — cartoes vai direto ao cliente, sem conversão.
           Alimenta o formulário de simulação da Task 63. */}
       <ProjecaoClient meses={meses} cartoes={cartoes} />

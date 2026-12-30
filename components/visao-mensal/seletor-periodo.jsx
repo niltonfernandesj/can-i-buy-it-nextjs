@@ -197,21 +197,31 @@ function FaixaMeses({ mes, ano, onIrPara }) {
   );
 }
 
-// Celular (Design §32.4): uma linha, e o nome do mês abre a grade. É o <h1>
-// da tela nesta largura; no computador, o <h1> é "Disponível".
-function LinhaMes({ mes, ano, onIrPara }) {
+// Celular (Design §32.4): uma linha, e o nome do mês abre a grade. Com
+// `ehTitulo`, é o <h1> da tela nesta largura e fica entre os botões fixos do
+// topo (Design §40.2); no computador, o <h1> é "Disponível".
+function LinhaMes({ mes, ano, onIrPara, ehTitulo }) {
   const { irPara, mesAnterior, mesSeguinte } = useNavegacaoPeriodo(mes, ano, onIrPara);
   const [aberto, setAberto] = useState(false);
+  const Titulo = ehTitulo ? "h1" : "h2";
 
   return (
     <Sheet open={aberto} onOpenChange={setAberto}>
-      <div className="-mx-2.5 flex items-center justify-between md:hidden">
+      <div
+        className={cn(
+          "flex items-center justify-between md:hidden",
+          ehTitulo ? "mx-9" : "-mx-2.5",
+        )}
+      >
         <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={mesAnterior} />
-        <h1 aria-live="polite" className="text-[17px] font-semibold leading-[1.4]">
-          <SheetTrigger className={cn("h-11 rounded-xl px-3", CLASSE_FOCO)}>
+        <Titulo
+          aria-live="polite"
+          className="whitespace-nowrap text-[17px] font-semibold leading-[1.4] max-[359px]:text-[15px]"
+        >
+          <SheetTrigger className={cn("h-11 rounded-xl px-1.5 max-[359px]:px-0", CLASSE_FOCO)}>
             {MESES[mes - 1]} {ano}
           </SheetTrigger>
-        </h1>
+        </Titulo>
         <BotaoIcone Icone={ChevronRight} aria-label="Próximo mês" onClick={mesSeguinte} />
       </div>
       <SheetContent
@@ -240,11 +250,11 @@ function LinhaMes({ mes, ano, onIrPara }) {
 
 // As duas variantes convivem no DOM, uma oculta por `display`, que também a
 // tira da árvore de acessibilidade.
-export function SeletorPeriodo({ mes, ano, onIrPara }) {
+export function SeletorPeriodo({ mes, ano, onIrPara, ehTitulo }) {
   return (
     <>
       <FaixaMeses mes={mes} ano={ano} onIrPara={onIrPara} />
-      <LinhaMes mes={mes} ano={ano} onIrPara={onIrPara} />
+      <LinhaMes mes={mes} ano={ano} onIrPara={onIrPara} ehTitulo={ehTitulo} />
     </>
   );
 }

@@ -1,5 +1,6 @@
 import { acessoDaPagina } from "@/lib/sessao";
 import { CategoriasClient } from "./categorias-client";
+import { TituloTela } from "@/components/titulo-tela";
 
 // Gerada no build, seria a mesma para todas as famílias (Design §39.4).
 export const dynamic = "force-dynamic";
@@ -16,8 +17,8 @@ export default async function CategoriasPage() {
   });
 
   return (
-    <main className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Categorias</h1>
+    <main className="mx-auto max-w-3xl p-8 max-md:pb-0 max-md:pt-2">
+      <TituloTela>Categorias</TituloTela>
       <CategoriasClient categorias={categorias} />
     </main>
   );

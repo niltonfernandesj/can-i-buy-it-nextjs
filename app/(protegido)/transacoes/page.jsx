@@ -1,6 +1,7 @@
 import { acessoDaPagina } from "@/lib/sessao";
 import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
 import { indiceDaData, indiceDoMes } from "@/lib/receita-padrao";
+import { TituloTela } from "@/components/titulo-tela";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { TransacoesClient } from "./transacoes-client";
 
@@ -51,7 +52,7 @@ export default async function TransacoesPage() {
 
   return (
     <Conteiner>
-      <h1 className="sr-only max-md:hidden">Transações</h1>
+      <TituloTela soCelular>Transações</TituloTela>
       <TransacoesClient
         transacoes={transacoes}
         contas={contas}
