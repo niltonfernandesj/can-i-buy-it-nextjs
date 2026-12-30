@@ -21,16 +21,22 @@ enum TipoConta {
   CONTA_INVESTIMENTO
 }
 
-// Taxonomia compartilhada, sem usuarioId — ver justificativa no Design §18.1.
+// De cada família, com o nome único dentro dela (M49). Sem usuarioId: é
+// taxonomia da família, não de uma pessoa (Design §18.1).
 model Categoria {
   id       String   @id @default(cuid())
-  nome     String   @unique
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
+  nome     String
   cor      String // slug da paleta (Design §18.4), não hexadecimal
   ativa    Boolean  @default(true)
   criadoEm DateTime @default(now())
 
   transacoes    Transacao[]
   valoresPadrao ValorPadrao[]
+
+  @@unique([id, familiaId])
+  @@unique([familiaId, nome])
 }
 
 // Investimentos (M29, Design §20.1). Enums de domínio — os rótulos exibidos
@@ -82,8 +88,33 @@ enum MeioPagamento {
   DEBITO
 }
 
+// Quem divide os mesmos dados (M49, Design §39). Toda tabela de dados tem
+// `familiaId`, e os vínculos entre elas são chaves compostas: o banco recusa um
+// lançamento que aponte para a conta de outra família. É para isso que existem
+// os `@@unique([id, familiaId])`.
+//
+// O `@default` das colunas é temporário: mantém a versão anterior gravando
+// durante o deploy, e sai na Task 185 (Design §39.3).
+model Familia {
+  id       String   @id @default(cuid())
+  nome     String
+  criadoEm DateTime @default(now())
+
+  usuarios      Usuario[]
+  contas        Conta[]
+  categorias    Categoria[]
+  transacoes    Transacao[]
+  valoresPadrao ValorPadrao[]
+  consolidacoes ConsolidacaoValorPadrao[]
+  ativos        Ativo[]
+  movimentos    MovimentoInvestimento[]
+  liquidacoes   LiquidacaoAtivo[]
+}
+
 model Usuario {
   id        String   @id @default(cuid())
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
   nome      String
   email     String   @unique
   senhaHash String
@@ -95,10 +126,14 @@ model Usuario {
   valoresPadrao ValorPadrao[]
   ativos        Ativo[]
   movimentos    MovimentoInvestimento[]
+
+  @@index([familiaId])
 }
 
 model Conta {
   id        String    @id @default(cuid())
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario   @relation(fields: [usuarioId], references: [id])
   nome      String
@@ -120,10 +155,15 @@ model Conta {
 
   // Receitas padrão que caem nesta conta (M48) — só CONTA_CORRENTE.
   valoresPadrao ValorPadrao[]
+
+  @@unique([id, familiaId])
+  @@index([familiaId])
 }
 
 model Transacao {
   id        String  @id @default(cuid())
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
 
@@ -137,10 +177,10 @@ model Transacao {
   categoriaId String?
   // onDelete: Restrict — a regra "não exclui categoria em uso" (Design §18.3)
   // é checada na Server Action, mas a FK é a garantia final.
-  categoria   Categoria? @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  categoria   Categoria? @relation(fields: [categoriaId, familiaId], references: [id, familiaId], onDelete: Restrict)
 
   contaId String
-  conta   Conta  @relation("ContaPrincipal", fields: [contaId], references: [id])
+  conta   Conta  @relation("ContaPrincipal", fields: [contaId, familiaId], references: [id, familiaId])
 
   dataCompra    DateTime
   dataEfetiva   DateTime
@@ -155,12 +195,14 @@ model Transacao {
   // Investimento
   ehInvestimento      Boolean @default(false)
   contaInvestimentoId String?
-  contaInvestimento   Conta?  @relation("ContaInvestimento", fields: [contaInvestimentoId], references: [id])
+  contaInvestimento   Conta?  @relation("ContaInvestimento", fields: [contaInvestimentoId, familiaId], references: [id, familiaId])
 
   criadoEm DateTime @default(now())
 
   consolidacao ConsolidacaoValorPadrao?
 
+  @@unique([id, familiaId])
+  @@index([familiaId])
   @@index([usuarioId])
   @@index([contaId])
   @@index([mesReferencia, anoReferencia])
@@ -170,6 +212,8 @@ model Transacao {
 
 model ValorPadrao {
   id        String  @id @default(cuid())
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
 
@@ -180,14 +224,14 @@ model ValorPadrao {
   // Obrigatória pela aplicação, não pelo banco: há receitas anteriores ao M48
   // sem ela. Vai para o lançamento que o item gera.
   categoriaId String?
-  categoria   Categoria?     @relation(fields: [categoriaId], references: [id], onDelete: Restrict)
+  categoria   Categoria?     @relation(fields: [categoriaId, familiaId], references: [id, familiaId], onDelete: Restrict)
 
   criadoEm DateTime @default(now())
 
   // Só ENTRADA (M48, Design §38.1): o que o lançamento automático precisa saber.
   // Null em despesa e em receita cadastrada antes do M48 e ainda não completada.
   contaId   String?
-  conta     Conta?  @relation(fields: [contaId], references: [id], onDelete: Restrict)
+  conta     Conta?  @relation(fields: [contaId, familiaId], references: [id, familiaId], onDelete: Restrict)
   diaDoMes  Int? // 1-31; nos meses mais curtos, o último dia
   mesInicio Int? // 1-12
   anoInicio Int?
@@ -196,6 +240,8 @@ model ValorPadrao {
 
   consolidacoes ConsolidacaoValorPadrao[]
 
+  @@unique([id, familiaId])
+  @@index([familiaId])
   @@index([usuarioId])
   @@index([categoriaId])
   @@index([contaId])
@@ -209,8 +255,10 @@ model ValorPadrao {
 // durante o deploy (Design §38.1).
 model ConsolidacaoValorPadrao {
   id            String      @id @default(cuid())
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
   valorPadraoId String
-  valorPadrao   ValorPadrao @relation(fields: [valorPadraoId], references: [id])
+  valorPadrao   ValorPadrao @relation(fields: [valorPadraoId, familiaId], references: [id, familiaId])
 
   mesReferencia Int // 1-12
   anoReferencia Int
@@ -219,10 +267,12 @@ model ConsolidacaoValorPadrao {
   // ou a receita não recebida. Quando presente, o valor vem da própria transação — sem
   // coluna `valor` aqui, pra não existir duas fontes de verdade.
   transacaoId String?    @unique
-  transacao   Transacao? @relation(fields: [transacaoId], references: [id], onDelete: Cascade)
+  transacao   Transacao? @relation(fields: [transacaoId, familiaId], references: [id, familiaId], onDelete: Cascade)
 
   criadoEm DateTime @default(now())
 
+  @@unique([transacaoId, familiaId])
+  @@index([familiaId])
   @@unique([valorPadraoId, mesReferencia, anoReferencia])
   @@index([mesReferencia, anoReferencia])
   @@map("ConsolidacaoDespesaPadrao")
@@ -235,12 +285,14 @@ model ConsolidacaoValorPadrao {
 // saiu do bolso do usuário.
 model Ativo {
   id        String  @id @default(cuid())
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
 
   // Sempre uma conta de tipo CONTA_INVESTIMENTO — regra da aplicação.
   contaId String
-  conta   Conta  @relation("AtivosDaConta", fields: [contaId], references: [id])
+  conta   Conta  @relation("AtivosDaConta", fields: [contaId, familiaId], references: [id, familiaId])
 
   mercado    MercadoAtivo    @default(RENDA_FIXA)
   estrategia EstrategiaAtivo
@@ -268,6 +320,8 @@ model Ativo {
 
   liquidacoes LiquidacaoAtivo[]
 
+  @@unique([id, familiaId])
+  @@index([familiaId])
   @@index([usuarioId])
   @@index([contaId])
   @@index([vencimento])
@@ -279,11 +333,13 @@ model Ativo {
 // vínculo com posição seria gravado e nunca lido.
 model MovimentoInvestimento {
   id        String  @id @default(cuid())
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
   usuarioId String
   usuario   Usuario @relation(fields: [usuarioId], references: [id])
 
   contaId String
-  conta   Conta  @relation("MovimentosDaConta", fields: [contaId], references: [id])
+  conta   Conta  @relation("MovimentosDaConta", fields: [contaId, familiaId], references: [id, familiaId])
 
   natureza NaturezaMovimento
   motivo   MotivoMovimento
@@ -294,6 +350,7 @@ model MovimentoInvestimento {
 
   criadoEm DateTime @default(now())
 
+  @@index([familiaId])
   @@index([usuarioId])
   @@index([contaId])
 }
@@ -308,9 +365,11 @@ model MovimentoInvestimento {
 // resgate é exato: base nova × fator(data do evento → hoje).
 model LiquidacaoAtivo {
   id      String @id @default(cuid())
+  familiaId String  @default("familia-principal")
+  familia   Familia @relation(fields: [familiaId], references: [id])
   // Cascade: uma liquidação não significa nada sem a posição.
   ativoId String
-  ativo   Ativo  @relation(fields: [ativoId], references: [id], onDelete: Cascade)
+  ativo   Ativo  @relation(fields: [ativoId, familiaId], references: [id, familiaId], onDelete: Cascade)
 
   data DateTime
 
@@ -326,6 +385,7 @@ model LiquidacaoAtivo {
 
   criadoEm DateTime @default(now())
 
+  @@index([familiaId])
   @@index([ativoId])
 }
 
