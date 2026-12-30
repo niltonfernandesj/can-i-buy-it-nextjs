@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { acessoDaPagina } from "@/lib/sessao";
 import { saldoEmConta, saldoInvestido, apenasVivas, baseAtual, dataBase } from "@/lib/investimentos";
 import {
   SERIE_DO_INDEXADOR,
@@ -8,7 +8,7 @@ import {
   valorCorrigido,
 } from "@/lib/rendimento";
 import { tributos } from "@/lib/tributos";
-import { sincronizarIndice, sincronizarProjecao, sincronizarSerie } from "@/lib/actions/investimentos";
+import { sincronizarIndice, sincronizarProjecao, sincronizarSerie } from "@/lib/series";
 import { hojeISO, paraDiaISO } from "@/lib/datas";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
 import { Patrimonio } from "./patrimonio";
@@ -158,7 +158,7 @@ async function corrigirPosicoes(vivas) {
   );
 }
 
-async function carregar() {
+async function carregar(db) {
   const [contas, contasCorrentes, ativos, aportes, resgates, movimentos] = await Promise.all([
     db.conta.findMany({ where: { tipo: "CONTA_INVESTIMENTO" }, orderBy: { nome: "asc" } }),
     // Aportar e resgatar precisam da origem/destino — a única informação de
@@ -240,7 +240,8 @@ async function carregar() {
 }
 
 export default async function InvestimentosPage() {
-  const { contas, contasCorrentes, ativos } = await carregar();
+  const { db } = await acessoDaPagina();
+  const { contas, contasCorrentes, ativos } = await carregar(db);
 
   const investido = contas.reduce((soma, c) => soma + c.investido, 0);
   const emConta = contas.reduce((soma, c) => soma + c.emConta, 0);

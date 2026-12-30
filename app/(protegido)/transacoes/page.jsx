@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { acessoDaPagina } from "@/lib/sessao";
 import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
 import { indiceDaData, indiceDoMes } from "@/lib/receita-padrao";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
@@ -16,8 +16,9 @@ function aoApagarReceita(consolidacao, hoje) {
 export const dynamic = "force-dynamic";
 
 export default async function TransacoesPage() {
+  const { db } = await acessoDaPagina();
   const hoje = new Date();
-  await lancarReceitasPendentes(hoje); // antes das consultas (Design §38.3)
+  await lancarReceitasPendentes(db, hoje); // antes das consultas (Design §38.3)
 
   const [transacoesRaw, contas, categorias] = await Promise.all([
     db.transacao.findMany({

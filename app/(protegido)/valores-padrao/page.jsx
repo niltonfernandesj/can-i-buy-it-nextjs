@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { acessoDaPagina } from "@/lib/sessao";
 import { resumirRegistros } from "@/lib/receita-padrao";
 import { ValoresPadraoClient } from "./valores-padrao-client";
 
@@ -7,6 +7,7 @@ import { ValoresPadraoClient } from "./valores-padrao-client";
 export const dynamic = "force-dynamic";
 
 export default async function ValoresPadraoPage() {
+  const { db } = await acessoDaPagina();
   const hoje = new Date();
   const [valoresPadrao, categorias, contasCorrentes, registros] = await Promise.all([
     db.valorPadrao.findMany({ orderBy: { criadoEm: "asc" }, include: { categoria: true, conta: true } }),

@@ -1,7 +1,11 @@
-import { db } from "@/lib/db";
+import { acessoDaPagina } from "@/lib/sessao";
 import { CategoriasClient } from "./categorias-client";
 
+// Gerada no build, seria a mesma para todas as famílias (Design §39.4).
+export const dynamic = "force-dynamic";
+
 export default async function CategoriasPage() {
+  const { db } = await acessoDaPagina();
   // Ordem por criadoEm (Design §18.1): preserva a posição herdada do enum,
   // que é a ordem dos chips em /lancamento. Novas entram no fim.
   const categorias = await db.categoria.findMany({

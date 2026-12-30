@@ -5,7 +5,7 @@ import {
   buscarInvestimentos,
 } from "@/lib/consolidacao";
 import { comporMes, debitoAindaEstimavel } from "@/lib/projecao";
-import { db } from "@/lib/db";
+import { acessoDaPagina } from "@/lib/sessao";
 import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
 import { montarReceitasDoMes } from "@/lib/receita-padrao";
 import { montarFaturas } from "@/lib/faturas-mes";
@@ -23,6 +23,7 @@ function comValorNumerico(transacoes) {
 }
 
 export default async function VisaoMensalPage({ searchParams }) {
+  const { db } = await acessoDaPagina();
   const atual = mesAnoAtual();
   const mesParam = Number(searchParams?.mes);
   const anoParam = Number(searchParams?.ano);
@@ -31,7 +32,7 @@ export default async function VisaoMensalPage({ searchParams }) {
   const ano = Number.isInteger(anoParam) && anoParam >= 2000 && anoParam <= 2100 ? anoParam : atual.ano;
 
   const hoje = new Date();
-  await lancarReceitasPendentes(hoje); // antes das consultas (Design §38.3)
+  await lancarReceitasPendentes(db, hoje); // antes das consultas (Design §38.3)
 
   const [
     entradas,
@@ -46,10 +47,10 @@ export default async function VisaoMensalPage({ searchParams }) {
     contasCorrentes,
     categorias,
   ] = await Promise.all([
-    buscarEntradas(mes, ano),
-    buscarSaidasDebito(mes, ano),
-    buscarSaidasCredito(mes, ano),
-    buscarInvestimentos(mes, ano),
+    buscarEntradas(db, mes, ano),
+    buscarSaidasDebito(db, mes, ano),
+    buscarSaidasCredito(db, mes, ano),
+    buscarInvestimentos(db, mes, ano),
     db.transacao.findMany({
       where: { mesReferencia: mes, anoReferencia: ano },
       include: { conta: true, categoria: true },

@@ -1,4 +1,4 @@
-import { db } from "@/lib/db";
+import { acessoDaPagina } from "@/lib/sessao";
 import { comporMes } from "@/lib/projecao";
 import { lancarReceitasPendentes } from "@/lib/lancar-receitas";
 import { Conteiner } from "@/components/visao-mensal/conteiner";
@@ -23,8 +23,9 @@ function janela12Meses(hoje) {
 }
 
 export default async function ProjecaoPage() {
+  const { db } = await acessoDaPagina();
   const hoje = new Date();
-  await lancarReceitasPendentes(hoje); // antes das consultas (Design §38.3)
+  await lancarReceitasPendentes(db, hoje); // antes das consultas (Design §38.3)
   const pares = janela12Meses(hoje);
 
   const janelaOr = pares.map(({ mesReferencia, anoReferencia }) => ({ mesReferencia, anoReferencia }));
