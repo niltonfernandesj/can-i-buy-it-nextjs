@@ -3531,8 +3531,8 @@ Limite conhecido: gravação aninhada (`create` dentro de `create`) e SQL cru n�
 - **`/usuarios`** mantém o endereço; título e item do menu viram "Famílias". Um card por família: nome com lápis, pessoas com os selos atuais e "Adicionar pessoa". A do administrador vem primeiro; as demais, por criação. Aparência atual da tela, ainda não redesenhada.
 - `criarFamilia({ nome, pessoa })` cria família, categorias e pessoa **numa transação**: e-mail repetido não deixa família vazia. `renomearFamilia(id, nome)`. `criarUsuario` passa a exigir `familiaId`. Todas abrem com `exigirAdmin()`, que passa a ler `ehAdmin` do banco.
 - As sete categorias iniciais ficam numa constante em `lib/categorias.js`, com nomes, cores e ordem da migration do M25.
-- **`trocarSenha({ atual, nova })`** age só sobre o usuário da sessão. Senha atual errada conta no limite de tentativas do §17.3. Abre numa janela a partir do menu do usuário.
-- **Login:** a busca por e-mail ignora caixa, sem alterar os e-mails gravados.
+- **`trocarSenha({ atual, nova })`** age só sobre o usuário da sessão. Senha atual errada conta no limite de tentativas do §17.3. O contador passa para `lib/tentativas.js` e fica no `globalThis`, porque o build duplica o módulo entre a rota de login e as ações. Abre numa janela a partir do menu do usuário.
+- **Login:** a busca por e-mail ignora caixa, sem alterar os e-mails gravados. O `insensitive` do Prisma vira `ILIKE`, em que `%` e `_` são curingas; por isso o resultado é comparado de novo, por igualdade.
 - Ao sair, `signOut` já recarrega a página inteira, o que descarta as telas guardadas no navegador. O QA confirma com duas famílias no mesmo aparelho.
 
 ### 39.7 Endpoint de teste do MCP

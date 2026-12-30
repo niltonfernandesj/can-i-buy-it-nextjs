@@ -2307,13 +2307,15 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ### M49 — Famílias
 
-**Status:** especificado. Requisitos §3.32, Design §39.
+**Status:** em andamento; falta a Task 185. Requisitos §3.32, Design §39.
 
 **Deploy em duas partes:** as Tasks 180 a 184 sobem juntas, e o app continua com uma família só; a 185, num push posterior, libera a criação de outras.
 
 ---
 
 **Task 180. Schema: família e chaves compostas**
+
+✅ **Concluída** — commit `c87d366`
 
 `prisma/schema.prisma` e migration. Design §39.2 e §39.3.
 
@@ -2325,6 +2327,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 **Task 181. Acesso por família e leituras**
 
+✅ **Concluída** — commit `32eed9b`
+
 `lib/familia.js`, `lib/sessao.js`, `lib/series.js`, `lib/consolidacao.js`, `lib/lancar-receitas.js` e as páginas de `app/(protegido)/`. Design §39.4 e §39.5.
 
 - Extensão, `obterAcesso`, `acessoDaPagina`, páginas e funções de leitura usando o acesso, séries fora de `lib/actions/investimentos.js`, testes da extensão e do schema.
@@ -2334,6 +2338,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 ---
 
 **Task 182. Gravações por família**
+
+✅ **Concluída** — commit `2473abb`
 
 `lib/actions/` (`transacoes.js`, `contas.js`, `categorias.js`, `valores-padrao.js`, `investimentos.js`) e `.eslintrc.json`. Design §39.4 e §39.5.
 
@@ -2345,6 +2351,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 **Task 183. Trocar a própria senha e login sem diferenciar caixa**
 
+✅ **Concluída** — commit `8727cfd`
+
 `lib/actions/usuarios.js`, `lib/auth.js`, `components/navegacao/menu-usuario.jsx` e a janela nova. Requisitos §3.32.3, Design §39.6.
 
 - "Trocar senha" no menu, para todos, e e-mail sem diferença de maiúsculas no login.
@@ -2354,6 +2362,8 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 ---
 
 **Task 184. Remover o endpoint de teste do MCP**
+
+✅ **Concluída** — commit `9dd5c23`
 
 `app/api/mcp-teste/route.js` e `middleware.js`. Design §39.7.
 
