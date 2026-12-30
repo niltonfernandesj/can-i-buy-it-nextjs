@@ -1456,31 +1456,36 @@ Era o cartão padrão da biblioteca de componentes, sem nome, ícone nem mascote
 - **Formulário:** Email, Senha com botão de mostrar e ocultar, "Entrar" e "Esqueceu a senha? Fale com o administrador."
 - **Erro:** "Email ou senha inválidos." abaixo dos campos, que ficam marcados e mantêm o que foi digitado.
 
-### 3.36 Especificação — Primeiro acesso (M53)
+### 3.36 Especificação — Primeiro acesso (M53, revisado no M54)
 
 Quem recebe um acesso cai hoje numa Visão mensal zerada, sem indicação de por onde começar. E continua com a senha que o administrador criou, porque nada pede a troca.
 
 #### 3.36.1 O assistente
 
-Abre no lugar do app até ser concluído, com o visual da tela de login (§3.35). São quatro etapas depois da abertura:
+Abre no lugar do app até ser concluído, com o visual da tela de login (§3.35). São cinco etapas depois da abertura:
 
 | Etapa | Título | O que pede | Pode pular? |
 |---|---|---|---|
-| Abertura | "Oi, {nome}!" | Nada: lista as quatro etapas | |
+| Abertura | "Oi, {nome}!" | Nada: lista as cinco etapas | |
 | 1. Senha | "Crie a sua senha" | Nova senha e repetição | Não |
-| 2. Conta | "Onde cai o seu dinheiro?" | Nome da conta corrente. Opcional: um cartão, com fechamento e vencimento | Não |
-| 3. Receita | "Você tem alguma receita recorrente?" | O que é ("Salário" já preenchido), valor e dia | "Fazer depois" |
-| 4. Gastos | "Você tem gastos recorrentes?" | Um ou mais gastos no débito, Pix ou dinheiro, com nome e valor | "Fazer depois" |
+| 2. Conta | "Onde cai o seu dinheiro?" | Nome da conta corrente | Não |
+| 3. Cartão | "Você usa cartão de crédito?" | Nome do cartão, dia de fechamento e dia de vencimento | "Não uso cartão" |
+| 4. Receita | "Você tem alguma receita recorrente?" | O que é ("Salário" já preenchido), valor e dia | "Fazer depois" |
+| 5. Gastos | "Você tem gastos recorrentes?" | Um ou mais gastos, com nome e valor. Quem cadastrou cartão escolhe também débito ou crédito em cada um | "Fazer depois" |
 
-- A abertura lista: "Criar a sua senha", "Cadastrar sua primeira conta bancária", "Cadastrar seus rendimentos recorrentes" e "Cadastrar seus gastos recorrentes".
+- A abertura diz "Antes, cinco coisas rápidas:" e lista: "Criar a sua senha", "Cadastrar sua primeira conta bancária", "Cadastrar seu cartão de crédito, se usar", "Cadastrar seus rendimentos recorrentes" e "Cadastrar seus gastos recorrentes".
 - **Senha:** mínimo de 6 caracteres e diferente da que a pessoa recebeu. A provisória não é pedida de novo.
-- **Gastos:** Aluguel, Condomínio, Energia, Água, Internet e Escola são sugestões de um toque; "Outro" abre uma linha em branco.
+- **Conta:** a frase é "Cadastre aqui embaixo a conta corrente que você usa no seu dia a dia."; no computador, onde o campo fica à direita, "aqui ao lado".
+- **Cartão:** a frase é "O fechamento define em que fatura cai cada compra." Continuar sem nome mostra "Dê um nome para o cartão ou toque em “Não uso cartão”." O rodapé avisa: "Dá para cadastrar depois, em Contas."
+- **Gastos:** as sugestões de um toque são Aluguel, Condomínio, Energia, Água, Internet, Streaming, Academia e Escola; "Outro" abre uma linha em branco.
+- **Débito ou crédito:** é uma lista só, e cada gasto tem a sua escolha. Começa em Débito, menos Streaming e Academia, que começam em Crédito. A frase é "Os de todo mês, no débito ou no crédito."
+- **Sem cartão, a escolha não aparece**, todos os gastos são no débito e a frase é "Os de todo mês, no débito, Pix ou dinheiro." Quem volta e diz que não usa cartão tem os gastos no crédito passados para débito.
 - **Avisos:** "Você pode alterar ou cadastrar outras receitas recorrentes depois." e o equivalente para gastos.
 - **Voltar** em todas as etapas, sem perder o que foi preenchido. De volta à senha, a tela diz que ela já está criada e só a troca se a pessoa preencher de novo.
 - Quem fecha o app no meio **retoma de onde parou**, em qualquer aparelho.
 - Conta, cartão, receita e gastos só passam a existir no fim, todos juntos. No "Tudo pronto!", a Visão mensal abre com o disponível calculado.
-- **Categorias preenchidas pelo app**, e editáveis depois em Valores padrão: Salário para a receita; Moradia para aluguel, condomínio, energia, água e internet; Outros para o restante.
-- A receita vale a partir do mês atual, sem data de fim (§3.31). Os gastos são despesas padrão no débito (§3.9).
+- **Categorias preenchidas pelo app**, e editáveis depois em Valores padrão: Salário para a receita; Moradia para aluguel, condomínio, energia, água e internet; Lazer para streaming; Saúde para academia; Outros para o restante.
+- A receita vale a partir do mês atual, sem data de fim (§3.31). Os gastos são despesas padrão, no débito (§3.9) ou no crédito (§3.5).
 
 #### 3.36.2 Quem entra numa família que já usa o app
 
@@ -1494,13 +1499,25 @@ Se a família já tem alguma conta, a pessoa vê só a abertura, que diz o nome 
 
 #### 3.36.4 Primeiros passos
 
-Bloco na Visão mensal do mês atual, abaixo do disponível, para quem passou pelo assistente completo.
+Bloco para quem passou pelo assistente completo, nas três telas do menu principal: na Visão mensal, em qualquer mês, abaixo do disponível; em Projeção e Investimentos, no topo.
 
-- Mostra **só o que falta**, com a contagem no cabeçalho ("4 de 6"). A conta já entra como feita.
-- Itens: rendimentos recorrentes, cartão de crédito, gastos recorrentes, primeiro gasto e, no celular, app na tela inicial. Cada um leva à tela onde se faz; o último abre as instruções do aparelho.
+- Mostra **tudo, com o que já foi feito marcado**, e a contagem de feitos no cabeçalho ("2 de 5").
+
+| Item | Enquanto falta | Depois de feito |
+|---|---|---|
+| Conta | (nasce feito, no assistente) | "Conta bancária" |
+| Receita | "Cadastrar seus rendimentos recorrentes" | "Rendimentos recorrentes" |
+| Gastos | "Cadastrar seus gastos recorrentes" | "Gastos recorrentes" |
+| Lançamento | "Lançar o primeiro gasto" | "Primeiro gasto lançado" |
+| Tela inicial, só no celular | "Colocar o app na tela inicial" | "App na tela inicial" |
+
+- O que falta leva à tela onde se faz; o último abre as instruções do aparelho. O que está feito não é tocável.
 - Cada item se marca sozinho, pelo que a família já tem cadastrado.
-- Some ao completar ou em **"Dispensar"**, e não volta.
-- Enquanto faltar a receita, a linha abaixo do disponível diz "Falta dizer quanto entra no mês".
+- **Cartão de crédito não é tarefa:** há quem não use.
+- **App na tela inicial** fica feito na primeira vez que a pessoa abre o app pelo ícone, e daí em diante aparece feito também no navegador.
+- **Recolhe** ao tocar no cabeçalho, que continua mostrando título e contagem. A escolha vale nas três telas e é lembrada no aparelho.
+- **Não some sozinho.** Com tudo feito, mostra "Tudo pronto!", "Agora é só lançar os gastos do dia a dia." e o botão "Fechar". Antes disso, o botão é "Dispensar". Os dois retiram o bloco de vez, em todos os aparelhos.
+- Enquanto faltar a receita, a linha abaixo do disponível diz "Falta dizer quanto entra no mês", no mês atual e nos seguintes.
 
 #### 3.36.5 Quem já usa o app
 
@@ -1509,8 +1526,15 @@ Nada muda: não vê o assistente nem os primeiros passos, e a senha atual não �
 #### 3.36.6 Fora do escopo
 
 - Tutorial das telas, cadastro de investimentos no assistente e rever o assistente depois de concluído.
-- Gastos recorrentes no crédito: ficam em Valores padrão.
 - Envio do acesso por e-mail e "esqueci a senha" (§3.32.4).
+
+#### 3.36.7 Lançamento sem conta cadastrada (M54)
+
+Vale para todos, e não só no primeiro acesso.
+
+- Sem nenhuma conta do meio escolhido, o lugar da conta mostra "Você ainda não cadastrou um cartão de crédito." com o link **"Cadastrar cartão"**, ou "Você ainda não cadastrou uma conta corrente." com **"Cadastrar conta"**. "Lançar" fica desabilitado.
+- O link abre Contas com o formulário certo já aberto. Ao criar, a pessoa volta ao Lançamento com a conta nova escolhida; ao cancelar, também volta.
+- Para quem não tem cartão, o Lançamento abre em **Débito**. Para os demais, continua abrindo em Crédito.
 
 ## 4. Requisitos não funcionais
 
@@ -1777,7 +1801,13 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Concluído o assistente, a Visão mensal mostra o disponível com a receita e os gastos informados.
 - [ ] Pular receita e gastos leva à Visão mensal, e os dois aparecem em Primeiros passos.
 - [ ] Quem entra numa família com contas vê só a abertura e a senha.
-- [ ] Primeiros passos marca cada item sozinho, some ao completar e não volta depois de dispensado.
+- [ ] Quem diz que não usa cartão chega ao fim sem cartão e sem nenhum gasto no crédito, mesmo que tenha voltado para mudar a resposta.
+- [ ] Um gasto recorrente no crédito informado no assistente entra no previsto da fatura, e não em Saídas no débito.
+- [ ] Primeiros passos aparece nas três telas do menu principal, com os itens feitos marcados, e a contagem é a de feitos.
+- [ ] Recolher Primeiros passos numa tela o mantém recolhido nas outras e ao abrir o app de novo.
+- [ ] Primeiros passos só sai ao tocar em "Fechar" ou "Dispensar", e não volta.
+- [ ] Depois de aberto uma vez pelo ícone, o app mostra a tarefa da tela inicial como feita também no navegador do celular.
+- [ ] Sem cartão, o Lançamento abre em Débito; escolher Crédito leva ao cadastro do cartão e traz de volta com ele escolhido.
 - [ ] Quem já usava o app antes do M53 não vê nada disso.
 
 ## 7. Perguntas em aberto / decisões futuras

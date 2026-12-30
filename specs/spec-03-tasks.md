@@ -2500,6 +2500,42 @@ Requisitos §3.36, Design §43. As tasks sobem juntas ou em ordem: a 191 e a 192
 
 ---
 
+### M54 — Ajustes do primeiro acesso
+
+Requisitos §3.36, Design §43. Ajustes pedidos depois do primeiro uso do M53. As três tasks são independentes e só a 196 tem migration.
+
+---
+
+**Task 195. Assistente: cartão em etapa própria e gastos no crédito**
+
+`lib/primeiro-acesso.js` e testes, `lib/actions/primeiro-acesso.js` e `app/(assistente)/primeiro-acesso/`. Requisitos §3.36.1, Design §43.2, §43.3 e §43.5.
+
+- Texto novo da conta, etapa do cartão com "Não uso cartão", escolha de débito ou crédito por gasto, e Streaming e Academia nas sugestões.
+
+*(Checkpoint: os dois caminhos completos, com e sem cartão, conferidos no banco: tipo, meio, categoria e valor de cada gasto. Com cartão, o gasto no crédito entra no previsto da fatura. Voltar e trocar para "Não uso cartão" passa os gastos para débito, inclusive chamando a ação direto com um gasto no crédito. Continuar sem nome e com dia inválido mostram o erro no campo. Fechar e reabrir em cada etapa retoma nela. Senha provisória e família já em uso como antes. A 320, 390 e 1280 px, em Chromium e WebKit.)*
+
+---
+
+**Task 196. Primeiros passos nas três telas**
+
+`prisma/schema.prisma` e migration, `components/primeiros-passos/`, páginas de Visão mensal, Projeção e Investimentos, e `lib/actions/primeiro-acesso.js`. Requisitos §3.36.4, Design §43.1 e §43.6.
+
+- Itens feitos visíveis e contados, bloco recolhível, cartão fora da lista, instalação gravada na conta da pessoa e "Fechar" ao completar.
+
+*(Checkpoint: migration numa cópia do banco local, com as demais colunas idênticas e a versão anterior lendo e gravando depois dela. Cada item marcado ao ser feito e a contagem certa nas três telas, em meses passados e futuros, sem piscar na troca de mês. Recolhido numa tela, recolhido nas outras e depois de recarregar, já no HTML do servidor. Aberto como instalado no celular, grava uma vez e aparece feito no navegador; no computador, não grava. Completar não retira o bloco; "Fechar" e "Dispensar" retiram das três telas e de outro aparelho. Quem já usava o app não vê o bloco, e as páginas dele não fazem consultas a mais. A 390 e 1280 px, em Chromium e WebKit.)*
+
+---
+
+**Task 197. Lançamento sem conta cadastrada**
+
+`app/(protegido)/lancamento/`, `app/(protegido)/contas/` e `lib/actions/contas.js`. Requisitos §3.36.7, Design §43.7.
+
+- Aviso com link para o cadastro, volta com a conta escolhida, e Débito como início para quem não tem cartão.
+
+*(Checkpoint: sem cartão, abre em Débito; em Crédito, o aviso aparece e "Lançar" fica desabilitado. Ida e volta com cartão e com conta corrente, criando e cancelando, e um lançamento gravado na conta nova. Entrada e investimento com o mesmo aviso. `nova` e `conta` inválidos ignorados, inclusive o id de uma conta de outra família. Com contas dos dois tipos, Lançamento e Contas como hoje. A 390 e 1280 px, em Chromium e WebKit.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |
@@ -2557,3 +2593,4 @@ Requisitos §3.36, Design §43. As tasks sobem juntas ou em ordem: a 191 e a 192
 | M51 | Escopo item 7 revisado — a troca de mês na Visão mensal responde no toque, com esqueleto enquanto os dados chegam (spec-01 §3.34) |
 | M52 | Escopo item 1 revisado — tela de login com a identidade do app: duas metades, mascote do ícone, mostrar senha e orientação para quem a esqueceu (spec-01 §3.35) |
 | M53 | Requisitos §3.32 e Escopo item 1 revisados — primeiro acesso: senha própria obrigatória, assistente para conta, receita e gastos recorrentes, e lista de primeiros passos (spec-01 §3.36) |
+| M54 | Requisitos §3.36 revisado — cartão em etapa própria e gastos no crédito no assistente, Primeiros passos nas três telas do menu, e Lançamento que leva ao cadastro da conta que falta |

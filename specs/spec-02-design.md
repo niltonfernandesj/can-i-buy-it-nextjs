@@ -510,7 +510,7 @@ Tela principal de acompanhamento financeiro mensal. Ver detalhamento completo na
 Tela única de consulta e gestão: listagem, busca/filtros e ações de editar/apagar. Sem subpáginas por tipo de transação no MVP. Sem mudanças em relação à seção 7 já existente.
 
 #### 8.2.3 Contas (`/contas`)
-Tela única mostrando todas as contas simultaneamente, agrupadas visualmente por tipo: Contas correntes, Cartões de crédito, Contas de investimento.
+Tela única mostrando todas as contas simultaneamente, agrupadas visualmente por tipo: Contas correntes, Cartões de crédito, Contas de investimento. Pode abrir com um formulário já aberto, vinda do Lançamento (M54, §43.7).
 
 **Criação de conta original — wizard de 2 etapas, implementado e depois revisto:** a versão original desta seção especificava um botão único "+ Nova conta" no topo da página, abrindo um `Dialog` em 2 etapas (1. escolher o tipo; 2. formulário específico) — implementado como tal (`NovaContaDialog`). A Task 75 revisa esse fluxo (ver abaixo), a pedido do usuário, visando consistência com a tela de Valores padrão (§15.4).
 
@@ -538,7 +538,7 @@ Motivação: o uso mais comum não é um lançamento isolado, é uma **sequênci
 
 **Sem mudança em Server Action (M27).** `criarTransacao`/`validarTransacao` já aceitam `tipo: ENTRADA` com conta de cartão, e `calcularReferencia` já roteia qualquer transação de cartão por `calcularFatura` (§4) — o estorno cai na fatura pela própria data, como uma compra. As travas existentes seguem valendo sem ajuste: `ehInvestimento` continua exigindo conta corrente (um estorno nunca vira aporte/resgate) e `criarTransacaoParcelada` continua exclusiva de `SAIDA` em cartão. A task de UI é de apresentação; o QA é que precisa **confirmar no banco** que a linha nasce com `tipo: ENTRADA`, `contaId` do cartão e o `mesReferencia` da fatura correta.
 
-**Conta — chips em vez de `Select` (Task 85):** filtrados pelo Meio selecionado; trocar o Meio já pré-seleciona o primeiro chip visível, sem deixar o campo vazio. Rótulo do campo vira **"Conta de origem"** quando Tipo = Investimento (Task 86) — em qualquer outro Tipo, continua "Conta".
+**Conta — chips em vez de `Select` (Task 85):** filtrados pelo Meio selecionado; trocar o Meio já pré-seleciona o primeiro chip visível, sem deixar o campo vazio. Sem conta daquele Meio, um aviso leva ao cadastro (M54, §43.7). Rótulo do campo vira **"Conta de origem"** quando Tipo = Investimento (Task 86) — em qualquer outro Tipo, continua "Conta".
 
 **Investimento — Tipo próprio, não mais checkbox (revisado — Task 86):** hoje é uma marcação secundária ("É investimento") dentro de um bloco condicional sob Saída + Débito, fácil de passar despercebida. Passa a ser a terceira opção do toggle de Tipo. Ao selecioná-la:
 - Meio força Débito (acima).
@@ -3656,11 +3656,11 @@ Tudo em `app/(auth)/login/`: `page.jsx`, `login.module.css` e três imagens. **A
 
 ---
 
-## 43. Primeiro acesso (M53)
+## 43. Primeiro acesso (M53, revisado no M54)
 
 Resolve a §3.36 dos Requisitos.
 
-**Mock normativo:** https://claude.ai/artifact/4frnHKozRZsAHjn1HDr1MS, versão de referência `1798650832-ca6c`: textos, ordem e aparência das etapas e do bloco Primeiros passos. A Visão mensal em volta é simplificada e não vale como referência.
+**Mock normativo:** https://claude.ai/artifact/4frnHKozRZsAHjn1HDr1MS, versão de referência `1798667554-7b28`: textos, ordem e aparência das etapas, do bloco Primeiros passos e do aviso do Lançamento. Visão mensal, Projeção, Investimentos e Contas são simplificadas nele: valem só a posição do bloco e o caminho até o cadastro.
 
 ### 43.1 Schema
 
@@ -3670,10 +3670,13 @@ model Usuario {
   assistenteRascunho    Json?     // o que foi preenchido até aqui; nunca a senha
   assistenteConcluidoEm DateTime? // null = ainda precisa do assistente
   passosDispensadosEm   DateTime? // null = mostra Primeiros passos
+  appInstaladoEm        DateTime? // M54: primeira abertura pelo ícone, no celular
 }
 ```
 
 A migration grava a data atual em `assistenteConcluidoEm` e `passosDispensadosEm` de quem já existe. Vai num deploy só: a versão anterior ignora as colunas novas. Uma pessoa criada por ela durante o build veria o assistente, o que está certo.
+
+`appInstaladoEm` vem numa segunda migration (M54), que só acrescenta a coluna vazia.
 
 ### 43.2 Quem é levado ao assistente
 
@@ -3685,7 +3688,7 @@ A migration grava a data atual em `assistenteConcluidoEm` e `passosDispensadosEm
 
 | Situação | Etapas |
 |---|---|
-| Assistente pendente, família sem conta | Abertura, senha, conta, receita, gastos |
+| Assistente pendente, família sem conta | Abertura, senha, conta, cartão, receita, gastos |
 | Assistente pendente, família com conta | Abertura e senha |
 | Assistente concluído, senha provisória | Só a senha |
 
@@ -3694,8 +3697,9 @@ A migration grava a data atual em `assistenteConcluidoEm` e `passosDispensadosEm
 `lib/actions/primeiro-acesso.js`:
 
 - **`criarSenha({ nova })`** não pede a atual, e por isso só é aceita com `senhaProvisoria` ou assistente pendente. Fora disso, vale `trocarSenha` (§39.6): sem a restrição, uma sessão aberta num aparelho alheio trocaria a senha. Recusa a mesma senha já gravada. Marca `senhaProvisoria = false`.
-- **`salvarRascunho(dados)`** a cada etapa: `{ etapa, conta, cartao, receita, gastos }`. Guarda só os campos conhecidos, com limite de tamanho e de 30 gastos.
-- **`concluirAssistente(dados)`** valida tudo de novo e, numa transação, cria conta, cartão, receita e gastos, limpa o rascunho e grava `assistenteConcluidoEm`. A transação começa marcando a conclusão com `updateMany` onde ela ainda é nula: um segundo toque não altera linha nenhuma e não cria nada. Com a família já em uso, só conclui, e grava também `passosDispensadosEm`.
+- **`salvarRascunho(dados)`** a cada etapa: `{ etapa, conta, cartao, receita, gastos }`. Guarda só os campos conhecidos, com limite de tamanho e de 30 gastos. Cada gasto é `{ nome, valor, meio }`, com `meio` em `DEBITO` ou `CREDITO`.
+- **`cartao.usa`** vira `true` ao continuar na etapa do cartão e `false` em "Não uso cartão". Com `false`, `limparRascunho` passa todos os gastos para `DEBITO`: a mesma função roda na tela e no servidor, e nenhum gasto no crédito sobra sem cartão.
+- **`concluirAssistente(dados)`** valida tudo de novo e, numa transação, cria conta, cartão, receita e gastos (despesa padrão com o `meio` escolhido), limpa o rascunho e grava `assistenteConcluidoEm`. A transação começa marcando a conclusão com `updateMany` onde ela ainda é nula: um segundo toque não altera linha nenhuma e não cria nada. Com a família já em uso, só conclui, e grava também `passosDispensadosEm`.
 
 **Por que rascunho, e não gravar a cada etapa:** voltar teria de editar ou apagar o que já foi criado, e quem parasse no meio deixaria a família com dados pela metade.
 
@@ -3711,15 +3715,30 @@ A migration grava a data atual em `assistenteConcluidoEm` e `passosDispensadosEm
 
 - A área verde do login (fundo, textura, mascote, olhos e pulo) vira **`components/painel-marca/`**, com as três imagens do §42.1, e o login passa a usá-la sem mudar de aparência. `scripts/gera-icones.mjs` grava no endereço novo.
 - **Celular:** mascote de 128 px nas etapas e 210 na abertura e no fim; com um campo em foco, 52 px e sem a frase. **A partir de 768 px:** duas metades, mascote de até 300 px.
-- Barra de progresso de quatro partes acima do título, ausente quando só há a senha. Voltar em círculo de 44 px, no canto da área verde.
+- Barra de progresso de cinco partes acima do título, ausente quando só há a senha. Voltar em círculo de 44 px, no canto da área verde.
 - O mascote pula uma vez a cada etapa e sem parar no "Tudo pronto!", que dura 1,7 s. Fecha os olhos com um campo de senha oculto em foco.
 - Ao trocar de etapa, o foco vai para o título, para o leitor de tela anunciá-la. O erro aparece junto dos campos e some quando a pessoa corrige.
 - Campos de 52 px e valor com `CampoValor`.
+- Na etapa da conta, "aqui embaixo" e "aqui ao lado" são trocados por CSS em 768 px: o servidor não conhece a largura.
+- Com cartão, cada gasto ocupa duas linhas: nome e remover; valor e a escolha Débito | Crédito. Sem cartão, uma.
 
 ### 43.6 Primeiros passos
 
-- `components/visao-mensal/primeiros-passos.jsx`, com o `Bloco` do §32.6 e o texto "N de M" em `resumo`. Só no mês atual.
-- A página só consulta quando `passosDispensadosEm` é nulo: existe receita padrão, cartão, despesa padrão e lançamento de saída que não seja investimento.
-- Destinos: `/valores-padrao`, `/contas` e `/lancamento`.
-- **App na tela inicial:** só abaixo de 768 px. Feito quando o app está aberto como instalado (`display-mode: standalone` ou `navigator.standalone`). O navegador não sabe se o app foi instalado, então ali o item continua até ser dispensado. Abre uma `Janela` com o passo a passo do iPhone ou do Android.
-- `dispensarPassos()` grava a data ao tocar em "Dispensar" e também quando tudo está feito **no app instalado**. No computador, onde o último item não aparece, o bloco só deixa de ser mostrado.
+- **`components/primeiros-passos/`**, saindo de `components/visao-mensal/` porque agora serve a três páginas. `carregarPassos(acesso)` é a função de servidor comum a elas: devolve `null` sem consultar nada quando `passosDispensadosEm` existe e, no contrário, verifica se há receita padrão, despesa padrão e lançamento de saída que não seja investimento.
+- **Posição na Visão mensal:** fora da div com chave por mês, para não ser remontado a cada troca (§41). Em Projeção e Investimentos, primeiro bloco da página.
+- **Cabeçalho:** o do `Bloco` (§32.6), como botão com `aria-expanded`, contagem e `Seta`.
+- **Recolhido:** cookie `passos_recolhidos`, de um ano. O servidor o lê e já entrega o bloco no estado certo, sem piscar. No cliente, um valor comum às três telas, lido com `useSyncExternalStore`: o Next pode mostrar uma tela guardada de até 30 s antes, com o estado antigo.
+- **Contagem:** cinco itens abaixo de 768 px e quatro a partir daí, os dois números no HTML e a escolha por CSS.
+- Destinos: `/valores-padrao` e `/lancamento`.
+- **App na tela inicial:** ao abrir como instalado (`display-mode: standalone` ou `navigator.standalone`) abaixo de 768 px, o bloco chama `registrarInstalacao()`, que grava `appInstaladoEm` com `updateMany` onde ele é nulo. O navegador não informa se há um ícone na tela inicial, só se foi aberto por ele. Quem instalar e continuar no navegador vê o item pendente até abrir pelo ícone. As instruções abrem numa `Janela`, para iPhone ou Android.
+- **`dispensarPassos()`** serve a "Dispensar" e a "Fechar" e revalida as três páginas. Nada é dispensado sem um toque. "Fechar" no computador, com quatro de quatro, também retira o bloco do celular, onde faltaria só a tela inicial.
+- **"Falta dizer quanto entra no mês"** passa a valer do mês atual em diante. Meses passados ficam como estão: a receita padrão não os alcança (§38).
+
+### 43.7 Lançamento sem conta (M54)
+
+- **Meio inicial:** `CREDITO` se houver algum cartão; senão, `DEBITO`.
+- **Aviso:** quando `contasDoMeio(form.meio)` está vazio, no lugar dos chips de Conta. Vale para saída, entrada e a conta de origem do investimento. "Lançar" fica desabilitado.
+- **Ida:** `/contas?nova=cartao` ou `/contas?nova=corrente`. A página aceita só esses dois valores e passa o tipo a `ContasClient`, que começa com aquele formulário aberto. Qualquer outro é ignorado.
+- **Volta:** `criarConta` passa a devolver também o `id`. Com `nova` na URL, criar leva a `/lancamento?conta=<id>` e cancelar, a `/lancamento`, sempre com `router.replace`: o Voltar do aparelho não reabre o formulário. Sem `nova`, Contas funciona como hoje.
+- **Conta escolhida:** `/lancamento` procura o `id` entre as contas que já carregou da família, e o meio vem do tipo dela. Um `id` desconhecido, ou de conta de investimento, é ignorado.
+- O que já estava preenchido no Lançamento não é guardado na ida ao cadastro.
