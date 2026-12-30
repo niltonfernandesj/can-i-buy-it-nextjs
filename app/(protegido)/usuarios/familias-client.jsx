@@ -21,11 +21,23 @@ import {
 } from "@/components/ui/dialog";
 import { useEnvio } from "../investimentos/usar-envio";
 
-function Campo({ id, rotulo, onMudar, ...props }) {
+const NOTA_PROVISORIA = "Provisória: a pessoa cria a própria senha ao entrar.";
+
+function Campo({ id, rotulo, onMudar, nota, ...props }) {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>{rotulo}</Label>
-      <Input id={id} onChange={(e) => onMudar(e.target.value)} {...props} />
+      <Input
+        id={id}
+        onChange={(e) => onMudar(e.target.value)}
+        aria-describedby={nota && `${id}-nota`}
+        {...props}
+      />
+      {nota && (
+        <p id={`${id}-nota`} className="text-[13px] text-texto-secundario">
+          {nota}
+        </p>
+      )}
     </div>
   );
 }
@@ -53,7 +65,7 @@ function CamposPessoa({ pessoa, onMudar }) {
       />
       <Campo
         id="pessoa-senha"
-        rotulo="Senha provisória (mínimo de 6 caracteres)"
+        rotulo="Senha (mínimo de 6 caracteres)"
         type="password"
         required
         minLength={6}
@@ -61,6 +73,7 @@ function CamposPessoa({ pessoa, onMudar }) {
         autoComplete="new-password"
         value={pessoa.senha}
         onMudar={mudar("senha")}
+        nota={NOTA_PROVISORIA}
       />
     </>
   );
@@ -72,8 +85,7 @@ function Aviso({ familia }) {
       <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
       <p className="min-w-0 [overflow-wrap:anywhere]">
         Esta pessoa vai ver e editar todos os dados da família{" "}
-        {familia ? <strong>{familia}</strong> : "nova"}, e nada das outras. Peça para ela trocar a
-        senha no menu do usuário.
+        {familia ? <strong>{familia}</strong> : "nova"}, e nada das outras.
       </p>
     </div>
   );
@@ -165,7 +177,7 @@ function RenomearFamilia({ familia, onFechar }) {
   );
 }
 
-function EditarPessoa({ pessoa, onFechar }) {
+function EditarPessoa({ pessoa, ehVoce, onFechar }) {
   const [nome, setNome] = useState(pessoa.nome);
   const [senha, setSenha] = useState("");
 
@@ -187,6 +199,7 @@ function EditarPessoa({ pessoa, onFechar }) {
         placeholder="Em branco, mantém a atual"
         value={senha}
         onMudar={setSenha}
+        nota={ehVoce ? undefined : NOTA_PROVISORIA}
       />
     </Formulario>
   );
@@ -264,7 +277,9 @@ export function FamiliasClient({ familias, usuarioAtualId }) {
                   key={pessoa.id}
                   pessoa={pessoa}
                   ehVoce={pessoa.id === usuarioAtualId}
-                  onEditar={() => abrir({ tipo: "editarPessoa", pessoa })}
+                  onEditar={() =>
+                    abrir({ tipo: "editarPessoa", pessoa, ehVoce: pessoa.id === usuarioAtualId })
+                  }
                 />
               ))}
             </div>

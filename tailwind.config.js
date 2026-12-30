@@ -79,6 +79,7 @@ module.exports = {
   			'primary-hover': 'var(--primary-hover)',
   			'destructive-hover': 'var(--destructive-hover)',
   			'linha-hover': 'var(--linha-hover)',
+  			'chave-ligada': 'var(--chave-ligada)',
   			'vidro-item': 'var(--vidro-item)',
   			'vidro-marcado': 'var(--vidro-marcado)',
   			esqueleto: 'var(--esqueleto)',

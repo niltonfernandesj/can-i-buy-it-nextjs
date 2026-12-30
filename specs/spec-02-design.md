@@ -3677,8 +3677,10 @@ A migration grava a data atual em `assistenteConcluidoEm` e `passosDispensadosEm
 
 ### 43.2 Quem é levado ao assistente
 
-- `obterAcesso()` passa a trazer os campos novos. `acessoDaPagina()` redireciona para **`/primeiro-acesso`** se `senhaProvisoria` ou se `assistenteConcluidoEm` for nulo. Toda página protegida já passa por ela, então o ponto é um só.
+- `obterAcesso()` passa a trazer os campos novos. `acessoDaPagina()` redireciona para **`/primeiro-acesso`** se `senhaProvisoria` ou se `assistenteConcluidoEm` for nulo. Toda página protegida já passa por ela.
+- **O layout de `(protegido)` também a chama.** Na página, a conferência vem depois do esqueleto: o desvio chega com a tela já começada e, no WebKit, o Next quebra (erro 310 do React). No layout, ele é um redirecionamento comum. O `cache` de `obterAcesso()` evita a segunda consulta.
 - A página fica em `app/(assistente)/primeiro-acesso/`, fora de `(protegido)`: sem menus nem puxar para atualizar. O middleware já exige sessão nela. Usa `obterAcesso()` direto e, sem nada pendente, redireciona para a Visão mensal.
+- **O login abre `/primeiro-acesso`**, e não a Visão mensal. Ela tem esqueleto (§41), que apareceria com os menus antes do desvio. Quem não tem nada pendente é mandado dali para a Visão mensal, ainda no servidor.
 - **É um caminho, não uma barreira de segurança:** as Server Actions não recusam quem ainda não concluiu. A pessoa já está autenticada e só alcança os dados da própria família.
 
 | Situação | Etapas |

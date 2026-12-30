@@ -1,8 +1,14 @@
 import { MenusCelular } from "@/components/navegacao/menus-celular";
 import { NavegacaoPrincipal } from "@/components/navegacao/navegacao-principal";
 import { AtualizarAoPuxar } from "@/components/atualizar-ao-puxar";
+import { acessoDaPagina } from "@/lib/sessao";
 
-export default function ProtegidoLayout({ children }) {
+export default async function ProtegidoLayout({ children }) {
+  // As páginas também conferem, mas depois do esqueleto: o desvio para o primeiro
+  // acesso chegaria no meio da tela, e no iPhone o Next quebra (Design §43.2). A
+  // consulta é a mesma da página, feita uma vez só.
+  await acessoDaPagina();
+
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <NavegacaoPrincipal />

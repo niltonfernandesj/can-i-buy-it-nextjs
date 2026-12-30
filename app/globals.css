@@ -91,6 +91,7 @@ body {
     --primary-hover: #D9E3DD;
     --destructive-hover: #A81C1C;
     --linha-hover: rgba(255, 255, 255, 0.045);
+    --chave-ligada: #2E9E5B;
     --esqueleto: rgba(241, 246, 243, 0.14);
     /* Menus do celular (M50, Design §40.3): o vidro, o menu aberto, o item da
        tela atual e o botão do topo marcado. */
