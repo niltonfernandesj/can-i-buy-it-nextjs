@@ -2438,9 +2438,11 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
-### M52 — Tela de login
+### M52 — Tela de login ✅
 
 **Task 190. Login em duas metades, com o mascote do ícone**
+
+✅ **Concluída** — commit `345b3cf`
 
 `app/(auth)/login/` e `scripts/gera-icones.mjs`. Requisitos §3.35, Design §42.
 
