@@ -95,7 +95,8 @@ function Legenda({ partes }) {
 // `chaveDeslize` só muda no arrasto lateral, para repetir o deslize. Nas setas
 // ela fica igual e a barra não é recriada: é o que permite animar a largura
 // entre um mês e outro (Design §32.5). `esqueleto` toma o lugar do conteúdo
-// enquanto o mês pedido carrega; o seletor continua ativo.
+// enquanto o mês pedido carrega; o seletor continua ativo. `faltaReceita`: quem
+// está nos Primeiros passos ainda não disse quanto recebe (Requisitos §3.36.4).
 export function BlocoPrincipal({
   seletor,
   entradas,
@@ -103,6 +104,7 @@ export function BlocoPrincipal({
   composicaoCredito,
   totalInvestimentos,
   disponivel,
+  faltaReceita,
   chaveDeslize,
   classeDeslize,
   esqueleto,
@@ -140,12 +142,14 @@ export function BlocoPrincipal({
               <div
                 className={cn(
                   "mt-1.5 text-[14px] leading-[1.4] md:text-[15px]",
-                  barra.deficit ? "text-texto-alerta" : "text-texto-secundario",
+                  barra.deficit && !faltaReceita ? "text-texto-alerta" : "text-texto-secundario",
                 )}
               >
-                {barra.deficit
-                  ? `As saídas passam das entradas, de ${formatarReais(entradas)}`
-                  : `de ${formatarReais(entradas)} que entram no mês`}
+                {faltaReceita
+                  ? "Falta dizer quanto entra no mês"
+                  : barra.deficit
+                    ? `As saídas passam das entradas, de ${formatarReais(entradas)}`
+                    : `de ${formatarReais(entradas)} que entram no mês`}
               </div>
             </div>
           </div>

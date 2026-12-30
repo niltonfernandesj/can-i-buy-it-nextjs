@@ -23,13 +23,16 @@ function comValorNumerico(transacoes) {
 }
 
 export default async function VisaoMensalPage({ searchParams }) {
-  const { db } = await acessoDaPagina();
+  const { db, usuario } = await acessoDaPagina();
   const atual = mesAnoAtual();
   const mesParam = Number(searchParams?.mes);
   const anoParam = Number(searchParams?.ano);
 
   const mes = Number.isInteger(mesParam) && mesParam >= 1 && mesParam <= 12 ? mesParam : atual.mes;
   const ano = Number.isInteger(anoParam) && anoParam >= 2000 && anoParam <= 2100 ? anoParam : atual.ano;
+
+  const mostrarPassos =
+    !usuario.passosDispensadosEm && mes === atual.mes && ano === atual.ano;
 
   const hoje = new Date();
   await lancarReceitasPendentes(db, hoje); // antes das consultas (Design §38.3)
@@ -46,6 +49,7 @@ export default async function VisaoMensalPage({ searchParams }) {
     cartoes,
     contasCorrentes,
     categorias,
+    primeiroGasto,
   ] = await Promise.all([
     buscarEntradas(db, mes, ano),
     buscarSaidasDebito(db, mes, ano),
@@ -69,6 +73,12 @@ export default async function VisaoMensalPage({ searchParams }) {
     db.conta.findMany({ where: { tipo: "CONTA_CORRENTE" } }),
     // Ativas: alimentam o formulário de consolidação de despesa (Design §18.3).
     db.categoria.findMany({ where: { ativa: true }, orderBy: { criadoEm: "asc" } }),
+    // Primeiros passos (Design §43.6). O resto sai das consultas acima.
+    mostrarPassos &&
+      db.transacao.findFirst({
+        where: { tipo: "SAIDA", ehInvestimento: false },
+        select: { id: true },
+      }),
   ]);
 
   // comporMes (lib/projecao.js) é a fonte de verdade para real + estimado —
@@ -124,6 +134,15 @@ export default async function VisaoMensalPage({ searchParams }) {
       };
     });
 
+  const primeirosPassos = mostrarPassos
+    ? {
+        receita: valoresPadrao.some((v) => v.tipo === "ENTRADA"),
+        cartao: cartoes.length > 0,
+        gastos: valoresPadrao.some((v) => v.tipo === "SAIDA"),
+        lancamento: Boolean(primeiroGasto),
+      }
+    : null;
+
   const mesEncerrado = !debitoAindaEstimavel(mes, ano, hoje);
 
   const faturas = montarFaturas({
@@ -152,6 +171,7 @@ export default async function VisaoMensalPage({ searchParams }) {
         composicaoCredito={composicao.credito}
         totalInvestimentos={totalInvestimentos}
         disponivel={composicao.disponivel}
+        primeirosPassos={primeirosPassos}
       />
     </Conteiner>
   );
