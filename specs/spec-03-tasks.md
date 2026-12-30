@@ -2414,6 +2414,16 @@ Leva a Investimentos a linguagem visual das telas já redesenhadas. Mock na vers
 
 ---
 
+**Task 188. Mesmos grupos na barra lateral do computador**
+
+`components/navegacao/`. Requisitos §3.33.5, Design §40.7.
+
+- Transações desce para depois da divisória; Famílias sai do menu do usuário e vai para o fim do mesmo grupo.
+
+*(Checkpoint: a 768 e 1280 px, ordem dos itens e lugar da divisória; item marcado em cada tela, inclusive Transações e Famílias; Famílias só para o administrador; menu do usuário com Trocar senha e Sair. No celular, nada muda.)*
+
+---
+
 ## Resumo de rastreabilidade
 
 | Marco | Resolve |

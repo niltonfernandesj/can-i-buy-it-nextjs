@@ -1,9 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { KeyRound, User, Users, LogOut } from "lucide-react";
+import { KeyRound, User, LogOut } from "lucide-react";
 import { TrocarSenha } from "@/components/navegacao/trocar-senha";
 import {
   DropdownMenu,
@@ -35,16 +34,6 @@ export function MenuUsuario() {
             {session?.user?.email}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          {session?.user?.ehAdmin && (
-            // Link temporário (Task 49) — a entrada definitiva no grupo Ajustes
-            // vem na Task 65, quando a navegação é reorganizada.
-            <DropdownMenuItem asChild>
-              <Link href="/usuarios">
-                <Users className="h-4 w-4" />
-                Famílias
-              </Link>
-            </DropdownMenuItem>
-          )}
           <DropdownMenuItem onSelect={() => setTrocando(true)}>
             <KeyRound className="h-4 w-4" />
             Trocar senha

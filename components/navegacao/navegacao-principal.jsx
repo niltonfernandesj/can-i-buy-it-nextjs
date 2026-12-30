@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
 import {
   LayoutDashboard,
   ArrowLeftRight,
@@ -11,27 +12,31 @@ import {
   SlidersHorizontal,
   Tags,
   Plus,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MenuUsuario } from "@/components/navegacao/menu-usuario";
 
-// Design §15.1 e §20.5 — dois grupos semânticos, sete destinos (Categorias
-// entrou em Ajustes na Task 91; Investimentos, no M29).
-//
-// `labelCurto` é o nome na barra do celular. Sem ele, o destino fica no menu da
-// engrenagem (Design §40.1).
+// Os mesmos dois grupos nas duas larguras (Design §40.7): este é a barra do
+// celular, onde vale o `labelCurto`, e o começo da barra lateral.
 export const GRUPO_DADOS = [
   { href: "/visao-mensal", label: "Visão mensal", labelCurto: "Mês", Icone: LayoutDashboard },
-  { href: "/transacoes", label: "Transações", Icone: ArrowLeftRight },
   { href: "/projecao", label: "Projeção", labelCurto: "Projeção", Icone: TrendingUp },
   { href: "/investimentos", label: "Investimentos", labelCurto: "Investir", Icone: PiggyBank },
 ];
 
-export const GRUPO_AJUSTES = [
+// Depois da divisória na barra lateral e, no celular, no menu da engrenagem.
+const GRUPO_AJUSTES = [
+  { href: "/transacoes", label: "Transações", Icone: ArrowLeftRight },
   { href: "/contas", label: "Contas", Icone: Wallet },
   { href: "/categorias", label: "Categorias", Icone: Tags },
   { href: "/valores-padrao", label: "Valores padrão", Icone: SlidersHorizontal },
+  { href: "/usuarios", label: "Famílias", Icone: Users, soAdmin: true },
 ];
+
+export function destinosDeAjustes(usuario) {
+  return GRUPO_AJUSTES.filter((d) => !d.soAdmin || usuario?.ehAdmin);
+}
 
 function classeLinkSidebar(ativo) {
   return cn(
@@ -50,6 +55,8 @@ function LinkSidebar({ href, label, Icone, ativo }) {
 }
 
 function BarraLateralDesktop({ pathname }) {
+  const { data: session } = useSession();
+
   return (
     <aside className="hidden flex-col gap-6 border-r bg-background p-4 md:fixed md:inset-y-0 md:left-0 md:flex md:w-56">
       <Link
@@ -60,14 +67,14 @@ function BarraLateralDesktop({ pathname }) {
         Nova transação
       </Link>
 
-      {/* Design §15.2 — os seis destinos simultâneos, divisor entre grupos,
+      {/* Design §15.2 — todos os destinos simultâneos, divisor entre grupos,
           sem rótulos de grupo (o agrupamento é só visual). */}
       <nav className="flex flex-col gap-1">
         {GRUPO_DADOS.map((d) => (
           <LinkSidebar key={d.href} {...d} ativo={pathname.startsWith(d.href)} />
         ))}
         <div className="my-2 border-t" aria-hidden="true" />
-        {GRUPO_AJUSTES.map((d) => (
+        {destinosDeAjustes(session?.user).map((d) => (
           <LinkSidebar key={d.href} {...d} ativo={pathname.startsWith(d.href)} />
         ))}
       </nav>

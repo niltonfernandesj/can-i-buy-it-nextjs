@@ -1225,6 +1225,8 @@ Revisa a seção 8.1. Em caso de conflito, **esta seção prevalece**.
 
 ### 15.1 Estrutura
 
+**Grupos revisados na §40.7 (M50).**
+
 Cinco destinos em dois grupos semânticos:
 
 | Grupo | Destinos |
@@ -3551,10 +3553,10 @@ Resolve a §3.33 dos Requisitos e substitui a §15.3. Sem mudança de schema, co
 
 ### 40.1 Componentes
 
-- `components/navegacao/navegacao-principal.jsx`: as listas de destinos e a barra lateral do computador, que não mudam. A barra inferior, o cabeçalho e o `Sheet` saem daqui.
+- `components/navegacao/navegacao-principal.jsx`: as listas de destinos e a barra lateral do computador. A barra inferior, o cabeçalho e o `Sheet` saem daqui.
 - `components/navegacao/menus-celular.jsx` (novo, Client Component): barra inferior, "+", os dois botões do topo e seus menus, tudo `md:hidden`.
 - `components/navegacao/abas-dados.jsx` é apagado, com a propriedade `abas` de `AtualizarAoPuxar`.
-- `menu-usuario.jsx` fica só no computador, com "Famílias" onde está hoje. A janela "Trocar senha" é compartilhada e continua **fora** do menu, que ao fechar a desmontaria.
+- `menu-usuario.jsx` fica só no computador. A janela "Trocar senha" é compartilhada e continua **fora** do menu, que ao fechar a desmontaria.
 - Os menus usam o `DropdownMenu` existente: foco, setas, Esc e toque fora já resolvidos. Ele vive num portal, então um toque ali não alcança o gesto de puxar (§37.1). **Um só estado para os dois**, em `MenusCelular`: abrir um fecha o outro. Com estados separados, os dois ficavam abertos juntos e a página parava de responder a toques, porque os botões do topo recebem toques mesmo com um menu aberto.
 
 ### 40.2 Medidas
@@ -3598,3 +3600,7 @@ O mascote automático (§37.4) sai do cabeçalho, que deixa de existir, para um 
 ### 40.6 O que só o iPhone confirma
 
 O WebKit de teste não desenha o desfoque nas capturas, e há relatos de falha do Safari do iOS 26 com elementos fixos embaixo. Por isso o marco só fecha depois da conferência do usuário no aparelho, **com o app instalado**: desfoque visível, barra parada no lugar ao rolar, distância do indicador de início e retorno do segundo plano.
+
+### 40.7 Grupos no computador
+
+`GRUPO_DADOS` fica com os três destinos da barra do celular. `GRUPO_AJUSTES` recebe Transações, na frente, e Famílias, no fim, com `soAdmin`. `destinosDeAjustes(usuario)` tira o que a pessoa não pode ver, e serve à barra lateral e à engrenagem: os dois tamanhos de tela não têm como divergir. Esconder o link não é a proteção: a página e as ações continuam conferindo o papel (§39.6).

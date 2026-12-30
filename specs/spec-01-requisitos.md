@@ -78,12 +78,11 @@ Aplicação web para acompanhamento de finanças pessoais de uso familiar, subst
    - Visualização tabular de todas as transações lançadas, uma linha por registro.
    - Ver especificação detalhada na seção 3.3 abaixo.
 10. **Navegação principal**
-    - A aplicação possui cinco áreas, organizadas em **dois grupos semânticos**:
-      - **Dados** — Visão mensal, Transações e Projeção.
-      - **Ajustes** — Contas e Valores padrão.
-    - Não há área independente para Investimentos (tratado como bloco dentro da Visão mensal).
+    - A aplicação possui oito áreas, organizadas em **dois grupos semânticos**:
+      - **Dados** — Visão mensal, Projeção e Investimentos.
+      - **Ajustes** — Transações, Contas, Categorias, Valores padrão e, só para o administrador, Famílias (revisado — M50).
     - **No mobile (revisado — M50):** uma barra flutuante embaixo com Mês, Projeção e Investir, o botão de nova transação ao lado e, no topo, configurações à esquerda e usuário à direita. Ver a seção 3.33.
-    - **No desktop**, a barra lateral exibe os cinco destinos simultaneamente, com os dois grupos separados apenas por um **divisor** (sem rótulos de grupo).
+    - **No desktop**, a barra lateral exibe todos os destinos simultaneamente, com os dois grupos separados apenas por um **divisor** (sem rótulos de grupo).
     - Uma ação global "+ Nova transação" fica acessível a partir de qualquer área, abrindo diretamente o formulário completo de lançamento (sem etapa de pré-seleção de tipo).
     - Um menu do usuário logado, acessível a partir de qualquer área, exibe o nome do usuário autenticado e permite fazer logoff da aplicação, redirecionando para a tela de login.
 11. ~~**Transação recorrente**~~ — **removido (Task 87).** A funcionalidade descrita originalmente na seção 3.4 (saída recorrente no débito ou crédito; entrada recorrente só em conta corrente) sai da aplicação por completo — schema, backend e tela de lançamento. No débito, já era redundante com despesa padrão (seção 3.5, que oferece conferência mensal de verdade, sem exigir comprometer valor/prazo de antemão) e receita padrão (mesma seção, pro lado da entrada). No crédito, era usada principalmente pra assinaturas — sem substituto imediato até que uma futura funcionalidade de gestão de assinaturas exista; até lá, uma assinatura no crédito volta a ser lançada manualmente, mês a mês, sem nenhum rastro de que é recorrente. Ver seção 3.4 (abaixo) e Design §5/§8.2.4 pro detalhe do que sai.
@@ -1390,7 +1389,7 @@ Considerados e recusados: um banco por família, uma cópia do app por família,
 
 ### 3.33 Especificação — Navegação no celular (M50)
 
-Hoje os menus ocupam até 180 px dos 844 da tela: cabeçalho só com o nome do usuário, abas e barra inferior. Passam a flutuar sobre o conteúdo, translúcidos, e a encolher durante a leitura. **Só no celular (abaixo de 768 px)**; no computador nada muda.
+Hoje os menus ocupam até 180 px dos 844 da tela: cabeçalho só com o nome do usuário, abas e barra inferior. Passam a flutuar sobre o conteúdo, translúcidos, e a encolher durante a leitura. **Só no celular (abaixo de 768 px)**; no computador, a barra lateral continua e adota só a mesma divisão dos destinos (§3.33.5).
 
 #### 3.33.1 Onde cada coisa fica
 
@@ -1423,6 +1422,10 @@ Hoje os menus ocupam até 180 px dos 844 da tela: cabeçalho só com o nome do u
 - Vidro translúcido, com o conteúdo desfocado por trás; o menu aberto é mais opaco, porque tem texto para ler.
 - Com "Reduzir transparência" no aparelho, ou sem suporte ao desfoque, os menus ficam opacos. Com "Reduzir movimento", mudam sem animação.
 - O mascote da atualização automática e o aviso de falta de internet aparecem **logo acima da barra**, porque o centro do topo agora tem o mês.
+
+#### 3.33.5 No computador
+
+A barra lateral segue os mesmos grupos: antes da divisória, Visão mensal, Projeção e Investimentos; depois dela, Transações, Contas, Categorias, Valores padrão e Famílias, esta só para o administrador. Famílias sai do menu do usuário, que fica com Trocar senha e Sair.
 
 Vistos em mock e recusados: barra que some por completo, item "Mais" na barra, pouca transparência e botões do topo que somem ao rolar. **Fora do escopo:** abrir um lançamento para edição direto da Visão mensal.
 
@@ -1521,7 +1524,7 @@ Vistos em mock e recusados: barra que some por completo, item "Mais" na barra, p
 - [ ] ~~A tela de listagem em tabela~~ (revisto pelo M43, critérios no fim desta seção) exibe as colunas Data efetiva, Descrição, Categoria, Conta e Valor, com indicadores visuais compactos para tipo/parcela/recorrência/investimento.
 - [ ] Clicar em qualquer linha da tabela abre um modal com o detalhe completo do registro (Tipo, Data do lançamento, Mês de referência, Parcela, Recorrência, É investimento, Conta de investimento) e as ações de editar/apagar.
 - [ ] ~~A tela permite buscar por descrição e filtrar por Conta, Categoria e Mês/Ano de referência.~~ (revisto pelo M43)
-- [ ] A navegação principal apresenta cinco áreas em dois grupos — Dados (Visão mensal, Transações, Projeção) e Ajustes (Contas, Valores padrão) — e uma ação global "+ Nova transação" acessível a partir de qualquer uma delas, abrindo o formulário completo sem etapas de pré-seleção.
+- [ ] A navegação principal apresenta dois grupos — Dados (Visão mensal, Projeção, Investimentos) e Ajustes (Transações, Contas, Categorias, Valores padrão e, só para o administrador, Famílias) — e uma ação global "+ Nova transação" acessível a partir de qualquer uma delas, abrindo o formulário completo sem etapas de pré-seleção.
 - [ ] A criação de uma conta acontece direto a partir da seção do tipo desejado (Contas correntes, Cartões de crédito ou Contas de investimento), sem etapa separada de escolha de tipo.
 - [ ] Um usuário logado consegue abrir o menu do usuário e fazer logoff, sendo redirecionado para a tela de login.
 - [ ] O usuário consegue cadastrar, editar e apagar itens nas listas de receitas padrão e despesas padrão, informando descrição e valor.
@@ -1565,8 +1568,7 @@ Vistos em mock e recusados: barra que some por completo, item "Mais" na barra, p
 - [ ] No mobile, a engrenagem leva a Transações, Contas, Categorias e Valores padrão (e a Famílias, só para o administrador); o botão do usuário, a Trocar senha e Sair.
 - [ ] Rolar para baixo encolhe a barra inferior; rolar para cima, chegar ao topo, tocar nela ou trocar de tela a traz de volta. Os botões do topo ficam sempre visíveis.
 - [ ] No mobile, nenhum controle fica coberto pelos menus com a tela rolada até o fim, e o aviso de falta de internet não cobre a barra.
-- [ ] A navegação do computador não muda com o M50.
-- [ ] No desktop, a barra lateral exibe os cinco destinos, com os dois grupos separados por um divisor.
+- [ ] No desktop, a barra lateral exibe todos os destinos, com os dois grupos separados por um divisor; o menu do usuário tem só Trocar senha e Sair.
 - [ ] A aplicação é exibida em tema escuro, com todos os elementos legíveis sobre o novo fundo.
 - [ ] A aplicação está publicada e acessível via Vercel.
 

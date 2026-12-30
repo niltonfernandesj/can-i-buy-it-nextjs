@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
-import { KeyRound, LogOut, Plus, Settings, User, Users } from "lucide-react";
-import { GRUPO_AJUSTES, GRUPO_DADOS } from "@/components/navegacao/navegacao-principal";
+import { KeyRound, LogOut, Plus, Settings, User } from "lucide-react";
+import { GRUPO_DADOS, destinosDeAjustes } from "@/components/navegacao/navegacao-principal";
 import { TrocarSenha } from "@/components/navegacao/trocar-senha";
 import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import {
@@ -20,9 +20,7 @@ import { cn } from "@/lib/utils";
 
 // Navegação do celular (Requisitos §3.33, Design §40): barra flutuante embaixo
 // e dois botões no topo, na linha do título de cada tela.
-const BARRA = GRUPO_DADOS.filter((d) => d.labelCurto);
-const CONFIGURACOES = [...GRUPO_DADOS.filter((d) => !d.labelCurto), ...GRUPO_AJUSTES];
-const FAMILIAS = { href: "/usuarios", label: "Famílias", Icone: Users };
+const BARRA = GRUPO_DADOS;
 
 const CLASSE_TRANSICAO =
   "duration-[320ms] ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none";
@@ -75,7 +73,7 @@ function BotoesDoTopo({ pathname, aberto, onMudar }) {
     // O que se fecha não pode levar junto o que acabou de abrir.
     onMudar: (abrir) => onMudar((atual) => (abrir ? nome : atual === nome ? null : atual)),
   });
-  const configuracoes = usuario?.ehAdmin ? [...CONFIGURACOES, FAMILIAS] : CONFIGURACOES;
+  const configuracoes = destinosDeAjustes(usuario);
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-between pl-[calc(12px+env(safe-area-inset-left))] pr-[calc(12px+env(safe-area-inset-right))] pt-[calc(8px+env(safe-area-inset-top))]">
