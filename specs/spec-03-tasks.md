@@ -2500,13 +2500,15 @@ Requisitos §3.36, Design §43. As tasks sobem juntas ou em ordem: a 191 e a 192
 
 ---
 
-### M54 — Ajustes do primeiro acesso
+### M54 — Ajustes do primeiro acesso ✅
 
 Requisitos §3.36, Design §43. Ajustes pedidos depois do primeiro uso do M53. As três tasks são independentes e só a 196 tem migration.
 
 ---
 
 **Task 195. Assistente: cartão em etapa própria e gastos no crédito**
+
+✅ **Concluída** — commit `9b22407`
 
 `lib/primeiro-acesso.js` e testes, `lib/actions/primeiro-acesso.js` e `app/(assistente)/primeiro-acesso/`. Requisitos §3.36.1, Design §43.2, §43.3 e §43.5.
 
@@ -2518,6 +2520,8 @@ Requisitos §3.36, Design §43. Ajustes pedidos depois do primeiro uso do M53. A
 
 **Task 196. Primeiros passos nas três telas**
 
+✅ **Concluída** — commit `72d4d8f`
+
 `prisma/schema.prisma` e migration, `components/primeiros-passos/`, páginas de Visão mensal, Projeção e Investimentos, e `lib/actions/primeiro-acesso.js`. Requisitos §3.36.4, Design §43.1 e §43.6.
 
 - Itens feitos visíveis e contados, bloco recolhível, cartão fora da lista, instalação gravada na conta da pessoa e "Fechar" ao completar.
@@ -2527,6 +2531,8 @@ Requisitos §3.36, Design §43. Ajustes pedidos depois do primeiro uso do M53. A
 ---
 
 **Task 197. Lançamento sem conta cadastrada**
+
+✅ **Concluída** — commit `d625461`
 
 `app/(protegido)/lancamento/`, `app/(protegido)/contas/` e `lib/actions/contas.js`. Requisitos §3.36.7, Design §43.7.
 
