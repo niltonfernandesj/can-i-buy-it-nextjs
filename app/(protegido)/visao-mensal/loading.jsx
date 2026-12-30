@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 function BlocoPrincipalSkeleton() {
   return (
     <section className={CLASSE_BLOCO_PRINCIPAL}>
-      <div className="flex h-11 items-center justify-center md:h-[52px]">
+      <div className="flex h-11 items-center justify-center max-md:mb-3.5 md:h-[52px]">
         <Skeleton className="h-6 w-40 md:h-full md:w-full md:rounded-2xl" />
       </div>
       <div>

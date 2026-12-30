@@ -212,7 +212,7 @@ function LinhaMes({ mes, ano, onIrPara, ehTitulo }) {
           "flex items-center justify-between md:hidden",
           // Largura fixa: as setas ficam longe dos botões do topo e não mudam
           // de lugar com o tamanho do nome do mês.
-          ehTitulo ? "mx-auto w-[min(228px,100%-72px)]" : "-mx-2.5",
+          ehTitulo ? "mx-auto mb-3.5 w-[min(228px,100%-72px)]" : "-mx-2.5",
         )}
       >
         <BotaoIcone Icone={ChevronLeft} aria-label="Mês anterior" onClick={mesAnterior} />

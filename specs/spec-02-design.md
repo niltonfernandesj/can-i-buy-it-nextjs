@@ -3568,7 +3568,7 @@ Resolve a §3.33 dos Requisitos e substitui a §15.3. Sem mudança de schema, co
 
 - As distâncias às bordas somam o `env(safe-area-inset-*)` correspondente (§19.4). **Exceção, embaixo:** `--folga-barra` vale o inset menos 10, com mínimo de 12, o que dá 24 no iPhone. Com a soma inteira (46), a barra ficou alta no aparelho. O mascote, o aviso, o degradê e o espaço no fim do conteúdo partem dessa mesma variável.
 - O contêiner da barra não recebe toques (`pointer-events-none`), só os botões: encolhida, o meio da tela fica livre.
-- **Primeira linha das telas:** 44 de altura, a 8 do topo, com 56 livres de cada lado. Na Visão mensal, setas e mês ocupam **228** de largura fixa, no centro: ficam a 25 dos botões a 390 px, e as setas não mudam de lugar com o nome do mês. A linha vale para `LinhaMes` na Visão mensal e para os títulos das demais, hoje invisíveis no celular em Projeção, Investimentos e Transações. Em Transações, o título vem antes da busca, a linha do mês continua onde está e deixa de ser o `<h1>`.
+- **Primeira linha das telas:** 44 de altura, a 8 do topo, com 56 livres de cada lado. Na Visão mensal, setas e mês ocupam **228** de largura fixa, no centro: ficam a 25 dos botões a 390 px, e as setas não mudam de lugar com o nome do mês. Dali ao bloco do Disponível são 28, o dobro do espaço interno do bloco. A linha vale para `LinhaMes` na Visão mensal e para os títulos das demais, hoje invisíveis no celular em Projeção, Investimentos e Transações. Em Transações, o título vem antes da busca, a linha do mês continua onde está e deixa de ser o `<h1>`.
 - O espaço no fim do conteúdo passa a **92** mais `--folga-barra`, para o último controle não ficar sob a barra.
 
 ### 40.3 O vidro
