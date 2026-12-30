@@ -118,6 +118,12 @@ model Usuario {
   ehAdmin   Boolean  @default(false) // gestão de usuários — spec-02 §17.2
   criadoEm  DateTime @default(now())
 
+  // Primeiro acesso — spec-02 §43.1
+  senhaProvisoria       Boolean   @default(false)
+  assistenteRascunho    Json? // o que foi preenchido até aqui; nunca a senha
+  assistenteConcluidoEm DateTime? // null = ainda precisa do assistente
+  passosDispensadosEm   DateTime? // null = mostra Primeiros passos
+
   contas        Conta[]
   transacoes    Transacao[]
   valoresPadrao ValorPadrao[]
