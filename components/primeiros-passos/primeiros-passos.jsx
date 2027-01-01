@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { Check, ChevronRight, ListChecks } from "lucide-react";
 import { Janela } from "@/components/janela";
+import { LinkNavegacao } from "@/components/navegacao/navegacao-imediata";
 import { Dialog, DialogTrigger } from "@/components/ui/dialog";
 import {
   CLASSE_BLOCO,
@@ -232,9 +232,9 @@ export function PrimeirosPassos({ feitos, instalado: jaInstalado, recolhido: doS
                 {feitos[chave] ? (
                   <PassoFeito>{PASSOS[chave].feito}</PassoFeito>
                 ) : (
-                  <Link href={PASSOS[chave].href} className={CLASSE_PASSO}>
+                  <LinkNavegacao href={PASSOS[chave].href} className={CLASSE_PASSO}>
                     <ConteudoPasso {...PASSOS[chave]} />
-                  </Link>
+                  </LinkNavegacao>
                 )}
               </li>
             ))}

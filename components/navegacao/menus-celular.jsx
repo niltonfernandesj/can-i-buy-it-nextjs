@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { KeyRound, LogOut, Plus, Settings, User } from "lucide-react";
 import { GRUPO_DADOS, destinosDeAjustes } from "@/components/navegacao/navegacao-principal";
+import { LinkNavegacao, useCaminho } from "@/components/navegacao/navegacao-imediata";
 import { TrocarSenha } from "@/components/navegacao/trocar-senha";
 import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import {
@@ -86,10 +85,10 @@ function BotoesDoTopo({ pathname, aberto, onMudar }) {
       >
         {configuracoes.map(({ href, label, Icone }) => (
           <DropdownMenuItem key={href} asChild className={CLASSE_ITEM}>
-            <Link href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}>
+            <LinkNavegacao href={href} aria-current={pathname.startsWith(href) ? "page" : undefined}>
               <Icone aria-hidden="true" />
               {label}
-            </Link>
+            </LinkNavegacao>
           </DropdownMenuItem>
         ))}
       </Menu>
@@ -167,7 +166,7 @@ function BarraInferior({ pathname, recolhida, onAbrir }) {
         {BARRA.map(({ href, labelCurto, Icone }, i) => {
           const reabre = recolhida && i === visivel;
           return (
-            <Link
+            <LinkNavegacao
               key={href}
               href={href}
               role={reabre ? "button" : undefined}
@@ -197,12 +196,12 @@ function BarraInferior({ pathname, recolhida, onAbrir }) {
               >
                 {labelCurto}
               </span>
-            </Link>
+            </LinkNavegacao>
           );
         })}
       </div>
 
-      <Link
+      <LinkNavegacao
         href="/lancamento"
         aria-label="Nova transação"
         aria-current={pathname.startsWith("/lancamento") ? "page" : undefined}
@@ -214,7 +213,7 @@ function BarraInferior({ pathname, recolhida, onAbrir }) {
         )}
       >
         <Plus aria-hidden="true" className="h-6 w-6" strokeWidth={2.2} />
-      </Link>
+      </LinkNavegacao>
     </nav>
   );
 }
@@ -264,7 +263,7 @@ function useRolagem(pathname) {
 }
 
 export function MenusCelular() {
-  const pathname = usePathname();
+  const pathname = useCaminho();
   const { rolou, recolhida, abrir } = useRolagem(pathname);
   const [menuDoTopo, setMenuDoTopo] = useState(null);
 

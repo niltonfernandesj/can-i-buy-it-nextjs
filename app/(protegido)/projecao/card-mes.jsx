@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ArrowDownCircle, ArrowUpCircle, PiggyBank } from "lucide-react";
+import { LinkNavegacao } from "@/components/navegacao/navegacao-imediata";
 import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import { MESES } from "@/lib/datas";
 import { faixaDoPercentual, percentualDoDisponivel } from "@/lib/disponivel";
@@ -77,7 +77,7 @@ export function CardMes({ mes }) {
   const percentual = exato === null ? null : Math.round(exato);
 
   return (
-    <Link
+    <LinkNavegacao
       href={`/visao-mensal?mes=${mes.mesReferencia}&ano=${mes.anoReferencia}`}
       aria-label={descrever(mes, saidas, percentual)}
       className={cn(
@@ -133,6 +133,6 @@ export function CardMes({ mes }) {
           </span>
         )}
       </span>
-    </Link>
+    </LinkNavegacao>
   );
 }

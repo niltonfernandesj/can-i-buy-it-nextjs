@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useDemorou } from "@/components/use-demorou";
 import { classeAnimacaoSwipe, useSwipeMes } from "@/components/deslize-mes";
 import { PrimeirosPassos } from "@/components/primeiros-passos/primeiros-passos";
 import { SeletorPeriodo, deslocarMes } from "@/components/visao-mensal/seletor-periodo";
@@ -12,22 +13,6 @@ import { SaidasDebito } from "@/components/visao-mensal/saidas-debito";
 import { Faturas } from "@/components/visao-mensal/faturas";
 import { Entradas } from "@/components/visao-mensal/entradas";
 import { Investimentos } from "@/components/visao-mensal/investimentos";
-
-const ESPERA_ESQUELETO_MS = 150;
-
-// Um mês guardado pelo Next chega em instantes, e o esqueleto só piscaria.
-function useDemorou(pendente) {
-  const [demorou, setDemorou] = useState(false);
-  useEffect(() => {
-    if (!pendente) return;
-    const espera = setTimeout(() => setDemorou(true), ESPERA_ESQUELETO_MS);
-    return () => {
-      clearTimeout(espera);
-      setDemorou(false);
-    };
-  }, [pendente]);
-  return demorou;
-}
 
 export function VisaoMensalClient({
   mes,

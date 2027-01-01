@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
 import {
   ArrowDownCircle,
   ArrowUpCircle,
@@ -12,6 +11,7 @@ import { criarTransacao, criarTransacaoParcelada } from "@/lib/actions/transacoe
 import { MEIO_ICONES } from "@/lib/contas";
 import { formatarReais } from "@/lib/moeda";
 import { cn } from "@/lib/utils";
+import { LinkNavegacao } from "@/components/navegacao/navegacao-imediata";
 import { CampoValor } from "@/components/campo-valor";
 import { SeletorParcelas } from "./seletor-parcelas";
 import { MarcadorCor } from "@/components/marcador-categoria";
@@ -137,13 +137,13 @@ function AvisoSemConta({ meio }) {
   return (
     <div className="flex flex-col items-start gap-1 rounded-md border border-input px-3.5 pb-1.5 pt-3 text-sm text-muted-foreground">
       <p>{aviso}</p>
-      <Link
+      <LinkNavegacao
         href={href}
         className="flex min-h-11 items-center gap-1.5 text-base font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-primary-hover"
       >
         {link}
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
-      </Link>
+      </LinkNavegacao>
     </div>
   );
 }
