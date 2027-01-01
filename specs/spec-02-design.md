@@ -3648,8 +3648,8 @@ Tudo em `app/(auth)/login/`: `page.jsx`, `login.module.css` e três imagens. **A
 
 ### 42.3 Comportamento
 
-- **Topo recolhido** (abaixo de 768 px): mascote com 88 px (60 em telas de até 740 px de altura, com menos margem no topo), nome com 28 px e sem a frase. Liga ao entrar num campo e desliga **250 ms depois** de sair. Sem a espera, o botão mudaria de lugar entre o toque e o clique.
-- **Rolagem do iPhone (M55):** ao focar, ele rola a página para o campo com as medidas de antes de o topo encolher, e a sobra esconde o nome. Quando o teclado termina de abrir (`resize` do `visualViewport`), a página volta ao topo, se o campo em foco couber acima do teclado dali. Se não couber, como num gasto do fim da lista, fica onde o iPhone a deixou.
+- **Topo recolhido** (abaixo de 768 px): mascote com 88 px (44 em telas de até 860 px de altura, com menos margens), nome com 28 px e sem a frase. Liga ao entrar num campo e desliga **250 ms depois** de sair. Sem a espera, o botão mudaria de lugar entre o toque e o clique.
+- **Rolagem do iPhone (M55):** ao focar, ele rola a página para o campo com as medidas de antes de o topo encolher, e de novo a cada troca de campo; a sobra esconde o nome. No foco, com a página no topo, o campo sai do lugar por um quadro (`translateY`), e o iPhone não tem para onde rolar. Depois de 450 ms, se o campo estiver atrás do teclado, como num gasto do fim da lista, a página rola até ele. Sem a rolagem, "Entrar" precisa caber acima do teclado: no iPhone de 6,1" sobram 365 px no Safari e 397 pelo ícone, e a barra de endereço flutuante toma os toques logo abaixo.
 - **Olhos:** a segunda imagem aparece com o campo de senha em foco e a senha oculta.
 - **Mostrar senha:** troca o `type` do campo. O botão não tira o foco do campo, para o teclado não fechar.
 - **Entrando:** o botão fica desabilitado até a Visão mensal abrir, e não só até a resposta da verificação.

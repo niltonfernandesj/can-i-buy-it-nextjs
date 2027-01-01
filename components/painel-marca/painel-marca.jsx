@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ArrowLeft } from "lucide-react";
 import { CLASSE_FOCO } from "@/components/visao-mensal/bloco";
 import { cn } from "@/lib/utils";
+import { focarSemRolar } from "./focar-sem-rolar";
 // Importadas, e não em public/: lá, o middleware as redirecionaria para o login
 // (Design §42.1).
 import mascote from "./mascote.webp";
@@ -36,10 +37,17 @@ export function PainelMarca({
   const [recolhida, setRecolhida] = useState(false);
   const [pulo, setPulo] = useState(false);
   const espera = useRef();
+  const cancelarFoco = useRef(() => {});
   const nome = useRef();
   const chaveAnterior = useRef(chave);
 
-  useEffect(() => () => clearTimeout(espera.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(espera.current);
+      cancelarFoco.current();
+    },
+    [],
+  );
 
   // Etapa nova: um pulo, e o foco no título, para o leitor de tela anunciá-la. O
   // campo que estava em foco sai da tela sem avisar, então a área volta aqui.
@@ -59,12 +67,15 @@ export function PainelMarca({
     clearTimeout(espera.current);
     setEmFoco(target.autocomplete.endsWith("password") ? "senha" : "outro");
     setRecolhida(true);
+    cancelarFoco.current();
+    cancelarFoco.current = focarSemRolar(target);
   }
 
   // O topo só volta depois de uma espera: antes dela, o botão mudaria de lugar
   // entre o toque e o clique (Design §42.3).
   function aoSair({ target }) {
     if (!ehCampo(target)) return;
+    cancelarFoco.current();
     setEmFoco(null);
     clearTimeout(espera.current);
     espera.current = setTimeout(() => setRecolhida(false), 250);
