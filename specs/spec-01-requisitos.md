@@ -1452,7 +1452,7 @@ Era o cartão padrão da biblioteca de componentes, sem nome, ícone nem mascote
 - **Textos:** "Pode Comprá?" e "Bora ver se dá."
 - **Fundo:** verde fechado, com a luz atrás do mascote e, por cima, as linhas entrelaçadas do fundo de uma cédula, bem fracas.
 - **Mascote:** a arte do ícone, sem o fundo. Fecha os olhos enquanto a senha é digitada escondida e pula enquanto a entrada é verificada. Quem pede menos movimento no aparelho não vê animação.
-- **Teclado aberto, no celular:** o topo encolhe, e o botão "Entrar" continua visível.
+- **Teclado aberto, no celular:** o topo encolhe, e o nome do app, o campo e o botão "Entrar" continuam visíveis.
 - **Formulário:** Email, Senha com botão de mostrar e ocultar, "Entrar" e "Esqueceu a senha? Fale com o administrador."
 - **Erro:** "Email ou senha inválidos." abaixo dos campos, que ficam marcados e mantêm o que foi digitado.
 
@@ -1476,7 +1476,8 @@ Abre no lugar do app até ser concluído, com o visual da tela de login (§3.35)
 - A abertura diz "Antes, cinco coisas rápidas:" e lista: "Criar a sua senha", "Cadastrar sua primeira conta bancária", "Cadastrar seu cartão de crédito, se usar", "Cadastrar seus rendimentos recorrentes" e "Cadastrar seus gastos recorrentes".
 - **Senha:** mínimo de 6 caracteres e diferente da que a pessoa recebeu. A provisória não é pedida de novo.
 - **Conta:** a frase é "Cadastre aqui embaixo a conta corrente que você usa no seu dia a dia."; no computador, onde o campo fica à direita, "aqui ao lado".
-- **Cartão:** a frase é "O fechamento define em que fatura cai cada compra." Continuar sem nome mostra "Dê um nome para o cartão ou toque em “Não uso cartão”." O rodapé avisa: "Dá para cadastrar depois, em Contas."
+- **Cartão:** a frase é "O fechamento define em que fatura cai cada compra." Continuar sem nome mostra "Dê um nome para o cartão ou toque em “Não uso cartão”." O rodapé avisa: "Dá pra alterar esse cartão e cadastrar outros depois, em Contas."
+- **Receita:** a frase é "Qualquer tipo de pagamento que caia todo mês, com previsibilidade."
 - **Gastos:** as sugestões de um toque são Aluguel, Condomínio, Energia, Água, Internet, Streaming, Academia e Escola; "Outro" abre uma linha em branco.
 - **Débito ou crédito:** é uma lista só, e cada gasto tem a sua escolha. Começa em Débito, menos Streaming e Academia, que começam em Crédito. A frase é "Os de todo mês, no débito ou no crédito."
 - **Sem cartão, a escolha não aparece**, todos os gastos são no débito e a frase é "Os de todo mês, no débito, Pix ou dinheiro." Quem volta e diz que não usa cartão tem os gastos no crédito passados para débito.
@@ -1535,6 +1536,16 @@ Vale para todos, e não só no primeiro acesso.
 - Sem nenhuma conta do meio escolhido, o lugar da conta mostra "Você ainda não cadastrou um cartão de crédito." com o link **"Cadastrar cartão"**, ou "Você ainda não cadastrou uma conta corrente." com **"Cadastrar conta"**. "Lançar" fica desabilitado.
 - O link abre Contas com o formulário certo já aberto. Ao criar, a pessoa volta ao Lançamento com a conta nova escolhida; ao cancelar, também volta.
 - Para quem não tem cartão, o Lançamento abre em **Débito**. Para os demais, continua abrindo em Crédito.
+- **Investir sem conta de investimento (M55):** o aviso ganha o link "Cadastrar conta de investimento", com a mesma ida e a volta para Investir.
+
+### 3.37 Especificação — Navegação imediata (M55)
+
+Tocar num destino do menu podia não mudar nada na tela até o servidor responder, e o app parecia travado. Acontecia com o app aberto há mais de cinco minutos, depois de gravar qualquer coisa e, sempre, nas telas sem esqueleto.
+
+- **O menu marca o destino no instante do toque**, na barra do celular, no menu da engrenagem e na barra lateral.
+- Se a tela demora, o **esqueleto do destino** ocupa o lugar do conteúdo. Uma tela que chega em instantes não mostra esqueleto, para não piscar.
+- Vale para todos os links entre telas do app, e todas as telas têm esqueleto.
+- Tocar em outro destino durante a espera troca o pedido: vale o último.
 
 ## 4. Requisitos não funcionais
 
@@ -1809,6 +1820,9 @@ Detalhamento de investimentos (M29, seção 3.13):
 - [ ] Depois de aberto uma vez pelo ícone, o app mostra a tarefa da tela inicial como feita também no navegador do celular.
 - [ ] Sem cartão, o Lançamento abre em Débito; escolher Crédito leva ao cadastro do cartão e traz de volta com ele escolhido.
 - [ ] Quem já usava o app antes do M53 não vê nada disso.
+- [ ] Com o servidor lento, tocar num destino marca o menu na hora e mostra o esqueleto dele, em qualquer tela e mesmo depois de gravar algo.
+- [ ] No iPhone, com o teclado aberto no login, o nome do app, o campo e "Entrar" ficam visíveis.
+- [ ] Sem conta de investimento, Investir leva ao cadastro e traz de volta com a conta criada.
 
 ## 7. Perguntas em aberto / decisões futuras
 

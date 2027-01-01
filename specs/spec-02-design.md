@@ -3649,6 +3649,7 @@ Tudo em `app/(auth)/login/`: `page.jsx`, `login.module.css` e três imagens. **A
 ### 42.3 Comportamento
 
 - **Topo recolhido** (abaixo de 768 px): mascote com 88 px (60 em telas de até 740 px de altura, com menos margem no topo), nome com 28 px e sem a frase. Liga ao entrar num campo e desliga **250 ms depois** de sair. Sem a espera, o botão mudaria de lugar entre o toque e o clique.
+- **Rolagem do iPhone (M55):** ao focar, ele rola a página para o campo com as medidas de antes de o topo encolher, e a sobra esconde o nome. Quando o teclado termina de abrir (`resize` do `visualViewport`), a página volta ao topo, se o campo em foco couber acima do teclado dali. Se não couber, como num gasto do fim da lista, fica onde o iPhone a deixou.
 - **Olhos:** a segunda imagem aparece com o campo de senha em foco e a senha oculta.
 - **Mostrar senha:** troca o `type` do campo. O botão não tira o foco do campo, para o teclado não fechar.
 - **Entrando:** o botão fica desabilitado até a Visão mensal abrir, e não só até a resposta da verificação.
@@ -3742,3 +3743,19 @@ A migration grava a data atual em `assistenteConcluidoEm` e `passosDispensadosEm
 - **Volta:** `criarConta` passa a devolver também o `id`. Com `nova` na URL, criar leva a `/lancamento?conta=<id>` e cancelar, a `/lancamento`, sempre com `router.replace`: o Voltar do aparelho não reabre o formulário. Sem `nova`, Contas funciona como hoje.
 - **Conta escolhida:** `/lancamento` procura o `id` entre as contas que já carregou da família, e o meio vem do tipo dela. Um `id` desconhecido, ou de conta de investimento, é ignorado.
 - O que já estava preenchido no Lançamento não é guardado na ida ao cadastro.
+- **Investir (M55):** `/contas?nova=investimento`, com volta para `/investimentos` ao criar e ao cancelar.
+
+---
+
+## 44. Navegação imediata (M55)
+
+Resolve a §3.37 dos Requisitos. Sem mudança de schema, consulta ou Server Action.
+
+**Causa:** o Next só muda a URL e mostra o `loading.jsx` na hora se a rota já foi pré-carregada. O pré-carregamento dura cinco minutos, é descartado a cada `revalidatePath` e não é refeito enquanto o link continua na tela. Rotas sem `loading.jsx` e o `next dev` nunca têm. Medido com 1,5 s de atraso no servidor: 0,01 s com a rota pré-carregada e 1,5 s sem.
+
+- **`components/navegacao/navegacao-imediata.jsx`**, no layout de `(protegido)`. Guarda o destino em estado e navega dentro de `useTransition`, como a troca de mês (§41). O caminho exibido é o destino enquanto `isPending`, e o da URL depois.
+- **`LinkNavegacao`** substitui o `Link` do Next dentro de `(protegido)`. Mantém `href` e pré-carregamento; clique com tecla modificadora ou outro botão segue o comportamento do navegador.
+- Barra do celular, menu da engrenagem e barra lateral marcam o item pelo caminho exibido. A barra encolhida reabre no toque.
+- **Esqueleto depois de 150 ms**, a mesma espera da §41. O conteúdo atual fica escondido, e não desmontado, até a troca. A página vai ao topo nesse momento.
+- Com a rota pré-carregada, o `loading.jsx` entra como hoje. É o mesmo componente, e a passagem de um para o outro não aparece.
+- **Contas, Categorias, Valores padrão, Famílias e Lançamento** têm esqueleto só aqui, sem `loading.jsx`: Famílias redireciona dentro da página, e isso com `loading.jsx` quebra no WebKit (§43.2).
