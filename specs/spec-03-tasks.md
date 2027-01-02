@@ -2542,13 +2542,15 @@ Requisitos §3.36, Design §43. Ajustes pedidos depois do primeiro uso do M53. A
 
 ---
 
-### M55 — Navegação imediata e ajustes do primeiro uso
+### M55 — Navegação imediata e ajustes do primeiro uso ✅
 
 Requisitos §3.35, §3.36 e §3.37, Design §42.3, §43.7 e §44. As três tasks são independentes e nenhuma tem migration.
 
 ---
 
 **Task 198. Navegação imediata**
+
+✅ **Concluída** — commit `1e2467d`
 
 `components/navegacao/`, `app/(protegido)/layout.jsx` e os links internos. Requisitos §3.37, Design §44.
 
@@ -2558,6 +2560,8 @@ Requisitos §3.35, §3.36 e §3.37, Design §42.3, §43.7 e §44. As três tasks
 
 **Task 199. Login no iPhone com o teclado aberto**
 
+✅ **Concluída** — commit `3d62681`
+
 `components/painel-marca/painel-marca.jsx`. Requisitos §3.35, Design §42.3.
 
 *(Checkpoint: no simulador do iPhone, antes e depois, no navegador: nome, campo e botão à vista ao focar o email e a senha, e ao trocar de um para o outro. No assistente, o campo em foco fica à vista em todas as etapas, inclusive no último de vários gastos.)*
@@ -2565,6 +2569,8 @@ Requisitos §3.35, §3.36 e §3.37, Design §42.3, §43.7 e §44. As três tasks
 ---
 
 **Task 200. Textos do assistente e link em Investir**
+
+✅ **Concluída** — commit `4bb3385`
 
 `app/(assistente)/primeiro-acesso/assistente.jsx`, `app/(protegido)/investimentos/contas.jsx` e `app/(protegido)/contas/`. Requisitos §3.36.1 e §3.36.7, Design §43.7.
 
