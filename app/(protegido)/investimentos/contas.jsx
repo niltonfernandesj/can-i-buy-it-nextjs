@@ -1,7 +1,8 @@
-import { PiggyBank } from "lucide-react";
+import { ChevronRight, PiggyBank } from "lucide-react";
 import { formatarReais } from "@/lib/moeda";
 import { cn } from "@/lib/utils";
-import { Bloco, MensagemBloco } from "@/components/visao-mensal/bloco";
+import { LinkNavegacao } from "@/components/navegacao/navegacao-imediata";
+import { Bloco, CLASSE_FOCO, MensagemBloco } from "@/components/visao-mensal/bloco";
 import { CLASSE_BOTAO_CANCELAR } from "@/components/visao-mensal/formulario";
 import { Aportar } from "./movimentar-conta";
 import { RegistrarAtivo } from "./registrar-ativo";
@@ -35,9 +36,19 @@ export function ContasDeInvestimento({ contas, contasCorrentes }) {
       resumo={contas.length === 1 ? "1 conta" : `${contas.length} contas`}
     >
       {contas.length === 0 && (
-        <MensagemBloco>
-          Nenhuma conta de investimento cadastrada. Crie uma em Contas para começar.
-        </MensagemBloco>
+        <>
+          <MensagemBloco>Nenhuma conta de investimento cadastrada.</MensagemBloco>
+          <LinkNavegacao
+            href="/contas?nova=investimento"
+            className={cn(
+              "-mt-2 mb-1 flex min-h-11 w-fit items-center gap-1.5 rounded-[10px] font-semibold underline underline-offset-4 transition-colors hover:text-primary-hover",
+              CLASSE_FOCO,
+            )}
+          >
+            Cadastrar conta de investimento
+            <ChevronRight className="h-4 w-4 flex-none" aria-hidden="true" />
+          </LinkNavegacao>
+        </>
       )}
       {contas.map((conta, i) => (
         <div

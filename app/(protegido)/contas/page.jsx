@@ -5,10 +5,11 @@ import { TituloTela } from "@/components/titulo-tela";
 // Gerada no build, seria a mesma para todas as famílias (Design §39.4).
 export const dynamic = "force-dynamic";
 
-// `?nova=`: vinda do Lançamento, com um formulário já aberto (Design §43.7).
+// `?nova=`: vinda de outra tela, com um formulário já aberto (Design §43.7).
 const TIPO_DA_NOVA = new Map([
   ["cartao", "CARTAO_CREDITO"],
   ["corrente", "CONTA_CORRENTE"],
+  ["investimento", "CONTA_INVESTIMENTO"],
 ]);
 
 export default async function ContasPage({ searchParams }) {

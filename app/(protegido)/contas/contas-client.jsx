@@ -228,12 +228,15 @@ function SecaoContas({
   );
 }
 
+const LANCAMENTO = "/lancamento";
+
 /**
- * `nova`: o tipo que falta a quem veio do Lançamento. O formulário já abre, e
- * criar ou cancelar leva de volta (Design §43.7).
+ * `nova`: o tipo que falta a quem veio do Lançamento ou de Investir. O formulário
+ * já abre, e criar ou cancelar leva de volta (Design §43.7).
  */
 export function ContasClient({ contas, nova }) {
   const router = useRouter();
+  const origem = nova === "CONTA_INVESTIMENTO" ? "/investimentos" : LANCAMENTO;
   const [editandoId, setEditandoId] = useState(null);
   const [criandoTipo, setCriandoTipo] = useState(nova ?? null);
 
@@ -246,7 +249,7 @@ export function ContasClient({ contas, nova }) {
     const resultado = await criarConta(dados);
     if (!resultado?.error) {
       setCriandoTipo(null);
-      if (nova) router.replace(`/lancamento?conta=${resultado.id}`);
+      if (nova) router.replace(origem === LANCAMENTO ? `${origem}?conta=${resultado.id}` : origem);
       else router.refresh();
     }
     return resultado;
@@ -254,7 +257,7 @@ export function ContasClient({ contas, nova }) {
 
   function cancelarCriacao() {
     setCriandoTipo(null);
-    if (nova) router.replace("/lancamento");
+    if (nova) router.replace(origem);
   }
 
   async function handleEditarSalvar(id, dados) {
